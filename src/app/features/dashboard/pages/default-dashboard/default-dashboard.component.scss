@@ -1,0 +1,10 @@
+@import 'design-tokens';
+
+.default-dash { display: flex; justify-content: center; align-items: center; min-height: 200px; }
+.default-hero {
+  text-align: center; padding: $space-10 $space-6;
+  i { font-size: 36px; color: $accent; margin-bottom: $space-3; display: block; }
+  h2 { font-size: $font-size-section-title; font-weight: $font-weight-bold; color: $text-primary; margin: 0 0 $space-1 + 2; }
+  .wh-name { font-size: $font-size-secondary; color: $text-muted; margin: 0 0 $space-3; i { font-size: $font-size-micro; margin: 0 $space-1 0 0; display: inline; color: $text-faint; } }
+  .hint { font-size: $font-size-secondary; color: $text-faint; margin: 0; }
+}

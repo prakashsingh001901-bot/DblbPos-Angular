@@ -1,0 +1,312 @@
+@import 'design-tokens';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  /* Fill exactly the viewport area: 100vh minus header (48px) minus content padding (20px top + 20px bottom) */
+  height: calc(100vh - #{$header-height} - #{$space-5} * 2);
+  overflow: hidden;
+}
+
+/* ── Page header (same as master-list) ── */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $space-3;
+  flex-wrap: wrap;
+  gap: $space-2;
+  flex-shrink: 0;
+}
+.page-header-left h4 {
+  font-size: $font-size-section-title;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  margin: 0 0 2px 0;
+  letter-spacing: $letter-spacing-tight;
+  line-height: $line-height-tight;
+}
+.page-header-left .breadcrumb {
+  display: flex;
+  flex-wrap: nowrap;
+  list-style: none;
+  font-size: $font-size-micro;
+  color: $text-faint;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.page-header-left .breadcrumb li { display: flex; align-items: center; }
+.page-header-left .breadcrumb li a {
+  color: $text-muted;
+  text-decoration: none;
+  font-weight: $font-weight-medium;
+  transition: color $transition-fast;
+}
+.page-header-left .breadcrumb li a:hover { color: $accent; }
+.page-header-left .breadcrumb li + li::before {
+  content: '/';
+  padding: 0 $space-2;
+  color: $border-strong;
+  font-size: $font-size-nano;
+}
+
+/* ── Permission Card ── */
+.perm-card {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  border: 1px solid $border-default;
+  box-shadow: $shadow-sm;
+  padding: $space-4 $space-5;
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, $accent, $accent-hover);
+    border-radius: $radius-xl $radius-xl 0 0;
+  }
+}
+
+.perm-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-6;
+  color: $text-muted;
+  font-size: $font-size-micro;
+}
+
+/* ── Role Name ── */
+.perm-role-row {
+  max-width: 280px;
+  margin-bottom: $space-3;
+  flex-shrink: 0;
+
+  .form-group {
+    label {
+      display: block;
+      font-size: $font-size-nano;
+      font-weight: $font-weight-semibold;
+      color: $text-secondary;
+      margin-bottom: $space-1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .form-control {
+      width: 100%;
+      height: 32px;
+      padding: 0 $space-3;
+      border: 1px solid $border-default;
+      border-radius: $radius-sm;
+      font-size: $font-size-secondary;
+      background: $bg-muted;
+      color: $text-primary;
+    }
+  }
+}
+
+/* ── Read-only note ── */
+.perm-note {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2 $space-3;
+  margin-bottom: $space-3;
+  background: $color-info-bg;
+  border: 1px solid $color-info-border;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  color: $color-info-strong;
+  flex-shrink: 0;
+
+  i { font-size: 13px; }
+}
+
+/* ── Permission Table ── */
+.perm-table-wrapper {
+  overflow: auto;
+  margin-bottom: $space-3;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  flex: 1;
+  min-height: 0;
+}
+
+.perm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-micro;
+
+  th, td {
+    padding: $space-1 + 2 $space-2 + 2;
+    border-bottom: 1px solid $border-light;
+    vertical-align: middle;
+  }
+
+  thead {
+    th {
+      background: $bg-muted;
+      font-weight: $font-weight-semibold;
+      color: $text-secondary;
+      white-space: nowrap;
+      text-transform: uppercase;
+      font-size: $font-size-nano;
+      letter-spacing: 0.05em;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: $space-2 $space-2 + 2;
+    }
+  }
+
+  .col-module { width: 160px; min-width: 120px; }
+  .col-page { min-width: 180px; }
+  .col-check {
+    width: 75px;
+    min-width: 65px;
+    text-align: center;
+  }
+
+  /* Select-all row */
+  .select-all-row {
+    td {
+      background: rgba($accent, 0.04);
+      border-bottom: 2px solid $border-default;
+    }
+    .select-all-label {
+      font-weight: $font-weight-semibold;
+      color: $accent;
+      font-size: $font-size-nano;
+    }
+  }
+
+  /* Group header row */
+  .group-row td {
+    background: $bg-hover;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+    font-size: $font-size-micro;
+    padding: $space-1 + 2 $space-2 + 2;
+    border-bottom: 1px solid $border-default;
+
+    i {
+      color: $accent;
+      margin-right: $space-1;
+    }
+  }
+
+  .page-name {
+    color: $text-secondary;
+  }
+
+  tbody tr:hover:not(.group-row) {
+    background: $bg-hover;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+/* ── Custom Checkbox ── */
+.check-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+
+  input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    accent-color: $accent;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+/* ── Empty state ── */
+.perm-empty {
+  text-align: center;
+  padding: $space-10 !important;
+  color: $text-muted;
+
+  i {
+    font-size: 24px;
+    display: block;
+    margin-bottom: $space-2;
+    color: $text-faint;
+  }
+}
+
+/* ── Action buttons (sticky footer) ── */
+.perm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space-2;
+  padding: $space-3 0 0;
+  flex-shrink: 0;
+}
+
+.btn-save {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  background: $accent;
+  color: $text-on-dark;
+  border: none;
+  border-radius: $radius-sm;
+  padding: $space-1 + 2 $space-4;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover:not(:disabled) { background: $accent-hover; }
+  &:active:not(:disabled) { background: $accent-active; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-sm;
+  padding: $space-1 + 2 $space-4;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover { background: $bg-hover; border-color: $border-strong; }
+}
+
+/* ── Spin animation ── */
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.spin { animation: spin 0.6s linear infinite; }
+
+/* ── Responsive ── */
+@media (max-width: $bp-mobile) {
+  .perm-card { padding: $space-4; }
+  .perm-role-row { max-width: 100%; }
+  .perm-table { font-size: $font-size-micro; }
+  .perm-table .col-module { width: 120px; min-width: 100px; }
+  .perm-table .col-check { width: 70px; min-width: 60px; }
+}

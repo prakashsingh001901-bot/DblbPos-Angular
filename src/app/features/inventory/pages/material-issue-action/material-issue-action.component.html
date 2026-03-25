@@ -1,0 +1,137 @@
+<!-- Material Issue Action — matches Blazor MaterialIssueActionPage.razor -->
+<div class="view-page" *ngIf="!isLoading && master; else loadingTpl">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i></button>
+      <div class="page-header-title">
+        <h2>Material Issue</h2>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+          <li class="breadcrumb-item"><a routerLink="/app/MaterialIssue">Material Issue</a></li>
+          <li class="breadcrumb-item active">Action</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Card ═══ -->
+  <div class="action-card">
+    <div class="card-body">
+
+      <!-- Header Fields -->
+      <div class="header-grid">
+        <!-- Left Side: Voucher, Date, Warehouse, FromBin, ToBin -->
+        <div class="header-left">
+          <div class="field-row">
+            <div class="field-group">
+              <label>Voucher No</label>
+              <div class="field-value">{{ master.voucherNo }}</div>
+            </div>
+            <div class="field-group">
+              <label>Date</label>
+              <div class="field-value">{{ formatDate(master.date) }}</div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label>Warehouse</label>
+              <div class="field-value">{{ master.warehouseName }}</div>
+            </div>
+            <div class="field-group">
+              <label>From Bin</label>
+              <select class="form-select" [(ngModel)]="master.fromBinId"
+                      [disabled]="!isOpen" (ngModelChange)="onFromBinChanged()">
+                <option [ngValue]="0">Select From Bin</option>
+                <option *ngFor="let b of fromBins" [ngValue]="b.binId">{{ b.code }}</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>To Bin</label>
+              <div class="field-value">{{ master.toBin }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Remarks -->
+        <div class="header-right">
+          <div class="field-group">
+            <label>User Remarks</label>
+            <div class="field-value remarks-box">{{ master.remarks || '—' }}</div>
+          </div>
+          <div class="field-group">
+            <label>Your Remarks</label>
+            <textarea class="form-control" rows="3" [(ngModel)]="yourRemarks"
+                      [disabled]="!isOpen" placeholder="Enter your remarks..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Product Table -->
+      <div class="table-wrap">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Barcode</th>
+              <th class="text-right">Total Qty</th>
+              <th class="text-right">Requested Qty</th>
+              <th class="text-right" style="width: 140px;">Issued Qty</th>
+              <th>Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of details">
+              <td>{{ item.productName }}</td>
+              <td>{{ item.barcode }}</td>
+              <td class="text-right num">{{ item.totalQty }}</td>
+              <td class="text-right num">{{ item.requestedQuantity }}</td>
+              <td class="text-right">
+                <input type="number" class="form-control text-right issued-input"
+                       [(ngModel)]="item.issuedQuantity" [disabled]="!isOpen" min="0" />
+              </td>
+              <td>{{ item.unitName }}</td>
+            </tr>
+            <tr *ngIf="details.length === 0">
+              <td colspan="6" class="empty-row">No line items found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="footer-actions" *ngIf="isOpen">
+        <button class="btn btn-issue" (click)="onIssue()" [disabled]="isSaving">
+          <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
+          <i *ngIf="!isSaving" class="bi bi-check-lg"></i> Issue
+        </button>
+        <button class="btn btn-cancel-action" (click)="onCancel()" [disabled]="isSaving">
+          <i class="bi bi-x-lg"></i> Cancel
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Loading / Not Found -->
+<ng-template #loadingTpl>
+  <div class="view-page" *ngIf="isLoading">
+    <div class="skeleton-bar h48 mb24"></div>
+    <div class="action-card">
+      <div class="skeleton-block" style="height: 200px; margin: 24px;"></div>
+      <div class="skeleton-block" style="height: 160px; margin: 0 24px 24px;"></div>
+    </div>
+  </div>
+  <div class="view-page" *ngIf="!isLoading && !master">
+    <div class="action-card" style="padding: 48px; text-align: center;">
+      <i class="bi bi-exclamation-triangle" style="font-size: 48px; color: #ccc;"></i>
+      <h4 style="margin-top: 16px; color: #666;">Material Issue Not Found</h4>
+      <p style="color: #999;">The material issue you're looking for doesn't exist.</p>
+      <button class="btn btn-submit" routerLink="/app/MaterialIssue">Back to List</button>
+    </div>
+  </div>
+</ng-template>

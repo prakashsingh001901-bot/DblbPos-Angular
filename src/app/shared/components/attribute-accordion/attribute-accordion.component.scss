@@ -1,0 +1,83 @@
+@import 'design-tokens';
+
+/* ── Accordion — matches Currency Info & Dimension Tab styling ── */
+.accordion {
+  margin-top: $space-3;
+
+  .accordion-item {
+    border: 1px solid $border-light;
+    border-radius: $radius-md;
+    overflow: hidden;
+
+    & + .accordion-item { margin-top: $space-2; }
+  }
+
+  .accordion-button {
+    font-size: $font-size-micro;
+    font-weight: 600;
+    color: $text-primary;
+    background: $bg-muted;
+    padding: $space-2 + 2 $space-3;
+    border: none;
+    box-shadow: none;
+
+    &:not(.collapsed) {
+      color: $accent;
+      background: $accent-light;
+    }
+
+    &:focus { box-shadow: none; }
+  }
+
+  .accordion-body {
+    padding: $space-3;
+    font-size: $font-size-micro;
+  }
+}
+
+/* ── Form group inside accordion — matches parent form styling ── */
+.form-group {
+  margin-bottom: $space-3;
+
+  label {
+    display: block;
+    font-size: $font-size-nano;
+    font-weight: $font-weight-semibold;
+    color: $text-secondary;
+    margin-bottom: 5px;
+  }
+
+  .form-control {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px $space-2 + 2;
+    border: 1px solid $border-strong;
+    border-radius: $radius-sm;
+    font-size: $font-size-secondary;
+    color: $text-primary;
+    background: $bg-surface;
+    transition: border-color $transition-normal, box-shadow $transition-normal;
+
+    &:focus {
+      outline: none;
+      border-color: $accent;
+      box-shadow: 0 0 0 3px $accent-subtle;
+    }
+
+    &:disabled, &[readonly] {
+      background: $bg-sidebar;
+      color: $text-faint;
+    }
+  }
+
+  select.form-control { appearance: auto; }
+  textarea.form-control { resize: vertical; min-height: 60px; }
+}
+
+.form-check {
+  label {
+    font-size: $font-size-micro;
+    color: $text-secondary;
+    cursor: pointer;
+  }
+}

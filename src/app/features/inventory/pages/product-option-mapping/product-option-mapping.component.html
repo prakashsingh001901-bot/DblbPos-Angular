@@ -1,0 +1,76 @@
+<!-- Product Option Mapping — matches Blazor ProductOptionMapping.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Product Option Mapping</h4>
+    <p class="page-note">Note: Use Excel Upload to add More Mappings</p>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Product Option Mapping</li>
+    </ol>
+  </div>
+</div>
+
+<div class="mapping-card">
+  <div class="mapping-body">
+    <div class="row-split">
+      <!-- Left: Preview table -->
+      <div class="col-preview">
+        <div class="table-wrapper" *ngIf="hasData">
+          <table class="import-table">
+            <thead><tr><th *ngFor="let col of columns">{{ col }}</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let row of rows">
+                <td *ngFor="let col of columns">{{ row[col] }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="empty-msg" *ngIf="!hasData">No data loaded. Upload an Excel file to preview mappings.</p>
+
+        <div class="action-bar" *ngIf="hasData">
+          <button class="btn-footer primary" (click)="save()" [disabled]="isProcessing">
+            <span *ngIf="!isProcessing">Save</span>
+            <span *ngIf="isProcessing"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+          </button>
+          <button class="btn-footer" (click)="reset()">Reset</button>
+        </div>
+      </div>
+
+      <!-- Right: Upload + Instructions -->
+      <div class="col-actions">
+        <div class="btn-group-col">
+          <button class="btn-action danger" (click)="downloadAllMappings()" [disabled]="isDownloading">
+            <i class="bi bi-download"></i> {{ isDownloading ? 'Downloading...' : 'Download All Mappings' }}
+          </button>
+          <button class="btn-action success" (click)="downloadTemplate()">
+            <i class="bi bi-file-earmark-arrow-down"></i> Download Format
+          </button>
+          <label class="btn-action primary upload-label">
+            <i class="bi bi-file-earmark-arrow-up"></i> Upload Excel
+            <input type="file" accept=".xlsx,.xls" (change)="onExcelUpload($event)" hidden />
+          </label>
+        </div>
+
+        <div class="info-box">
+          <p>Import Mappings in bulk from an excel file. Note that your file should have the same format as the sample sheet. Download the sample sheet file, input your details, and then upload the file.</p>
+          <h5>Excel Sample</h5>
+          <div class="sample-table-wrapper">
+            <table class="sample-table">
+              <thead><tr><th>Type</th><th>ProductId</th><th>ChildProductId</th><th>Qty</th><th>SpecialPrice</th><th>FOC</th><th>SequenceNo</th><th>AttributeValue</th><th>OperationType</th></tr></thead>
+              <tbody>
+                <tr><td>Package</td><td>1</td><td>2</td><td>1</td><td>100</td><td>0</td><td>1</td><td></td><td>Add</td></tr>
+                <tr><td>Variant</td><td>3</td><td>4</td><td>1</td><td>50</td><td>0</td><td>1</td><td></td><td>Add</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status & Errors -->
+    <p class="status-msg" *ngIf="statusMessage">{{ statusMessage }}</p>
+    <ul class="error-list" *ngIf="errors.length > 0">
+      <li *ngFor="let err of errors">{{ err }}</li>
+    </ul>
+  </div>
+</div>

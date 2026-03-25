@@ -1,0 +1,163 @@
+<div class="purchase-dashboard">
+  <!-- Date Filter Bar -->
+  <div class="pd-filters">
+    <app-searchable-select
+      [(ngModel)]="dateFilter"
+      [options]="dateFilters"
+      valueField="value"
+      labelField="label"
+      placeholder="Select Period"
+      (selectionChange)="setDateRange(dateFilter); loadData()">
+    </app-searchable-select>
+    <input type="date" [(ngModel)]="fromDateStr" class="filter-input" />
+    <input type="date" [(ngModel)]="toDateStr" class="filter-input" />
+    <button class="filter-search-btn" (click)="loadData()" title="Search">
+      <i class="bi bi-search"></i>
+    </button>
+    <a *ngIf="setupPending" class="setup-pending-inline" routerLink="/app/initial-setup">
+      <i class="bi bi-exclamation-triangle-fill"></i> Setup Pending — Click here to complete setup
+    </a>
+  </div>
+
+  <div *ngIf="loading" class="pd-loading">
+    <div class="pd-spinner"></div>
+    <span>Loading dashboard data...</span>
+  </div>
+
+  <ng-container *ngIf="!loading && !loadError">
+    <!-- Row 1: Purchase (das1 — pink) -->
+    <div class="dash-row">
+      <div class="dash-card das1">
+        <h5>{{ currencySymbol }} {{ widgets.purchase | number:'1.2-2' }}</h5>
+        <h6>Purchase</h6>
+      </div>
+      <div class="dash-card das1">
+        <h5>{{ widgets.totalBills | number }}</h5>
+        <h6>Total Bills</h6>
+      </div>
+      <div class="dash-card das1">
+        <h5>{{ widgets.purchaseQty | number:'1.2-2' }}</h5>
+        <h6>Purchase Qty</h6>
+      </div>
+      <div class="dash-card das1">
+        <h5>{{ currencySymbol }} {{ widgets.toPay | number:'1.2-2' }}</h5>
+        <h6>To Pay</h6>
+      </div>
+      <div class="dash-card das1">
+        <h5>{{ widgets.totalSupplier | number }}</h5>
+        <h6>Total Supplier</h6>
+      </div>
+      <div class="dash-card das1">
+        <h5>{{ currencySymbol }} {{ widgets.purchaseReturn | number:'1.2-2' }}</h5>
+        <h6>Purchase Return</h6>
+      </div>
+    </div>
+
+    <!-- Row 2: Warehouse Ops (das2 — blue) -->
+    <div class="dash-row">
+      <div class="dash-card das2">
+        <h5>{{ widgets.gateEntryCount | number }}</h5>
+        <h6>Total Gate Entry</h6>
+      </div>
+      <div class="dash-card das2">
+        <h5>{{ widgets.qcCount | number }}</h5>
+        <h6>Total QC</h6>
+      </div>
+      <div class="dash-card das2">
+        <h5>{{ widgets.grnCount | number }}</h5>
+        <h6>Total GRN</h6>
+      </div>
+      <div class="dash-card das2">
+        <h5>{{ widgets.totalProducts | number }}</h5>
+        <h6>Total Products</h6>
+      </div>
+      <div class="dash-card das2">
+        <h5>{{ widgets.stockQty | number:'1.2-2' }}</h5>
+        <h6>Stock Qty</h6>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Charts Row -->
+  <div class="pd-charts-row" *ngIf="!loading && !loadError">
+    <div class="pd-chart-card">
+      <div class="pd-chart-header">
+        <h5 class="pd-chart-title">TOP 10 CATEGORIES</h5>
+      </div>
+      <div class="pd-chart-body">
+        <canvas baseChart [data]="catChartDatasets" [options]="chartOptions" [type]="'bar'"></canvas>
+      </div>
+    </div>
+    <div class="pd-chart-card">
+      <div class="pd-chart-header">
+        <h5 class="pd-chart-title">TOP 10 PRODUCTS</h5>
+      </div>
+      <div class="pd-chart-body">
+        <canvas baseChart [data]="pieData" [options]="pieChartOptions" [type]="'pie'"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tables Row -->
+  <div class="pd-tables-row" *ngIf="!loading && !loadError">
+    <!-- To Pay by Invoice -->
+    <div class="pd-tbl-card">
+      <div class="pd-tbl-card-header">
+        <h4 class="pd-tbl-title">To Pay</h4>
+        <span class="pd-tbl-badge red">{{ toPayTable.length }} record{{ toPayTable.length !== 1 ? 's' : '' }}</span>
+      </div>
+      <div class="pd-tbl-scroll">
+        <table class="pd-table">
+          <thead>
+            <tr>
+              <th style="width:40px">#</th>
+              <th>Supplier Name</th>
+              <th>Bill No</th>
+              <th class="text-right">Pending Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of toPayTable; let i = index">
+              <td class="td-num">{{ i + 1 }}</td>
+              <td>{{ row.ledgerName }}</td>
+              <td class="td-muted">{{ row.voucherNo }}</td>
+              <td class="text-right td-amt">{{ currencySymbol }} {{ row.balanceDue | number:'1.2-2' }}</td>
+            </tr>
+            <tr *ngIf="toPayTable.length === 0">
+              <td colspan="4" class="td-empty">No pending payables</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- To Pay by Supplier -->
+    <div class="pd-tbl-card">
+      <div class="pd-tbl-card-header">
+        <h4 class="pd-tbl-title">To Pay Suppliers</h4>
+        <span class="pd-tbl-badge blue">{{ toPayBySupplier.length }} supplier{{ toPayBySupplier.length !== 1 ? 's' : '' }}</span>
+      </div>
+      <div class="pd-tbl-scroll">
+        <table class="pd-table">
+          <thead>
+            <tr>
+              <th style="width:40px">#</th>
+              <th>Supplier Name</th>
+              <th class="text-right">Pending Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of toPayBySupplier; let i = index">
+              <td class="td-num">{{ i + 1 }}</td>
+              <td>{{ row.ledgerName }}</td>
+              <td class="text-right td-amt">{{ currencySymbol }} {{ row.balanceDue | number:'1.2-2' }}</td>
+            </tr>
+            <tr *ngIf="toPayBySupplier.length === 0">
+              <td colspan="3" class="td-empty">No supplier payables</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

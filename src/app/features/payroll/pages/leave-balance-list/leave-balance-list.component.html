@@ -1,0 +1,112 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Employee Leave Balances</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Leave Balances</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add Balance</button>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width:100%;height:100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Add/Edit Modal (wide) -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>{{ isEditing ? 'Edit Balance' : 'Add Balance' }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <!-- Row 1: Employee, Leave Type -->
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Employee <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="employeeOptions"
+            [(ngModel)]="model.employeeId"
+            placeholder="Select Employee">
+          </app-searchable-select>
+        </div>
+        <div class="form-group half">
+          <label>Leave Type <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="leaveTypeOptions"
+            [(ngModel)]="model.leaveTypeId"
+            placeholder="Select Leave Type">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Row 2: Opening Balance, Earned Days -->
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Opening Balance</label>
+          <input type="number" class="form-control" [(ngModel)]="model.openingBalance" min="0" step="0.5" />
+        </div>
+        <div class="form-group half">
+          <label>Earned Days</label>
+          <input type="number" class="form-control" [(ngModel)]="model.earnedDays" min="0" step="0.5" />
+        </div>
+      </div>
+
+      <!-- Row 3: Used Days, Current Balance -->
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Used Days</label>
+          <input type="number" class="form-control" [(ngModel)]="model.usedDays" min="0" step="0.5" />
+        </div>
+        <div class="form-group half">
+          <label>Current Balance</label>
+          <input type="number" class="form-control" [(ngModel)]="model.currentBalance" min="0" step="0.5" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="saving">
+        <span *ngIf="!saving">Save</span>
+        <span *ngIf="saving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteModal" *ngIf="showDeleteModal">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Confirm Delete</h5>
+      <button class="modal-close" (click)="cancelDelete()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete the leave balance for
+        <strong>{{ deleteTarget?.employeeName }}</strong> —
+        <strong>{{ deleteTarget?.leaveTypeName }}</strong>?
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="deleting">
+        <span *ngIf="!deleting">Yes, Delete</span>
+        <span *ngIf="deleting"><i class="bi bi-arrow-repeat spin"></i></span>
+      </button>
+      <button class="btn-cancel" (click)="cancelDelete()">No</button>
+    </div>
+  </div>
+</div>

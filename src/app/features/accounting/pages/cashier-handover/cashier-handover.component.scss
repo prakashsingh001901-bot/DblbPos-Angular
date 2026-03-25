@@ -1,0 +1,433 @@
+@import 'master-list';
+@import 'form-card';
+@import 'design-tokens';
+
+/* ═══════════════════════════════════════════════════════════
+   Cashier Handover — Tabbed layout with modals
+   ═══════════════════════════════════════════════════════════ */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - #{$header-height} - #{$space-5} - #{$space-5});
+  overflow: hidden;
+}
+
+/* ── Tab bar ── */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid $border-default;
+  padding: 0 $space-5;
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1 + 2;
+  padding: $space-3 $space-4;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  color: $text-muted;
+  cursor: pointer;
+  font-family: $font-family;
+  transition: all $transition-fast;
+  position: relative;
+  bottom: -1px;
+
+  i { font-size: 14px; }
+
+  &:hover {
+    color: $text-primary;
+    background: $bg-hover;
+  }
+
+  &.active {
+    color: $accent;
+    border-bottom-color: $accent;
+    font-weight: $font-weight-semibold;
+  }
+}
+
+/* ── Tab count badge (inside tab button) ── */
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: $radius-full;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  background: $color-danger-bg;
+  color: $color-danger;
+  line-height: 1;
+}
+
+/* ── Grid wrapper ── */
+.grid-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+}
+
+.grid-wrapper > .ag-theme-quartz {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── Header badge count (View Send Postings button) ── */
+.btn-secondary-action {
+  background: $bg-surface;
+  color: $text-primary;
+  border: 1px solid $border-default;
+
+  &:hover {
+    background: $bg-hover;
+    border-color: $border-strong;
+  }
+}
+
+.badge-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: $radius-full;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-bold;
+  background: $color-danger;
+  color: $text-on-dark;
+  line-height: 1;
+  margin-left: $space-1;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MODAL — Premium overlay (batch-details-modal pattern)
+   ═══════════════════════════════════════════════════════════ */
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: $z-modal;
+}
+
+.modal-dialog-wrapper {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: $z-modal + 1;
+  width: 92%;
+  max-width: 520px;
+
+  &.modal-lg {
+    max-width: 900px;
+  }
+}
+
+.modal-content-custom {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-overlay;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 80px);
+}
+
+.modal-header-custom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $space-3 + 2 $space-4;
+  border-bottom: 1px solid $border-default;
+  background: $bg-muted;
+  flex-shrink: 0;
+
+  h5 {
+    font-size: $font-size-body;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+    margin: 0;
+    letter-spacing: $letter-spacing-tight;
+  }
+}
+
+.modal-close {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: $radius-sm;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $text-faint;
+  font-size: 13px;
+  transition: all $transition-fast;
+  &:hover { background: $bg-hover; color: $text-primary; }
+}
+
+.modal-body-custom {
+  padding: $space-4;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.modal-footer-custom {
+  padding: $space-3 $space-4;
+  border-top: 1px solid $border-default;
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-2;
+  flex-shrink: 0;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-2;
+  margin-top: $space-5;
+  padding-top: $space-4;
+  border-top: 1px solid $border-light;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Inner tabs (inside modal — postings tabs)
+   ═══════════════════════════════════════════════════════════ */
+.inner-tabs {
+  padding: 0;
+  margin-bottom: $space-3;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Data table (modal postings/entries)
+   ═══════════════════════════════════════════════════════════ */
+.postings-table-wrap {
+  min-height: 120px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-secondary;
+  font-family: $font-family;
+
+  thead th {
+    padding: $space-2 + 2 $space-3;
+    text-align: left;
+    font-size: $font-size-nano;
+    font-weight: $font-weight-semibold;
+    color: $text-secondary;
+    text-transform: capitalize;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid $border-default;
+    background: $bg-muted;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: $space-2 + 2 $space-3;
+    color: $text-primary;
+    border-bottom: 1px solid $border-light;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    transition: background $transition-fast;
+    &:hover { background: $bg-hover; }
+  }
+}
+
+/* ── Status badge (in data tables) ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: 2px $space-2;
+  border-radius: $radius-full;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  border: 1px solid transparent;
+
+  &::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+}
+
+.status-approved {
+  background: $color-success-bg;
+  color: $color-success;
+  border-color: $color-success-border;
+}
+
+.status-rejected {
+  background: $color-danger-bg;
+  color: $color-danger;
+  border-color: $color-danger-border;
+}
+
+.status-pending {
+  background: $color-warning-bg;
+  color: $color-warning;
+  border-color: $color-warning-border;
+}
+
+/* ── Resend button (in rejected postings table) ── */
+.btn-resend {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: 4px $space-3;
+  border: 1px solid $accent;
+  border-radius: $radius-md;
+  background: transparent;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  color: $accent;
+  cursor: pointer;
+  font-family: $font-family;
+  transition: all $transition-fast;
+  white-space: nowrap;
+
+  i { font-size: 11px; }
+
+  &:hover {
+    background: $accent;
+    color: $text-on-dark;
+  }
+}
+
+/* ── Cell link (document no click) ── */
+::ng-deep .cell-link {
+  color: $accent;
+  cursor: pointer;
+  font-weight: $font-weight-medium;
+  text-decoration: none;
+  &:hover { color: $accent-hover; text-decoration: underline; }
+}
+
+/* ── Empty state ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $space-8 $space-4;
+  color: $text-faint;
+
+  i {
+    font-size: 28px;
+    margin-bottom: $space-2;
+    opacity: 0.5;
+  }
+
+  p {
+    font-size: $font-size-secondary;
+    margin: 0;
+  }
+}
+
+/* ── AG Grid action buttons (approve/reject in pending tab) ── */
+::ng-deep .action-btns {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+  height: 100%;
+}
+
+::ng-deep .btn-approve {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px $space-2 + 2;
+  border: none;
+  border-radius: $radius-sm;
+  background: $color-success-bg;
+  color: $color-success;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  font-family: $font-family;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $color-success;
+    color: $text-on-dark;
+  }
+}
+
+::ng-deep .btn-reject {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px $space-2 + 2;
+  border: none;
+  border-radius: $radius-sm;
+  background: $color-danger-bg;
+  color: $color-danger;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  font-family: $font-family;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $color-danger;
+    color: $text-on-dark;
+  }
+}
+
+/* ── AG Grid header — first-letter-capital instead of all-caps ── */
+::ng-deep .ag-header-cell-text {
+  text-transform: capitalize !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: $bp-tablet) {
+  .modal-dialog-wrapper {
+    width: 96%;
+    &.modal-lg { max-width: 96%; }
+  }
+
+  .data-table {
+    font-size: $font-size-micro;
+
+    thead th,
+    tbody td {
+      padding: $space-2;
+    }
+  }
+}
+
+@media (max-width: $bp-mobile) {
+  .tab-bar { padding: 0 $space-3; }
+  .tab-btn { padding: $space-2 $space-3; font-size: $font-size-micro; }
+  .modal-body-custom { padding: $space-3; }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

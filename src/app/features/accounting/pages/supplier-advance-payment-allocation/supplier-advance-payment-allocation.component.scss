@@ -1,0 +1,126 @@
+@import 'form-card';
+@import 'design-tokens';
+
+/* ── Section heading ── */
+.section-divider {
+  margin: 1.25rem 0;
+  border-color: $border-light;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 0.75rem;
+}
+
+.section-title {
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  color: $text-secondary;
+  margin: 0;
+  letter-spacing: 0.2px;
+}
+
+.invoice-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: $accent-subtle;
+  color: $accent-hover;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  padding: 2px 10px;
+  border-radius: $radius-xl;
+  line-height: 1.4;
+}
+
+/* ── Allocation table ── */
+.allocation-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.5rem;
+
+  th, td {
+    padding: 7px 10px;
+    font-size: $font-size-nano;
+    border-bottom: 1px solid $border-light;
+  }
+
+  th {
+    background: $bg-sidebar;
+    font-weight: $font-weight-semibold;
+    color: $text-muted;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+    font-size: $font-size-nano;
+  }
+
+  td {
+    color: $text-secondary;
+  }
+
+  tbody tr {
+    transition: background $transition-fast;
+    &:hover { background: $bg-hover; }
+  }
+
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+}
+
+.allocation-input {
+  width: 100px;
+  text-align: right;
+  display: inline-block;
+  padding: 4px 8px;
+  font-size: $font-size-nano;
+}
+
+.empty-allocations {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: $text-muted;
+
+  i { font-size: 1.75rem; display: block; margin-bottom: 0.5rem; opacity: 0.4; }
+  p { margin: 0; font-size: $font-size-micro; }
+}
+
+.readonly-field {
+  background-color: $bg-sidebar !important;
+  cursor: not-allowed;
+}
+
+/* ── Action buttons (matching supplier-payment-add) ── */
+.btn-cancel {
+  background: $bg-muted;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  transition: all $transition-fast;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: $bg-active;
+    color: $text-primary;
+  }
+}
+
+.btn-approve {
+  background: $color-success;
+  color: #fff;
+  border: none;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background $transition-fast;
+
+  &:hover { background: darken($color-success, 8%); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}

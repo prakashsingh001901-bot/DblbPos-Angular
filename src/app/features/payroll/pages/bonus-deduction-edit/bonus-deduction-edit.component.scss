@@ -1,0 +1,22 @@
+@import 'form-card';
+
+/* ── Form consistency ── */
+.form-group {
+  app-searchable-select {
+    display: block;
+    width: 100%;
+    ::ng-deep .ss-trigger {
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: $font-size-secondary;
+      border: 1px solid $border-strong;
+      border-radius: $radius-sm;
+    }
+  }
+  .form-control { min-height: 38px; }
+}
+
+.section-divider {
+  margin: $space-2 0 $space-4;
+  border-color: $border-light;
+}

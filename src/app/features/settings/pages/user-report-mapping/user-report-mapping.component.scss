@@ -1,0 +1,206 @@
+@import 'design-tokens';
+@import 'master-list';
+
+:host {
+  display: block;
+  height: auto;
+  overflow: auto;
+}
+
+.page-header {
+  margin-bottom: $space-3;
+}
+.page-header-left h4 {
+  font-size: 15px;
+  font-weight: $font-weight-semibold;
+  color: $text-primary;
+  margin: 0;
+  letter-spacing: $letter-spacing-tight;
+}
+
+/* ── Card container ── */
+.urm-card {
+  background: $bg-surface;
+  border-radius: $radius-lg;
+  border: 1px solid $border-default;
+  box-shadow: $shadow-xs;
+  padding: $space-5;
+}
+
+/* ── Filter row ── */
+.urm-filter-row {
+  max-width: 400px;
+}
+
+.urm-label {
+  display: block;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+  margin-bottom: $space-1;
+}
+
+.urm-field {
+  margin-bottom: $space-3;
+}
+
+/* ── Loading ── */
+.urm-loading {
+  text-align: center;
+  padding: $space-5 0;
+}
+
+/* ── Two-panel layout ── */
+.urm-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-6;
+  margin-top: $space-4;
+
+  @media (max-width: $bp-mobile) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.urm-panel-title {
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 $space-2 0;
+}
+
+/* ── Report list ── */
+.urm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
+}
+
+.urm-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px $space-3;
+  border-bottom: 1px solid $border-light;
+  font-size: $font-size-micro;
+  color: $text-primary;
+  transition: background $transition-fast;
+
+  &:last-child { border-bottom: none; }
+  &:hover { background: $bg-hover; }
+}
+
+.urm-list-empty {
+  padding: $space-4 $space-3;
+  font-size: $font-size-micro;
+  color: $text-muted;
+  text-align: center;
+  list-style: none;
+}
+
+/* ── Report info ── */
+.urm-info {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.urm-name {
+  font-size: $font-size-micro;
+  color: $text-primary;
+}
+
+.urm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px $space-2;
+  border-radius: $radius-full;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  line-height: 1.5;
+
+  &.active {
+    background: $color-success;
+    color: $text-on-dark;
+  }
+
+  &.inactive {
+    background: $color-danger;
+    color: $text-on-dark;
+  }
+}
+
+/* ── Actions ── */
+.urm-actions {
+  display: flex;
+  gap: $space-2;
+}
+
+/* ── Buttons ── */
+.urm-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px $space-2;
+  border-radius: $radius-sm;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-medium;
+  font-family: $font-family;
+  cursor: pointer;
+  transition: all $transition-fast;
+  border: 1px solid transparent;
+  white-space: nowrap;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.urm-btn-add {
+  background: transparent;
+  color: $color-info;
+  border-color: $color-info-border;
+
+  &:hover:not(:disabled) {
+    background: $color-info-bg;
+    border-color: $color-info;
+  }
+}
+
+.urm-btn-activate {
+  background: transparent;
+  color: $color-success;
+  border-color: $color-success;
+
+  &:hover:not(:disabled) {
+    background: $color-success-bg;
+  }
+}
+
+.urm-btn-deactivate {
+  background: transparent;
+  color: $color-danger;
+  border-color: $color-danger-border;
+
+  &:hover:not(:disabled) {
+    background: $color-danger-bg;
+    border-color: $color-danger;
+  }
+}
+
+.urm-btn-remove {
+  background: transparent;
+  color: $color-danger;
+  border-color: $color-danger-border;
+
+  &:hover:not(:disabled) {
+    background: $color-danger-bg;
+    border-color: $color-danger;
+  }
+}

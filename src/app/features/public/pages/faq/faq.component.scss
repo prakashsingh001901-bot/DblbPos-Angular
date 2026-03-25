@@ -1,0 +1,68 @@
+$brand: #FF9F43;
+$text: #0f172a;
+$text-light: #64748b;
+$bg-light: #f8fafc;
+$white: #ffffff;
+$radius: 16px;
+
+.page-wrapper { padding-top: 68px; }
+
+.page-header {
+  background: linear-gradient(135deg, #0f172a, #1e293b); padding: 56px 24px;
+  text-align: center; color: $white;
+  h1 { font-size: 32px; font-weight: 800; margin: 0 0 10px; }
+}
+
+.breadcrumbs {
+  font-size: 14px; color: rgba($white, 0.6);
+  a { color: $brand; text-decoration: none; &:hover { text-decoration: underline; } }
+  span { margin: 0 6px; }
+}
+
+.section-container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+
+.loading-state { display: flex; justify-content: center; align-items: center; min-height: 300px; }
+.spinner { width: 36px; height: 36px; border: 3px solid #eee; border-top-color: $brand; border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+.faq-section { padding: 64px 0; }
+
+.section-header {
+  text-align: center; margin-bottom: 48px;
+  h2 { font-size: 28px; font-weight: 800; color: $text; }
+  p { font-size: 16px; color: $text-light; }
+}
+
+.faq-list { display: flex; flex-direction: column; gap: 12px; }
+
+.faq-item {
+  background: $white; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.04); border: 1px solid #eef2f7;
+  transition: all 0.2s;
+
+  &.expanded { border-color: $brand; box-shadow: 0 2px 12px rgba($brand, 0.08); }
+}
+
+.faq-question {
+  width: 100%; display: flex; align-items: center; gap: 12px;
+  padding: 18px 20px; background: none; border: none; cursor: pointer;
+  font-family: inherit; font-size: 15px; font-weight: 600; color: $text; text-align: left;
+
+  .bi-question-circle { color: $brand; font-size: 18px; flex-shrink: 0; }
+  span { flex: 1; }
+  .chevron { font-size: 14px; color: $text-light; flex-shrink: 0; }
+}
+
+.faq-answer {
+  padding: 0 20px 18px 50px;
+  font-size: 14px; color: $text-light; line-height: 1.75;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.empty-state {
+  text-align: center; padding: 80px 24px; color: $text-light;
+  i { font-size: 48px; color: $brand; opacity: 0.4; display: block; margin-bottom: 16px; }
+  h3 { font-size: 20px; font-weight: 700; color: $text; margin-bottom: 8px; }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }

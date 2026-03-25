@@ -1,0 +1,117 @@
+<div class="track-page">
+  <!-- Left panel: same dark gradient as vendor-register -->
+  <div class="track-left">
+    <div class="brand-content">
+      <a class="brand-logo" routerLink="/"><i class="bi bi-boxes"></i> DblbPOS</a>
+      <h2>Track Your Application</h2>
+      <p>Enter your reference number to check the real-time status of your vendor registration.</p>
+      <div class="features-list">
+        <div class="feature-item"><i class="bi bi-shield-check-fill"></i> Secure status lookup</div>
+        <div class="feature-item"><i class="bi bi-clock-history"></i> Real-time approval tracking</div>
+        <div class="feature-item"><i class="bi bi-diagram-3-fill"></i> View approval timeline</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="track-right">
+    <div class="track-card">
+      <h4 class="track-title">Application Status</h4>
+      <p class="track-subtitle">Enter your reference number (e.g. VND-K3M9X2P1)</p>
+
+      <!-- Search bar -->
+      <div class="search-row mb-4">
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          [(ngModel)]="referenceNo"
+          placeholder="e.g. VND-K3M9X2P1"
+          (keydown.enter)="trackStatus()"
+          style="text-transform: uppercase; letter-spacing: 1px;">
+        <button class="btn btn-primary btn-sm" (click)="trackStatus()" [disabled]="isLoading">
+          <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1"></span>
+          {{ isLoading ? 'Searching...' : 'Track' }}
+        </button>
+      </div>
+
+      <!-- Error -->
+      <div *ngIf="errorMessage" class="alert alert-danger alert-sm py-2 px-3 mb-3">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ errorMessage }}
+      </div>
+
+      <!-- Status result -->
+      <div *ngIf="statusData" class="status-result">
+        <!-- Overall status card -->
+        <div class="status-header" [ngClass]="getOverallStatusClass(statusData.status)">
+          <i class="bi me-2" [ngClass]="getOverallStatusIcon(statusData.status)"></i>
+          <div class="status-header-info">
+            <span class="status-ref">{{ statusData.referenceNo }}</span>
+            <span class="status-label">{{ statusData.status }}</span>
+          </div>
+        </div>
+
+        <!-- Vendor summary -->
+        <div class="vendor-summary">
+          <div class="summary-row">
+            <span class="summary-label">Vendor Name</span>
+            <span class="summary-value">{{ statusData.vendorName }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Submitted</span>
+            <span class="summary-value">{{ statusData.submittedDate | date:'dd MMM yyyy, hh:mm a' }}</span>
+          </div>
+          <div class="summary-row" *ngIf="statusData.completedDate">
+            <span class="summary-label">Completed</span>
+            <span class="summary-value">{{ statusData.completedDate | date:'dd MMM yyyy, hh:mm a' }}</span>
+          </div>
+          <div class="summary-row" *ngIf="statusData.totalLevels > 0">
+            <span class="summary-label">Progress</span>
+            <span class="summary-value">Level {{ statusData.currentLevel }} of {{ statusData.totalLevels }}</span>
+          </div>
+        </div>
+
+        <!-- Rejection reason -->
+        <div *ngIf="statusData.status === 'Rejected' && statusData.rejectionReason"
+          class="rejection-banner">
+          <i class="bi bi-exclamation-circle-fill me-2"></i>
+          <div>
+            <strong>Rejection Reason:</strong><br>{{ statusData.rejectionReason }}
+          </div>
+        </div>
+
+        <!-- Approval timeline -->
+        <div *ngIf="(statusData.levels?.length ?? 0) > 0" class="timeline-section">
+          <div class="timeline-title">Approval Timeline</div>
+          <div class="timeline">
+            <div *ngFor="let level of statusData.levels" class="timeline-item" [ngClass]="getLevelStatusClass(level.levelStatus)">
+              <div class="timeline-dot">
+                <i class="bi" [ngClass]="getLevelIcon(level.levelStatus)"></i>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-level">Level {{ level.levelNo }}</div>
+                <div class="timeline-status-label">{{ getLevelLabel(level.levelStatus) }}</div>
+                <div *ngIf="level.actionDate" class="timeline-date">
+                  {{ level.actionDate | date:'dd MMM yyyy, hh:mm a' }}
+                </div>
+                <div *ngIf="level.remarks" class="timeline-remarks">
+                  <i class="bi bi-chat-left-text-fill me-1"></i>{{ level.remarks }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Approved final message -->
+        <div *ngIf="statusData.status === 'Approved'" class="approved-banner">
+          <i class="bi bi-check2-circle me-2"></i>
+          Your vendor account has been created. You can now log in using your registered email.
+          <a routerLink="/auth/login" class="btn btn-sm btn-success ms-3">Login Now</a>
+        </div>
+      </div>
+
+      <div class="track-footer">
+        <a routerLink="/" class="text-muted small"><i class="bi bi-arrow-left me-1"></i> Back to Homepage</a>
+      </div>
+    </div>
+  </div>
+</div>

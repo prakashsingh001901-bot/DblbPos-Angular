@@ -1,0 +1,266 @@
+@import 'master-list';
+@import 'design-tokens';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* ─── Embedded mode (used as tab child) ─── */
+.tab-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: $space-3 $space-5;
+  flex-shrink: 0;
+  border-bottom: 1px solid $border-light;
+}
+
+.embedded-grid-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+
+  > div, > ag-grid-angular {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* ─── Extra-wide modal for detail table ─── */
+.modal-dialog.extra-wide {
+  width: 92%;
+  max-width: 1400px;
+}
+
+/* ─── Detail modal body ─── */
+.detail-modal-body {
+  padding: 0 !important;
+  max-height: 65vh;
+  overflow: auto;
+}
+
+/* ─── Detail editable table ─── */
+.detail-table-wrapper {
+  overflow-x: auto;
+}
+
+.detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface-secondary, #f8f9fa);
+
+    tr th {
+      padding: 10px 8px;
+      font-weight: 600;
+      color: var(--text-secondary, #64748b);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      border-bottom: 2px solid var(--border-color, #e2e8f0);
+      white-space: nowrap;
+      text-align: left;
+    }
+  }
+
+  .filter-row th {
+    padding: 4px 8px 8px;
+    border-bottom: 1px solid var(--border-color, #e2e8f0);
+  }
+
+  .filter-input {
+    width: 100%;
+    padding: 4px 8px;
+    font-size: 12px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 4px;
+    background: var(--surface-primary, #fff);
+    color: var(--text-primary, #1e293b);
+    transition: border-color 0.2s;
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent, #6366f1);
+    }
+
+    &::placeholder {
+      color: var(--text-muted, #94a3b8);
+    }
+  }
+
+  tbody {
+    tr {
+      transition: background 0.15s;
+
+      &:hover {
+        background: var(--hover-bg, #f1f5f9);
+      }
+
+      &.inactive-row {
+        opacity: 0.6;
+        background: var(--surface-muted, #fafafa);
+      }
+
+      td {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--border-light, #f1f5f9);
+        vertical-align: middle;
+
+        .form-control {
+          padding: 5px 8px;
+          font-size: 13px;
+          height: 32px;
+        }
+
+        input[type="date"].form-control {
+          height: 32px;
+        }
+
+        input[disabled] {
+          background: var(--surface-muted, #f1f5f9);
+          color: var(--text-muted, #94a3b8);
+          cursor: not-allowed;
+        }
+      }
+    }
+
+    .empty-row {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted, #94a3b8);
+      font-style: italic;
+    }
+  }
+
+  /* Column widths */
+  .col-sr { width: 50px; text-align: center; }
+  .col-id { width: 70px; text-align: center; }
+  .col-name { min-width: 180px; }
+  .col-prefix { min-width: 100px; }
+  .col-start { min-width: 95px; }
+  .col-length { min-width: 80px; }
+  .col-suffix { min-width: 100px; }
+  .col-date { min-width: 140px; }
+  .col-last { min-width: 100px; text-align: center; }
+  .col-sys { width: 90px; text-align: center; }
+  .col-action { width: 140px; }
+}
+
+/* ─── Detail action buttons ─── */
+.detail-action-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-toggle-btn {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+
+  &.btn-active {
+    background: var(--success-light, #dcfce7);
+    color: var(--success, #16a34a);
+
+    &:hover {
+      background: var(--success, #16a34a);
+      color: #fff;
+    }
+  }
+
+  &.btn-inactive {
+    background: var(--danger-light, #fee2e2);
+    color: var(--danger, #dc2626);
+
+    &:hover {
+      background: var(--danger, #dc2626);
+      color: #fff;
+    }
+  }
+}
+
+/* ─── Add Row button in modal footer ─── */
+.btn-add-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent, #6366f1);
+  background: transparent;
+  border: 1.5px solid var(--accent, #6366f1);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: var(--accent, #6366f1);
+    color: #fff;
+  }
+
+  i { font-size: 14px; }
+}
+
+/* ─── Status badge overrides ─── */
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+
+  &.active {
+    background: var(--success-light, #dcfce7);
+    color: var(--success, #16a34a);
+  }
+
+  &.inactive {
+    background: var(--surface-muted, #f1f5f9);
+    color: var(--text-muted, #94a3b8);
+  }
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 768px) {
+  .modal-dialog.extra-wide {
+    width: 98%;
+    margin: 10px auto;
+  }
+
+  .detail-modal-body {
+    max-height: 55vh;
+  }
+
+  .detail-table {
+    font-size: 12px;
+
+    thead tr th {
+      font-size: 10px;
+      padding: 8px 6px;
+    }
+
+    tbody tr td {
+      padding: 5px 6px;
+
+      .form-control {
+        font-size: 12px;
+        height: 28px;
+        padding: 3px 6px;
+      }
+    }
+  }
+}

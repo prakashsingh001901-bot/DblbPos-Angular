@@ -1,0 +1,59 @@
+<div class="server-unavailable-page">
+  <!-- Restored state -->
+  <div *ngIf="serverRestored" class="status-card restored">
+    <div class="icon-wrap restored-icon">
+      <i class="bi bi-check-circle-fill"></i>
+    </div>
+    <h1>Connection Restored!</h1>
+    <p class="subtitle">Redirecting you back...</p>
+    <div class="spinner-bar"></div>
+  </div>
+
+  <!-- Unavailable state -->
+  <div *ngIf="!serverRestored" class="status-card">
+    <div class="icon-wrap">
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring ring-2"></div>
+      <i class="bi bi-wifi-off"></i>
+    </div>
+
+    <h1>Server Unavailable</h1>
+    <p class="subtitle">
+      The application server is not responding.<br>
+      We'll automatically retry every 10 seconds.
+    </p>
+
+    <div class="countdown-ring">
+      <svg viewBox="0 0 64 64">
+        <circle class="track" cx="32" cy="32" r="28"/>
+        <circle class="progress" cx="32" cy="32" r="28"
+          [style.stroke-dashoffset]="176 - (176 * countdown / 10)"/>
+      </svg>
+      <span class="countdown-number">{{ countdown }}</span>
+    </div>
+
+    <p class="retry-label">
+      <span *ngIf="isChecking">
+        <i class="bi bi-arrow-repeat spin"></i> Checking...
+      </span>
+      <span *ngIf="!isChecking && attemptCount > 0">
+        Attempt {{ attemptCount }} · Next check in {{ countdown }}s
+      </span>
+      <span *ngIf="!isChecking && attemptCount === 0">
+        First check in {{ countdown }}s
+      </span>
+    </p>
+
+    <div class="actions">
+      <button class="btn-retry" (click)="retry()" [disabled]="isChecking">
+        <i class="bi bi-arrow-clockwise" [class.spin]="isChecking"></i>
+        {{ isChecking ? 'Checking...' : 'Retry Now' }}
+      </button>
+    </div>
+
+    <p class="return-hint">
+      <i class="bi bi-arrow-left-short"></i>
+      Will return to <code>{{ returnUrl }}</code> when connection is restored
+    </p>
+  </div>
+</div>

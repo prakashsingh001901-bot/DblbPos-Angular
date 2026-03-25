@@ -1,0 +1,351 @@
+<!-- Tax Payment — matches Blazor PaymentPage.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Tax Payment</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Tax Payment</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div class="loader-overlay" *ngIf="isLoading">
+  <div class="spinner"></div>
+</div>
+
+<div class="form-card">
+
+  <!-- ═══ Payment Type Selector ═══ -->
+  <div class="section-title">Payment</div>
+  <div class="form-grid cols-3" style="margin-bottom: 16px;">
+    <div class="form-group">
+      <label>Payment Type</label>
+      <app-searchable-select
+        [options]="paymentTypeOptions"
+        [ngModel]="paymentType"
+        placeholder="Select an Option"
+        (selectionChange)="onPaymentTypeChange($event)">
+      </app-searchable-select>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TDS/TCS Payment Tab
+       ═══════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="paymentType === 'TDS/TCS'">
+
+    <!-- Filters row -->
+    <div class="section-title">TDS/TCS Payment</div>
+    <div class="form-grid cols-6">
+      <div class="form-group">
+        <label>Type</label>
+        <app-searchable-select
+          [options]="tdsTypeOptions"
+          [ngModel]="tdsType"
+          placeholder="Choose Type"
+          (selectionChange)="tdsType = $event; onTdsTypeChange()">
+        </app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Warehouse</label>
+        <app-searchable-select
+          [options]="tdsWarehouseOptions"
+          [ngModel]="tdsWarehouseId"
+          placeholder="Choose Warehouse"
+          (selectionChange)="tdsWarehouseId = $event">
+        </app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Supplier/Customer</label>
+        <app-searchable-select
+          [options]="tdsLedgerOptions"
+          [ngModel]="tdsLedgerId"
+          placeholder="Choose"
+          (selectionChange)="tdsLedgerId = $event">
+        </app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>From Date</label>
+        <input type="date" class="form-control" [(ngModel)]="tdsFromDate">
+      </div>
+      <div class="form-group">
+        <label>To Date</label>
+        <input type="date" class="form-control" [(ngModel)]="tdsToDate">
+      </div>
+      <div class="form-group">
+        <label>Section</label>
+        <input type="text" class="form-control" [(ngModel)]="tdsSection" placeholder="Section">
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button class="btn-add" (click)="tdsSearch()" [disabled]="isLoading">
+        <i class="bi bi-search"></i> Search
+      </button>
+    </div>
+
+    <!-- Bank/Transaction fields -->
+    <div class="form-grid cols-7" style="margin-top: 16px;">
+      <div class="form-group">
+        <label>Bank Account <span class="required">*</span></label>
+        <app-searchable-select
+          [options]="tdsCashBankOptions"
+          [ngModel]="tdsCashBankId"
+          placeholder="Choose Cash Bank"
+          (selectionChange)="tdsCashBankId = $event">
+        </app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Transaction No <span class="required">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="tdsTransactionNo">
+      </div>
+      <div class="form-group">
+        <label>Date <span class="required">*</span></label>
+        <input type="date" class="form-control" [(ngModel)]="tdsTransactionDate">
+      </div>
+      <div class="form-group">
+        <label>Reference No</label>
+        <input type="text" class="form-control" [(ngModel)]="tdsReferenceNo">
+      </div>
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number" class="form-control" [value]="tdsAmount" readonly>
+      </div>
+      <div class="form-group">
+        <label>Charge Amount</label>
+        <input type="number" class="form-control" [value]="tdsChargeAmount" readonly>
+      </div>
+      <div class="form-group">
+        <label>Total</label>
+        <input type="number" class="form-control" [value]="tdsTotalAmount" readonly>
+      </div>
+    </div>
+
+    <!-- TDS/TCS Table -->
+    <div class="table-responsive" *ngIf="tdsRows.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="col-narrow">Sr No.</th>
+            <th>Section</th>
+            <th>Name</th>
+            <th>Warehouse</th>
+            <th>Unreconciled Amount</th>
+            <th>Previous Reconciled Amount</th>
+            <th>Reconciled Amount</th>
+            <th>Payment Amount</th>
+            <th>Charges Amount</th>
+            <th>Charges Account</th>
+            <th class="col-narrow">Select</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of tdsRows; let i = index">
+            <td class="col-narrow">{{ i + 1 }}</td>
+            <td>{{ row.tds_TCSSection }}</td>
+            <td>{{ row.tds_TCSSectionName }}</td>
+            <td>{{ row.warehouseName }}</td>
+            <td class="text-right">{{ row.unRecoAmount | number:'1.2-2' }}</td>
+            <td class="text-right">{{ row.prevRecoAmount | number:'1.2-2' }}</td>
+            <td class="text-right">{{ row.recoAmount | number:'1.2-2' }}</td>
+            <td>
+              <input type="number" class="form-control cell-input" [(ngModel)]="row.paymentAmount"
+                     min="0" (change)="onTdsPaymentAmountChange(row)">
+            </td>
+            <td>
+              <input type="number" class="form-control cell-input" [(ngModel)]="row.paymentChargeAmount"
+                     min="0" (change)="onTdsChargeAmountChange(row)">
+            </td>
+            <td>
+              <select class="form-control cell-select" [(ngModel)]="row.paymentChargeLedgerId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let opt of tdsChargeLedgerOptions" [ngValue]="opt.value">{{ opt.label }}</option>
+              </select>
+            </td>
+            <td class="col-narrow">
+              <input type="checkbox" [(ngModel)]="row.isSelected" (change)="onTdsSelectChange(row)">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="tdsRows.length === 0 && !isLoading">
+      <i class="bi bi-inbox"></i>
+      <p>No records found. Use the filters above to search.</p>
+    </div>
+
+    <!-- Save -->
+    <div class="form-actions" *ngIf="tdsRows.length > 0">
+      <button class="btn-submit" (click)="tdsSave()" [disabled]="isSaving">
+        <span class="spinner-sm" *ngIf="isSaving"></span>
+        {{ isSaving ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </ng-container>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       Advance Tax Reconciliation Tab
+       ═══════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="paymentType === 'AdvanceTax'">
+
+    <div class="section-title">Advance Tax Reconciliation</div>
+    <div class="form-grid cols-7">
+      <div class="form-group">
+        <label>Document Type</label>
+        <app-searchable-select
+          [options]="advDocTypeOptions"
+          [ngModel]="advDocumentType"
+          placeholder="Choose Document Type"
+          (selectionChange)="advDocumentType = $event">
+        </app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>From Area</label>
+        <app-searchable-select
+          [options]="advTaxAreaOptions"
+          [ngModel]="advFromAreaId"
+          placeholder="Choose From Area"
+          (selectionChange)="advFromAreaId = $event">
+        </app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>To Area</label>
+        <app-searchable-select
+          [options]="advTaxAreaOptions"
+          [ngModel]="advToAreaId"
+          placeholder="Choose To Area"
+          (selectionChange)="advToAreaId = $event">
+        </app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Supplier/Customer</label>
+        <app-searchable-select
+          [options]="advLedgerOptions"
+          [ngModel]="advLedgerId"
+          placeholder="Choose"
+          (selectionChange)="advLedgerId = $event">
+        </app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>From Date</label>
+        <input type="date" class="form-control" [(ngModel)]="advFromDate">
+      </div>
+      <div class="form-group">
+        <label>To Date</label>
+        <input type="date" class="form-control" [(ngModel)]="advToDate">
+      </div>
+      <div class="form-group">
+        <label>Reco</label>
+        <app-searchable-select
+          [options]="advRecoOptions"
+          [ngModel]="advReco"
+          placeholder="--Select--"
+          (selectionChange)="advReco = $event">
+        </app-searchable-select>
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button class="btn-add" (click)="advSearch()" [disabled]="advSearching">
+        <i class="bi bi-search"></i> {{ advSearching ? 'Searching...' : 'Search' }}
+      </button>
+    </div>
+
+    <!-- Advance Tax Table -->
+    <div class="table-responsive adv-table-wrap" *ngIf="advRows.length > 0">
+      <table class="data-table adv-table">
+        <thead>
+          <tr>
+            <th class="col-narrow">Sr No.</th>
+            <th>Document Type</th>
+            <th>Type</th>
+            <th>Party Type</th>
+            <th>Party No</th>
+            <th>From TaxArea Name</th>
+            <th>From TaxArea RegNo</th>
+            <th>To TaxArea Name</th>
+            <th>To TaxArea RegNo</th>
+            <th>Product</th>
+            <th>Invoice No.</th>
+            <th class="text-right">Product Price</th>
+            <th>Price Inclusive Tax</th>
+            <th>HSN Code</th>
+            <th class="text-right">Qty</th>
+            <th class="text-right">Product NetAmount</th>
+            <th>Tax Type</th>
+            <th>Tax Component</th>
+            <th>Tax Percent</th>
+            <th class="text-right">Tax Amount</th>
+            <th>
+              <div class="th-check">
+                Recon
+                <input type="checkbox" [(ngModel)]="advIsRecoAll" (change)="onAdvRecoAllChange()">
+              </div>
+            </th>
+            <th>Month-Year</th>
+            <th>
+              <div class="th-check">
+                Select
+                <input type="checkbox" [(ngModel)]="advIsSelectAll" (change)="onAdvSelectAllChange()">
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of advRows; let i = index" [class.reco-done]="row.isReco">
+            <td class="col-narrow">{{ i + 1 }}</td>
+            <td>{{ row.documentType }}</td>
+            <td>{{ row.type }}</td>
+            <td>{{ row.partyType }}</td>
+            <td>{{ row.partyNo }}</td>
+            <td>{{ row.fromTaxAreaName }}</td>
+            <td>{{ row.fromTaxRegNo }}</td>
+            <td>{{ row.toTaxAreaName }}</td>
+            <td>{{ row.toTaxRegNo }}</td>
+            <td>{{ row.productName }}</td>
+            <td>{{ row.voucherNo }}</td>
+            <td class="text-right">{{ row.productRate | number:'1.2-2' }}</td>
+            <td>{{ row.isPriceInclusiveTax ? 'Yes' : 'No' }}</td>
+            <td>{{ row.hsnCode }}</td>
+            <td class="text-right">{{ row.qty }}</td>
+            <td class="text-right">{{ row.productGrossAmount | number:'1.2-2' }}</td>
+            <td>{{ row.taxType }}</td>
+            <td>{{ row.taxComponent }}</td>
+            <td>
+              <input type="number" class="form-control cell-input" [(ngModel)]="row.taxPercent"
+                     min="0" max="100" [disabled]="row.isReco"
+                     (change)="onAdvTaxPercentChange(row)">
+            </td>
+            <td class="text-right">{{ row.taxAmount | number:'1.2-2' }}</td>
+            <td class="text-center">
+              <input type="checkbox" [(ngModel)]="row.isRecoToUpdate"
+                     [disabled]="row.isReco" (change)="onAdvRecoChange(row)">
+            </td>
+            <td>
+              <input type="date" class="form-control cell-input" [(ngModel)]="row.monthYear"
+                     [attr.max]="toDateStr(today)" [disabled]="row.isReco">
+            </td>
+            <td class="text-center">
+              <input type="checkbox" [(ngModel)]="row.isSelected"
+                     (change)="onAdvSelectChange(row)">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="advRows.length === 0 && !advSearching">
+      <i class="bi bi-inbox"></i>
+      <p>No records found. Use the filters above to search.</p>
+    </div>
+
+    <!-- Advance Tax Save -->
+    <div class="form-actions" *ngIf="advRows.length > 0">
+      <button class="btn-submit" (click)="advSave()" [disabled]="isSaving">
+        <span class="spinner-sm" *ngIf="isSaving"></span>
+        {{ isSaving ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </ng-container>
+
+</div>

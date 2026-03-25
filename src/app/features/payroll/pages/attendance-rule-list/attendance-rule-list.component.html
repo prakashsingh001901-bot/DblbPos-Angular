@@ -1,0 +1,106 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Attendance Rule Master</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Attendance Rule Master</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add Rule</button>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width:100%;height:100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>{{ modalTitle }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Rule Name <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.ruleName" placeholder="Enter rule name" />
+        </div>
+        <div class="form-group half">
+          <label>Rule Type <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="ruleTypeOptions"
+            [(ngModel)]="model.ruleType"
+            placeholder="Select Rule Type">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Shift Type</label>
+          <app-searchable-select
+            [options]="shiftTypes"
+            [(ngModel)]="model.shiftScheduleId"
+            placeholder="Select Shift">
+          </app-searchable-select>
+        </div>
+        <div class="form-group half">
+          <label>Minutes <span class="required">*</span></label>
+          <input type="number" class="form-control" [(ngModel)]="model.valueMinutes" min="0" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Hours <span class="required">*</span></label>
+          <input type="number" class="form-control" [(ngModel)]="model.valueHours" min="0" step="0.5" />
+        </div>
+        <div class="form-group half">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.isActive" />
+            <span>Active</span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="!isSaving">Save</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Confirm Delete</h5>
+      <button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete rule <strong>{{ deleteTarget?.ruleName }}</strong>?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting">Yes, Delete</span>
+        <span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i></span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>

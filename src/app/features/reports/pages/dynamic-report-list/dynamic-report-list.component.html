@@ -1,0 +1,25 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Dynamic Reports</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item"><a routerLink="/app/reports">Reports</a></li>
+      <li class="breadcrumb-item active">Dynamic Reports</li>
+    </ol>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width:100%;height:100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>

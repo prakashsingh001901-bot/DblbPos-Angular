@@ -1,0 +1,130 @@
+<!-- Currency List — matches Blazor CurrencyLists.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Currency</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Currency</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add</button>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- ─── Add / Edit Currency Modal ─── -->
+@if (showModal) {
+<div class="modal-backdrop-overlay" [class.visible]="showModal" (click)="closeModal()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>{{ modalTitle }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Name <span class="required">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="model.currencyName" placeholder="e.g. INDIAN RUPEE" />
+      </div>
+      <div class="form-group">
+        <label>Currency Symbol <span class="required">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="model.currencySymbol" placeholder="e.g. ₹" />
+      </div>
+      <div class="form-group">
+        <label>No. Of Decimal</label>
+        <input type="number" class="form-control" [(ngModel)]="model.noOfDecimalPlaces" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="model.isActive" /> Is Active
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        @if (!isSaving) { <span>Save</span> }
+        @if (isSaving) { <span><i class="bi bi-arrow-repeat spin"></i> Saving...</span> }
+      </button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- ─── Exchange Rate Modal ─── -->
+@if (showExchangeModal) {
+<div class="modal-backdrop-overlay visible" (click)="closeExchangeModal()">
+  <div class="modal-dialog wide" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>Exchange Rates — {{ currentSourceCurrencyName }}</h5>
+      <button class="modal-close" (click)="closeExchangeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+      <div class="table-responsive">
+        <table class="exchange-table">
+          <thead>
+            <tr>
+              <th>To Currency</th>
+              <th>Symbol</th>
+              <th>Exchange Rate</th>
+              <th>Start Date</th>
+              <th style="width: 60px;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (rate of exchangeRates; track rate; let i = $index) {
+            <tr>
+              <td>
+                <app-searchable-select
+                  [(ngModel)]="rate.targetCurrencyId"
+                  [options]="currencyOptions"
+                  valueField="value"
+                  labelField="label"
+                  placeholder="Select Currency">
+                </app-searchable-select>
+              </td>
+              <td class="text-center">{{ getCurrencySymbol(rate.targetCurrencyId) }}</td>
+              <td>
+                <input type="number" class="form-control" [(ngModel)]="rate.exchangeRate" step="0.00000001" min="0" placeholder="0.000000" />
+              </td>
+              <td>
+                <input type="date" class="form-control" [(ngModel)]="rate.startDate" />
+              </td>
+              <td class="text-center">
+                <button class="btn-icon delete" (click)="removeExchangeRateRow(i)" title="Remove"><i class="bi bi-trash3"></i></button>
+              </td>
+            </tr>
+            }
+            @if (exchangeRates.length === 0) {
+            <tr>
+              <td colspan="5" class="text-center text-muted" style="padding: 20px;">No exchange rates. Click "Add Row" to begin.</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-add-row" (click)="addExchangeRateRow()"><i class="bi bi-plus-circle"></i> Add Row</button>
+      <button class="btn-save" (click)="saveExchangeRates()" [disabled]="isSavingExchange">
+        @if (!isSavingExchange) { <span><i class="bi bi-save"></i> Save</span> }
+        @if (isSavingExchange) { <span><i class="bi bi-arrow-repeat spin"></i> Saving...</span> }
+      </button>
+    </div>
+  </div>
+</div>
+}

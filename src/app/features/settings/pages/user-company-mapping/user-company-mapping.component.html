@@ -1,0 +1,110 @@
+<!-- Page Header -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>User Company Mapping</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">User Company Mapping</li>
+    </ol>
+  </div>
+</div>
+
+<div class="ucm-card">
+  <p class="ucm-note">
+    <i class="bi bi-info-circle"></i>
+    Note: Changes will take effect only after you logout and login again.
+  </p>
+
+  <!-- Email dropdown -->
+  <div class="ucm-filter-row">
+    <div class="ucm-field">
+      <label class="ucm-label">Email List</label>
+      <app-searchable-select
+        [options]="users"
+        valueField="email"
+        labelField="email"
+        placeholder="Select Email"
+        [(ngModel)]="selectedEmail"
+        (ngModelChange)="onEmailChange()">
+      </app-searchable-select>
+    </div>
+  </div>
+
+  <!-- Loading indicator -->
+  @if (isLoading) {
+    <div class="ucm-loading">
+      <div class="spinner-border text-primary spinner-border-sm" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  }
+
+  <!-- Two-panel layout when user is selected -->
+  @if (selectedEmail && !isLoading) {
+    <div class="ucm-panels">
+      <!-- Left panel: All Companies (available) -->
+      <div class="ucm-panel">
+        <h6 class="ucm-panel-title">
+          <i class="bi bi-buildings"></i> All Companies
+          <span class="ucm-count">({{ allCompanies.length }})</span>
+        </h6>
+        <ul class="ucm-list">
+          @for (co of allCompanies; track co.companyId) {
+            <li class="ucm-list-item">
+              <span class="ucm-co-name">{{ co.companyName }}</span>
+              <button class="ucm-btn ucm-btn-add"
+                      [disabled]="isSaving"
+                      (click)="addCompany(co)">
+                <i class="bi bi-plus-lg"></i> Add
+              </button>
+            </li>
+          }
+          @if (allCompanies.length === 0) {
+            <li class="ucm-list-empty">
+              <i class="bi bi-inbox"></i> No available companies
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Right panel: Selected Companies (assigned) -->
+      <div class="ucm-panel">
+        <h6 class="ucm-panel-title">
+          <i class="bi bi-check2-circle"></i> Selected Companies
+          <span class="ucm-count">({{ selectedCompanies.length }})</span>
+        </h6>
+        <ul class="ucm-list">
+          @for (co of selectedCompanies; track co.companyId) {
+            <li class="ucm-list-item" [class.default-company]="co.isDefault">
+              <div class="ucm-co-info">
+                <span class="ucm-co-name">{{ co.companyName }}</span>
+                @if (co.isDefault) {
+                  <span class="ucm-badge-default">Default</span>
+                }
+              </div>
+              <div class="ucm-actions">
+                @if (!co.isDefault) {
+                  <button class="ucm-btn ucm-btn-default"
+                          [disabled]="isSaving"
+                          (click)="setAsDefault(co)">
+                    <i class="bi bi-star"></i> Make Default
+                  </button>
+                }
+                <button class="ucm-btn ucm-btn-remove"
+                        [disabled]="isSaving"
+                        (click)="removeCompany(co)">
+                  <i class="bi bi-x-lg"></i> Remove
+                </button>
+              </div>
+            </li>
+          }
+          @if (selectedCompanies.length === 0) {
+            <li class="ucm-list-empty">
+              <i class="bi bi-inbox"></i> No companies assigned
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+</div>

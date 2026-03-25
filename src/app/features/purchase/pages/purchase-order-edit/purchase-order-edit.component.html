@@ -1,0 +1,404 @@
+<!-- Purchase Order Edit — matches Blazor PurchaseOrderEdit.razor -->
+<div class="content" *ngIf="!isLoadingPage; else loadingTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Purchase Order</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/purchase/order">Purchase Order</a></li>
+        <li class="breadcrumb-item active">Edit</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="form-card" *ngIf="master">
+    <!-- ═══ Header Fields ═══ -->
+    <div class="row">
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Order No</label>
+          <input type="text" class="form-control" [value]="master.voucherNo" readonly />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Supplier Name <span class="text-danger">*</span></label>
+          <div class="d-flex align-items-center gap-1">
+            <app-searchable-select class="flex-grow-1"
+              [options]="suppliers" labelField="ledgerName" valueField="ledgerId"
+              [(ngModel)]="master.ledgerId" placeholder="Choose Supplier"
+              (selectionChange)="onSupplierChange()">
+            </app-searchable-select>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Date <span class="text-danger">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="master.date" (change)="onDateChange()" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Warehouse <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="warehouses" labelField="name" valueField="warehouseId"
+            [(ngModel)]="master.warehouseId" placeholder="Choose"
+            (selectionChange)="onWarehouseChange()">
+          </app-searchable-select>
+        </div>
+      </div>
+      <!-- Reference No (PO-specific) -->
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Reference No</label>
+          <input type="text" class="form-control" [(ngModel)]="master.reference" placeholder="Purchase order reference" />
+        </div>
+      </div>
+      <!-- Expected Receiving Date (PO-specific) -->
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Expected Receiving Date</label>
+          <input type="date" class="form-control" [(ngModel)]="master.expectedReceivingDate" [min]="master.date" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12" *ngIf="master.enableDimension">
+        <div class="form-group">
+          <label>Dimension <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="dimensionList" labelField="attributeCategoryName" valueField="attributeCategoryNameID"
+            [(ngModel)]="master.dimensionCategoryNameId" placeholder="Choose"
+            (selectionChange)="onDimensionCategoryChange()">
+          </app-searchable-select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Line Items Table ═══ -->
+    <div class="section-divider"></div>
+    <div class="row">
+      <div class="table-responsive">
+        <table class="table line-items-table">
+          <thead>
+            <tr class="text-center">
+              <th class="text-start">Product</th>
+              <th>Qty</th>
+              <th *ngIf="showTesterQtyColumn">Tester Qty</th>
+              <th *ngIf="showFOCQtyColumn">FOC Qty</th>
+              <th>Unit</th>
+              <th>Rate</th>
+              <th>Discount(%)</th>
+              <th>Tax</th>
+              <th>Total</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of productList; let i = index" class="text-center"
+                [style.background-color]="item.lineStatus === 'Rejected' ? '#f8d7da' : ''">
+              <td style="width:300px;" class="text-start">
+                <app-searchable-select
+                  [options]="products" labelField="productName" valueField="productId"
+                  [(ngModel)]="item.productId" placeholder="Select product"
+                  (selectionChange)="onProductChange(item)">
+                </app-searchable-select>
+              </td>
+              <td>
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="item.qty"
+                       (input)="onEditItem(item)" style="width:100px;margin:auto;" />
+              </td>
+              <td *ngIf="showTesterQtyColumn">
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="item.testerQty"
+                       (input)="onEditItem(item)" style="width:100px;margin:auto;" min="0" />
+              </td>
+              <td *ngIf="showFOCQtyColumn">
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="item.focQty"
+                       (input)="onEditItem(item)" style="width:100px;margin:auto;" min="0" />
+              </td>
+              <td>
+                <app-searchable-select
+                  [(ngModel)]="item.unitId"
+                  [options]="units"
+                  valueField="unitId"
+                  labelField="unitName"
+                  placeholder="Choose Unit"
+                  (selectionChange)="onUnitChange(item)">
+                </app-searchable-select>
+              </td>
+              <td>
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="item.purchaseRate"
+                       (change)="onEditItem(item)" style="width:120px;margin:auto;" />
+              </td>
+              <td>
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="item.discount"
+                       (input)="onEditItem(item)" style="width:100px;margin:auto;" />
+              </td>
+              <td>
+                <app-searchable-select
+                  [(ngModel)]="item.taxId"
+                  [options]="taxes"
+                  valueField="taxId"
+                  labelField="taxName"
+                  placeholder="Choose tax"
+                  (selectionChange)="onTaxChange(item)">
+                </app-searchable-select>
+              </td>
+              <td>{{ item.amount | number:'1.2-2' }}</td>
+              <!-- Actions: Batch Edit + Delete — matches Blazor PurchaseOrderEdit lines 227-233 -->
+              <td>
+                <button type="button" class="btn btn-sm btn-link text-primary p-0 me-1" title="Batch Details" (click)="openBatchModal(item)"><i class="fas fa-edit"></i></button>
+                <button type="button" class="btn btn-sm btn-link text-danger p-0" title="Delete" (click)="deleteItem(item)"><i class="fas fa-trash"></i></button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">
+                <a class="add-row-link" (click)="addRow()" style="cursor:pointer;"><i class="fas fa-plus"></i>&nbsp;Add</a>
+              </td>
+              <td [attr.colspan]="footerColspan"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ Currency Info Accordion ═══ -->
+    <div *ngIf="showCurrencyAccordion" class="row">
+      <div class="col-lg-12">
+        <div class="accordion" id="accordionEditCurrency">
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingEditCurrency">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEditCurrency" aria-expanded="false" aria-controls="collapseEditCurrency">
+                Currency Info
+              </button>
+            </h2>
+            <div id="collapseEditCurrency" class="accordion-collapse collapse" aria-labelledby="headingEditCurrency" data-bs-parent="#accordionEditCurrency">
+              <div class="accordion-body">
+                <div class="row">
+                  <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="form-group">
+                      <label>Currency</label>
+                      <app-searchable-select [options]="currencies" labelField="currencyName" valueField="currencyId"
+                        [(ngModel)]="currencyId" placeholder="Choose Currency"
+                        (selectionChange)="onCurrencyChange()">
+                      </app-searchable-select>
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="form-group">
+                      <label>Exchange Rate</label>
+                      <input type="number" class="form-control" [(ngModel)]="currencyExchangeRate" min="0" step="0.0001" readonly />
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="form-group">
+                      <label>Currency Symbol</label>
+                      <input type="text" class="form-control" [(ngModel)]="currencySymbol" readonly />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Dimension Set Accordion — uses shared DimensionSelectorComponent ═══ -->
+    <div *ngIf="master.enableDimension" class="row">
+      <div class="col-lg-12">
+        <div class="accordion" id="editDimensionSet">
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingEditDimension">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEditDimension" aria-expanded="false" aria-controls="collapseEditDimension">
+                Select Dimension
+              </button>
+            </h2>
+            <div id="collapseEditDimension" class="accordion-collapse collapse" aria-labelledby="headingEditDimension" data-bs-parent="#editDimensionSet">
+              <div class="accordion-body">
+                <app-dimension-selector
+                  [dimensionCategoryNameId]="master.dimensionCategoryNameId"
+                  [dimensionCategoryList]="dimensionList"
+                  [orderMasterId]="master.purchaseOrderId"
+                  [applicableFor]="'Purchase Order'"
+                  (dimensionChanged)="onDimensionChanged($event)"
+                  (categoriesLoaded)="onDimensionCategoriesLoaded($event)">
+                </app-dimension-selector>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Header/Footer Attribute Accordions — shared component ═══ -->
+    <app-attribute-accordion
+      [attributes]="headerAttributes"
+      title="Header Attribute"
+      accordionId="editAccordionHeader"
+      namePrefix="editHdrAttr_">
+    </app-attribute-accordion>
+
+    <app-attribute-accordion
+      [attributes]="footerAttributes"
+      title="Footer Attribute"
+      accordionId="editAccordionFooter"
+      namePrefix="editFtrAttr_">
+    </app-attribute-accordion>
+
+    <!-- ═══ Address Details Accordion ═══ -->
+    <div *ngIf="showAddressAccordion" class="row">
+      <div class="col-lg-12">
+        <div class="accordion" id="editAddressAccordion">
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEditAddress">Address Details</button>
+            </h2>
+            <div id="collapseEditAddress" class="accordion-collapse collapse">
+              <div class="accordion-body">
+                <div class="row">
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label>Ship Address</label>
+                      <app-searchable-select
+                        [options]="filteredShipAddresses" labelField="addressName" valueField="addressName"
+                        [columns]="addressColumns"
+                        [(ngModel)]="master.shipAddressName" placeholder="Choose"
+                        (selectionChange)="onAddressChange()">
+                      </app-searchable-select>
+                    </div>
+                    <div *ngIf="selectedShipAddress" class="address-preview">
+                      <div class="addr-row"><label>Address:</label><span>{{ selectedShipAddress.address }}</span></div>
+                      <div class="addr-row"><label>Phone:</label><span>{{ selectedShipAddress.contactPersonPhoneNo }}</span></div>
+                      <div class="addr-row"><label>Email:</label><span>{{ selectedShipAddress.contactPersonEmail }}</span></div>
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label>Bill Address</label>
+                      <app-searchable-select
+                        [options]="filteredBillAddresses" labelField="addressName" valueField="addressName"
+                        [columns]="addressColumns"
+                        [(ngModel)]="master.billAddressName" placeholder="Choose"
+                        (selectionChange)="onAddressChange()">
+                      </app-searchable-select>
+                    </div>
+                    <div *ngIf="selectedBillAddress" class="address-preview">
+                      <div class="addr-row"><label>Address:</label><span>{{ selectedBillAddress.address }}</span></div>
+                      <div class="addr-row"><label>Phone:</label><span>{{ selectedBillAddress.contactPersonPhoneNo }}</span></div>
+                      <div class="addr-row"><label>Email:</label><span>{{ selectedBillAddress.contactPersonEmail }}</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Notes and Totals ═══ -->
+    <div class="section-divider"></div>
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="form-group">
+          <label>Description</label>
+          <textarea class="form-control" [(ngModel)]="master.narration" rows="4"></textarea>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="total-order">
+          <ul>
+            <li><h4>Sub Total</h4><h5>{{ master.totalAmount | number:'1.2-2' }}</h5></li>
+            <li>
+              <h4>Flat Discount(%)</h4>
+              <h5><input type="number" class="form-control form-control-sm text-end" style="max-width: 100px; display: inline-block;" [(ngModel)]="master.disPer" min="0" max="100" step="0.01" (ngModelChange)="onFlatDiscountChange()" /></h5>
+            </li>
+            <li><h4>Taxable Total</h4><h5>{{ master.netAmounts | number:'1.2-2' }}</h5></li>
+            <li>
+              <h4>
+                Tax Amount
+                <span *ngIf="isAdvanceTax" class="show-details-link" (click)="toggleAdvanceTaxDetails()" style="cursor:pointer;color:orangered;">(Show Details)</span>
+              </h4>
+              <h5>{{ master.totalTax | number:'1.2-2' }}</h5>
+            </li>
+
+            <li *ngIf="showAdvanceTaxDetails && advanceTaxLedgersSummed.length > 0" style="display: block; padding: 0;">
+              <div class="tax-details-panel">
+                <div class="tax-details-header">
+                  <p>Advance Tax Breakdown</p>
+                  <button class="close-btn" (click)="toggleAdvanceTaxDetails()">✕ Close</button>
+                </div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tax Type</th>
+                      <th>Component</th>
+                      <th>Rate %</th>
+                      <th>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let atl of advanceTaxLedgersSummed">
+                      <td>{{ atl.taxType }}</td>
+                      <td>{{ atl.taxComponent }}</td>
+                      <td>{{ atl.taxPercent | number:'1.2-2' }}</td>
+                      <td>{{ atl.taxAmount | number:'1.2-2' }}</td>
+                    </tr>
+                    <tr *ngIf="advanceTaxRoundOff !== 0" class="advance-tax-footer">
+                      <td colspan="3" style="text-align: right; font-weight: bold;">
+                        Total<br/>Round Off<br/>Final
+                      </td>
+                      <td>
+                        {{ advanceTaxTotal | number:'1.2-2' }}<br/>
+                        {{ advanceTaxRoundOff | number:'1.2-2' }}<br/>
+                        {{ advanceTaxTotal + advanceTaxRoundOff | number:'1.2-2' }}
+                      </td>
+                    </tr>
+                    <tr *ngIf="advanceTaxRoundOff === 0" class="advance-tax-footer">
+                      <td colspan="3" style="text-align: right; font-weight: bold;">Total</td>
+                      <td>{{ advanceTaxTotal | number:'1.2-2' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+
+            <li><h4>Round Off</h4><h5>{{ master.roundOff | number:'1.2-2' }}</h5></li>
+            <li class="grand-total"><h4>Grand Total</h4><h5>{{ master.currencySymbol }} {{ master.grandTotal | number:'1.2-2' }}</h5></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Action Buttons ═══ -->
+    <div class="form-actions">
+      <a routerLink="/app/purchase/order" class="btn btn-cancel">Cancel</a>
+      <button type="button" class="btn btn-submit" (click)="save()" [disabled]="isProcessing">
+        <span *ngIf="isProcessing" class="spinner-border spinner-border-sm me-1"></span>
+        Update
+      </button>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="d-flex justify-content-center align-items-center" style="min-height: 400px;">
+    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+  </div>
+</ng-template>
+
+<!-- ═══ Batch Details Modal — shared component (consistent with PurchaseInvoice) ═══ -->
+<app-batch-details-modal
+  [visible]="showBatchModal"
+  [batchDetails]="currentBatchDetails"
+  [productName]="batchModalProductName"
+  [qty]="batchModalQty"
+  [testerQty]="batchModalTesterQty"
+  [focQty]="batchModalFocQty"
+  [showTesterQtyColumn]="showTesterQtyColumn"
+  [showFOCQtyColumn]="showFOCQtyColumn"
+  (onSave)="onBatchModalSave($event)"
+  (onClose)="onBatchModalClose($event)">
+</app-batch-details-modal>

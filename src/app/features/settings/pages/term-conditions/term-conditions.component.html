@@ -1,0 +1,59 @@
+<div class="tab-toolbar">
+  <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add</button>
+</div>
+
+<div class="grid-wrapper">
+  <ag-grid-angular
+    [loading]="isLoading"
+    class="ag-theme-quartz"
+    style="width:100%;height:100%;"
+    [rowData]="rowData"
+    [columnDefs]="columnDefs"
+    [defaultColDef]="defaultColDef"
+    [gridOptions]="gridOptions"
+    (gridReady)="onGridReady($event)">
+  </ag-grid-angular>
+</div>
+
+<!-- ═══ Add/Edit Modal ═══ -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h5>{{ modalTitle }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Document Type <span class="required">*</span></label>
+        <app-searchable-select
+          [options]="documentTypeOptions"
+          valueField="value"
+          labelField="label"
+          placeholder="Select Document Type"
+          [(ngModel)]="selectedDocumentType"
+          [disabled]="isEdit">
+        </app-searchable-select>
+      </div>
+
+      <div class="comments-section">
+        <label>Comments</label>
+        <div class="comment-row" *ngFor="let c of comments; let i = index">
+          <textarea class="form-control" rows="2" [(ngModel)]="c.comments" placeholder="Enter comment"></textarea>
+          <button class="btn-icon delete" (click)="removeComment(i)" *ngIf="comments.length > 1" title="Remove">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+        <button class="btn-add-comment" (click)="addCommentRow()">
+          <i class="bi bi-plus-lg"></i> Add New Comment
+        </button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="!isSaving">Save</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>

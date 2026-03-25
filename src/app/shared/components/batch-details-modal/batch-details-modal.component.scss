@@ -1,0 +1,76 @@
+@import 'design-tokens';
+
+/* ── Modal overlay — premium (consistent with PurchaseInvoice) ── */
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: $z-modal;
+}
+
+.modal-dialog-wrapper {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: $z-modal + 1;
+  width: 92%;
+  max-width: 900px;
+}
+
+.modal-content-custom {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-overlay;
+  overflow: hidden;
+
+  .modal-header {
+    background: $bg-muted;
+    padding: $space-3 + 2 $space-4;
+    border-bottom: 1px solid $border-default;
+
+    .modal-title {
+      font-size: $font-size-secondary;
+      font-weight: 700;
+      color: $text-primary;
+
+      small {
+        font-weight: 400;
+        font-size: $font-size-nano;
+        color: $text-muted;
+        display: block;
+        margin-top: 2px;
+      }
+    }
+  }
+
+  .modal-body {
+    padding: $space-4;
+
+    table {
+      font-size: $font-size-micro;
+
+      th {
+        font-size: $font-size-nano;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: $text-secondary;
+        background: $bg-muted;
+      }
+
+      td {
+        vertical-align: middle;
+      }
+    }
+  }
+
+  .modal-footer {
+    padding: $space-3 $space-4;
+    border-top: 1px solid $border-default;
+    display: flex;
+    justify-content: flex-end;
+    gap: $space-2;
+  }
+}

@@ -1,0 +1,84 @@
+<!-- Modern Login Page — no external image dependencies -->
+<div class="login-page">
+  <div class="login-left">
+    <div class="brand-panel">
+      <div class="brand-content">
+        <a routerLink="/" class="brand-logo">
+          <i class="bi bi-box-seam-fill"></i>
+          <span>DBLB Tech</span>
+        </a>
+        <h2>Welcome to your ERP</h2>
+        <p>Manage inventory, sales, purchases, accounting, and more — all in one place.</p>
+        <div class="feature-pills">
+          <span><i class="bi bi-check-circle-fill"></i> Inventory</span>
+          <span><i class="bi bi-check-circle-fill"></i> Sales & POS</span>
+          <span><i class="bi bi-check-circle-fill"></i> Accounting</span>
+          <span><i class="bi bi-check-circle-fill"></i> HR & Payroll</span>
+          <span><i class="bi bi-check-circle-fill"></i> CRM</span>
+          <span><i class="bi bi-check-circle-fill"></i> Multi-Company</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+      <!-- Error -->
+      <div *ngIf="errorMessage" class="error-banner">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        {{ errorMessage }}
+      </div>
+
+      <form (ngSubmit)="onSubmit()" class="login-form">
+        <div class="form-header">
+          <h1>Sign In</h1>
+          <p>Enter your credentials to continue</p>
+        </div>
+
+        <!-- Email -->
+        <div class="field">
+          <label for="email">Email</label>
+          <div class="input-wrap">
+            <i class="bi bi-envelope"></i>
+            <input id="email" type="email" [(ngModel)]="email" name="email"
+                   placeholder="you@company.com" autocomplete="email" required />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <i class="bi bi-lock"></i>
+            <input id="password" [type]="showPassword ? 'text' : 'password'"
+                   [(ngModel)]="password" name="password"
+                   placeholder="Enter your password" autocomplete="current-password" required />
+            <button type="button" class="toggle-pw" (click)="showPassword = !showPassword">
+              <i [class]="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember + Forgot -->
+        <div class="form-row">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe" />
+            <span>Remember me</span>
+          </label>
+          <a href="/forgot-password" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit" [disabled]="isLoading">
+          <span *ngIf="isLoading" class="spinner"></span>
+          {{ isLoading ? 'Signing in...' : 'Sign In' }}
+        </button>
+
+        <!-- Sign Up -->
+        <p class="signup-text">
+          Don't have an account? <a routerLink="/auth/register">Create one</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>

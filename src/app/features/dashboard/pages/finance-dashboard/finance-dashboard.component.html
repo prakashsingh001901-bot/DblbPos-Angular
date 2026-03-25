@@ -1,0 +1,45 @@
+<div class="finance-dashboard">
+  <!-- Date Filter Bar -->
+  <div class="fd-filters">
+    <app-searchable-select
+      [(ngModel)]="dateFilter"
+      [options]="dateFilters"
+      valueField="value"
+      labelField="label"
+      placeholder="Select Period"
+      (selectionChange)="setDateRange(dateFilter); loadData()">
+    </app-searchable-select>
+    <input type="date" [(ngModel)]="fromDateStr" class="filter-input" />
+    <input type="date" [(ngModel)]="toDateStr" class="filter-input" />
+    <button class="filter-search-btn" (click)="loadData()" title="Search">
+      <i class="bi bi-search"></i>
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="fd-loading">
+    <div class="fd-spinner"></div>
+    <span>Loading dashboard data...</span>
+  </div>
+  <div *ngIf="loadError && !loading" class="error-state">
+    <i class="bi bi-exclamation-triangle"></i>
+    <p>Unable to load dashboard data. Please try again.</p>
+  </div>
+
+  <ng-container *ngIf="!loading && !loadError">
+    <!-- Row: Finance metrics (das4 — teal/cyan) -->
+    <div class="dash-row">
+      <div class="dash-card das4">
+        <h5>{{ currencySymbol }} {{ cashBalance | number:'1.2-2' }}</h5>
+        <h6>Cash In Hands</h6>
+      </div>
+      <div class="dash-card das4">
+        <h5>{{ currencySymbol }} {{ bankBalance | number:'1.2-2' }}</h5>
+        <h6>Bank Accounts</h6>
+      </div>
+      <div class="dash-card das4">
+        <h5>{{ currencySymbol }} {{ receiveTotal | number:'1.2-2' }}</h5>
+        <h6>Received</h6>
+      </div>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,12 @@
+@import 'master-list';
+
+.form-row {
+  display: flex;
+  gap: 16px;
+}
+.form-group.half {
+  flex: 1;
+}
+.modal-dialog.wide {
+  max-width: 600px;
+}

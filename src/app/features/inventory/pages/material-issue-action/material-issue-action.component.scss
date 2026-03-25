@@ -1,0 +1,317 @@
+@use 'design-tokens' as *;
+
+:host { display: block; overflow: auto; }
+
+.view-page { padding: $space-6; }
+
+/* ── Page Header ── */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: $space-5;
+  gap: $space-4;
+}
+
+.page-header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+}
+
+.page-header-title {
+  h2 {
+    font-size: 18px;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    margin: 0 0 $space-1;
+    line-height: 1.3;
+    letter-spacing: $letter-spacing-tight;
+  }
+}
+
+.breadcrumb {
+  display: flex;
+  gap: $space-1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: $font-size-micro;
+
+  .breadcrumb-item {
+    color: $text-muted;
+
+    a {
+      color: $text-muted;
+      text-decoration: none;
+      &:hover { color: $accent; }
+    }
+
+    &.active { color: $text-secondary; }
+
+    + .breadcrumb-item::before {
+      content: '/';
+      padding: 0 $space-1;
+      color: $text-faint;
+    }
+  }
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-top: 2px;
+  border-radius: $radius-md;
+  border: 1px solid $border-default;
+  background: $bg-surface;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-size: 16px;
+  flex-shrink: 0;
+
+  &:hover { border-color: $border-strong; color: $text-primary; background: $bg-hover; }
+}
+
+/* ═══ Card ═══ */
+.action-card {
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-sm;
+  overflow: hidden;
+}
+
+.card-body {
+  padding: $space-5 $space-6;
+}
+
+/* ── Header Grid ── */
+.header-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: $space-5;
+
+  @media (max-width: $bp-tablet) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.header-left, .header-right {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.field-row {
+  display: flex;
+  gap: $space-4;
+  flex-wrap: wrap;
+
+  .field-group {
+    flex: 1;
+    min-width: 140px;
+  }
+}
+
+.field-group {
+  label {
+    display: block;
+    font-size: $font-size-micro;
+    font-weight: $font-weight-medium;
+    color: $text-secondary;
+    margin-bottom: $space-1;
+  }
+}
+
+.field-value {
+  padding: 7px 12px;
+  background: $bg-muted;
+  border: 1px solid $border-light;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  color: $text-primary;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.remarks-box {
+  min-height: 60px;
+  white-space: pre-wrap;
+  align-items: flex-start;
+  color: $text-secondary;
+}
+
+.form-select,
+.form-control {
+  width: 100%;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  padding: 7px 12px;
+  font-size: $font-size-secondary;
+  font-family: $font-family;
+  color: $text-primary;
+  background: $bg-surface;
+  transition: border-color $transition-fast;
+
+  &:focus {
+    border-color: $accent;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba($accent, 0.12);
+  }
+
+  &:disabled {
+    background: $bg-muted;
+    color: $text-muted;
+    cursor: not-allowed;
+  }
+}
+
+textarea.form-control {
+  resize: vertical;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid $border-light;
+  margin: $space-4 0;
+}
+
+/* ── Table ── */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid $border-light;
+  border-radius: $radius-md;
+  margin-bottom: $space-4;
+}
+
+.items-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  thead tr { background: #F3F2F7; }
+
+  th {
+    font-size: $font-size-micro;
+    font-weight: $font-weight-semibold;
+    color: #5E5873;
+    padding: 8px $space-3;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    font-size: $font-size-micro;
+    color: $text-primary;
+    padding: 8px $space-3;
+    border-bottom: 1px solid $border-light;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  .text-right { text-align: right; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .empty-row {
+    text-align: center;
+    color: $text-muted;
+    padding: $space-8 $space-4;
+  }
+}
+
+.issued-input {
+  width: 120px;
+  padding: 5px 8px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: $font-size-micro;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+
+  &:focus {
+    border-color: $accent;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba($accent, 0.12);
+  }
+
+  &:disabled {
+    background: $bg-muted;
+    color: $text-muted;
+    cursor: not-allowed;
+  }
+}
+
+/* ── Footer Actions ── */
+.footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-3;
+  padding-top: $space-4;
+  border-top: 1px solid $border-light;
+}
+
+.btn {
+  padding: 8px 20px;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  border: none;
+  transition: all $transition-fast;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: $font-family;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &.btn-issue {
+    background: $accent;
+    color: $text-on-dark;
+    &:hover:not(:disabled) { background: $accent-hover; }
+  }
+
+  &.btn-cancel-action {
+    background: $color-danger;
+    color: $text-on-dark;
+    &:hover:not(:disabled) { background: darken($color-danger, 8%); }
+  }
+
+  &.btn-submit {
+    background: $accent;
+    color: $text-on-dark;
+    &:hover { background: $accent-hover; }
+  }
+}
+
+/* ── Skeleton ── */
+.skeleton-bar {
+  background: linear-gradient(90deg, $bg-muted 25%, transparent 50%, $bg-muted 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: $radius-md;
+
+  &.h48 { height: 48px; }
+  &.mb24 { margin-bottom: 24px; }
+}
+
+.skeleton-block {
+  background: linear-gradient(90deg, $bg-muted 25%, transparent 50%, $bg-muted 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: $radius-md;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

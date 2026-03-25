@@ -1,0 +1,71 @@
+<!-- My Subscription — matches Blazor Membersubscriptionpage.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>My Subscription</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">My Subscription</li>
+    </ol>
+  </div>
+</div>
+
+<div class="subscription-card" *ngIf="!isLoading; else loadingTpl">
+  <div class="sub-grid">
+    <!-- ── Package Card (left) ── -->
+    <div class="package-card" [class.popular]="isPopular">
+      <div class="package-header">
+        <span class="popular-badge" *ngIf="isPopular">Most popular</span>
+        <h5>{{ packageName }}</h5>
+        <p class="pricing-discount" *ngIf="discount > 0">
+          <small><del>{{ cost }}</del></small>
+          <span class="discount-pill">{{ discount }}% Discount</span>
+        </p>
+        <h4 class="price">
+          <span>{{ totalAmount }}</span> / {{ packageType }}
+        </h4>
+      </div>
+      <div class="package-body">
+        <ul class="limits-list">
+          <li><i class="bi bi-check-circle-fill"></i> {{ userLimit }} System User</li>
+          <li><i class="bi bi-check-circle-fill"></i> {{ invoiceLimit }} Invoice Limit</li>
+          <li><i class="bi bi-check-circle-fill"></i> {{ quotationLimit }} Quotation Limit</li>
+          <li><i class="bi bi-check-circle-fill"></i> {{ productLimit }} Product Limit</li>
+          <li><i class="bi bi-check-circle-fill"></i> {{ customerLimit }} Customer Limit</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ── Membership Details (right) ── -->
+    <div class="membership-card">
+      <div class="membership-header">
+        <h5>Membership Details</h5>
+      </div>
+      <div class="membership-body">
+        <table class="detail-table">
+          <tbody>
+            <tr><td>Membership Type</td><td>{{ membershipType }}</td></tr>
+            <tr><td>Subscription Date</td><td>{{ startDate }}</td></tr>
+            <tr><td>Subscription Expired</td><td>{{ validDate }}</td></tr>
+            <tr><td>Last Payment</td><td>{{ lastPaymentAmount }}</td></tr>
+            <tr><td>Last Payment Date</td><td>{{ lastPaymentDate }}</td></tr>
+            <tr><td>Payment Status</td><td><span class="status-pill" [class.paid]="lastPaymentStatus === 'Paid'" [class.pending]="lastPaymentStatus === 'Pending'">{{ lastPaymentStatus }}</span></td></tr>
+            <tr><td>Next Billing</td><td>{{ validDate }} &nbsp;({{ daysLeft }}) &nbsp; Days left</td></tr>
+          </tbody>
+        </table>
+        <div class="membership-actions">
+          <a routerLink="/app/payment-gateways" class="btn-renew"><i class="bi bi-credit-card"></i> Renew Membership</a>
+          <a routerLink="/app/view-invoices" class="btn-invoices"><i class="bi bi-receipt"></i> View Invoices</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="subscription-card">
+    <div class="loading-state">
+      <div class="loader-ring"></div>
+      <p>Loading subscription...</p>
+    </div>
+  </div>
+</ng-template>

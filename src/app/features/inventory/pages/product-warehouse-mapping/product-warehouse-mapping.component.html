@@ -1,0 +1,187 @@
+<!-- Product Warehouse Mapping — matches Blazor ProductWarehouseMappings.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Product Warehouse Mapping</h4>
+    <p class="page-note">(Note: Use Excel Upload to add More Mappings)</p>
+    <p class="page-note">(Excel Enable field can have 0 or 1)</p>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Product Warehouse Mapping</li>
+    </ol>
+  </div>
+
+  <!-- Upload progress bar in header -->
+  <div class="page-header-right" *ngIf="isUploading">
+    <div class="upload-progress-box">
+      <span class="upload-progress-label">{{ uploadLabel }} {{ uploadProgressPercent }}%</span>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" [style.width.%]="uploadProgressPercent"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mapping-card">
+  <div class="mapping-body">
+    <div class="row-split">
+
+      <!-- ═══ LEFT: Product dropdown + Allocated warehouses ═══ -->
+      <div class="col-left">
+        <div class="form-group">
+          <label>Product List</label>
+          <app-searchable-select
+            [options]="productOptions"
+            [(ngModel)]="selectedProductId"
+            placeholder="Select Product"
+            (ngModelChange)="onProductSelected()">
+          </app-searchable-select>
+        </div>
+
+        <div class="allocated-section" *ngIf="selectedProductId && allocatedWarehouses.length > 0">
+          <h5 class="section-title">Allocated Warehouses</h5>
+          <ul class="wh-list">
+            <li class="wh-list-item" *ngFor="let wh of allocatedWarehouses">
+              <span class="wh-name">{{ wh.warehouseName }}</span>
+              <div class="wh-actions">
+                <button
+                  class="btn-toggle"
+                  [class.active]="wh.enable"
+                  (click)="toggleEnable(wh, !wh.enable)">
+                  {{ wh.enable ? 'Disable' : 'Enable' }}
+                </button>
+                <button
+                  class="btn-toggle pos"
+                  [class.active]="wh.posEnable"
+                  (click)="togglePosEnable(wh, !wh.posEnable)">
+                  {{ wh.posEnable ? 'PosDisable' : 'PosEnable' }}
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <p class="empty-msg" *ngIf="selectedProductId && allocatedWarehouses.length === 0">
+          No warehouses allocated for this product.
+        </p>
+      </div>
+
+      <!-- ═══ RIGHT: Buttons + Instructions ═══ -->
+      <div class="col-right">
+        <div class="btn-group-col">
+          <button class="btn-action purple" (click)="openManualMode()">
+            <i class="bi bi-pencil-square"></i> Manual
+          </button>
+          <button class="btn-action danger" (click)="downloadAllMappings()">
+            <i class="bi bi-download"></i> Download All Mappings
+          </button>
+          <button class="btn-action success" (click)="downloadTemplate()">
+            <i class="bi bi-file-earmark-arrow-down"></i> Download Format
+          </button>
+          <label class="btn-action primary upload-label">
+            <i class="bi bi-file-earmark-arrow-up"></i> Upload Excel
+            <input type="file" accept=".xlsx,.xls" (change)="onExcelUpload($event)" hidden />
+          </label>
+        </div>
+
+        <div class="info-box">
+          <p>Import Mappings in bulk from an excel file. Note that your file should have the same format as the sample sheet. Download the sample sheet file, input your details, and then upload the file.</p>
+          <h5>Excel Sample</h5>
+          <div class="sample-table-wrapper">
+            <table class="sample-table">
+              <thead>
+                <tr>
+                  <th>ProductId</th>
+                  <th>WarehouseId</th>
+                  <th>PurchaseBinId</th>
+                  <th>SalesBinId</th>
+                  <th>Enable</th>
+                  <th>Priority</th>
+                  <th>PosEnable</th>
+                  <th>Replenishment</th>
+                  <th>TransferSrcWH</th>
+                  <th>ReorderPt</th>
+                  <th>MinStock</th>
+                  <th>MaxStock</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>P001</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>Purchase</td><td>0</td><td>10</td><td>5</td><td>100</td>
+                </tr>
+                <tr>
+                  <td>P002</td><td>2</td><td>3</td><td>4</td><td>1</td><td>2</td><td>1</td><td>Transfer</td><td>1</td><td>20</td><td>10</td><td>200</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FULL-SCREEN MODAL — Editable Grid (matches Blazor modal)
+     ═══════════════════════════════════════════════════════════ -->
+<div class="fullscreen-modal-backdrop" *ngIf="showModal" (click)="closeModal()">
+  <div class="fullscreen-modal" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="fm-header">
+      <h5>Product Warehouse Mappings</h5>
+      <div class="fm-header-actions">
+        <label class="enable-all-toggle">
+          <input type="checkbox" [checked]="enableAll" (change)="toggleAllEnable($any($event.target).checked)" />
+          <span>Enable All</span>
+        </label>
+        <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="fm-body">
+      <ng-container *ngIf="validMappings.length > 0; else emptyState">
+        <div class="fm-grid-wrapper">
+          <ag-grid-angular
+            class="ag-theme-quartz"
+            [rowData]="validMappings"
+            [columnDefs]="columnDefs"
+            [defaultColDef]="defaultColDef"
+            [gridOptions]="gridOptions"
+            (gridReady)="onGridReady($event)"
+            style="width: 100%; height: 100%;">
+          </ag-grid-angular>
+        </div>
+      </ng-container>
+      <ng-template #emptyState>
+        <div class="fm-empty">
+          <i class="bi bi-inbox"></i>
+          <p>{{ messageToDisplay }}</p>
+        </div>
+      </ng-template>
+
+      <!-- Processing overlay -->
+      <div class="processing-overlay" *ngIf="isProcessing">
+        <div class="processing-content">
+          <div class="loader-ring"></div>
+          <p>Processing... {{ progressPercent }}%</p>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" [style.width.%]="progressPercent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="fm-footer">
+      <button class="btn-save" (click)="saveAll()" [disabled]="isProcessing">
+        <i class="bi bi-check2-all"></i> Save All
+      </button>
+      <button class="btn-cancel" (click)="closeModal()" [disabled]="isProcessing">
+        <i class="bi bi-x"></i> Close
+      </button>
+    </div>
+
+  </div>
+</div>

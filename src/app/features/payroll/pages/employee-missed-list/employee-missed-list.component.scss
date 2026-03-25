@@ -1,0 +1,45 @@
+@import 'master-list';
+
+/* ── Tabs ── */
+.tab-strip {
+  display: flex;
+  gap: $space-1;
+  margin-bottom: $space-3;
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1 + 2;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-muted;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  font-family: $font-family;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  i { font-size: 13px; }
+
+  &:hover {
+    background: $bg-hover;
+    color: $text-primary;
+  }
+
+  &.active {
+    background: $text-primary;
+    color: $text-on-dark;
+    border-color: $text-primary;
+  }
+}
+
+/* ── Status badge extensions ── */
+.status-badge.default {
+  background: $bg-muted;
+  color: $text-muted;
+  border-color: $border-default;
+}

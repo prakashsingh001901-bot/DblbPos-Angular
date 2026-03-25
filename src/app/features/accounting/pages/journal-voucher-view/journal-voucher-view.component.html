@@ -1,0 +1,177 @@
+<!-- Journal Voucher View — matches Blazor JournalVoucherDetailsPage.razor -->
+<div class="view-page" *ngIf="!isLoading && master; else loadingTpl">
+
+  <!-- ── Page Header (outside card) ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i></button>
+      <div class="page-header-title">
+        <h2>Journal Voucher Detail : {{ master.voucherNo }}</h2>
+        <span class="status-badge" [class.draft]="isDraft" [class.approved]="isApproved">
+          {{ master.status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Actions dropdown — matches Blazor conditional menu -->
+    <div class="dropdown-wrapper">
+      <button class="btn-actions" (click)="toggleActions()">
+        <i class="bi bi-list"></i> Actions
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      <div class="action-backdrop" *ngIf="showActionsDropdown" (click)="closeActions()"></div>
+      <div class="actions-menu" *ngIf="showActionsDropdown">
+
+        <!-- ── Draft menu — matches Blazor: Edit, Print, PDF, Approve ── -->
+        <ng-container *ngIf="isDraft">
+          <a class="menu-item" (click)="onEdit()"><i class="bi bi-pencil-square"></i> Edit</a>
+          <a class="menu-item" (click)="onPrintDetails()"><i class="bi bi-printer"></i> Print Details</a>
+          <a class="menu-item" (click)="onPrintPdf()"><i class="bi bi-file-earmark-arrow-down"></i> PDF</a>
+          <div class="menu-divider"></div>
+          <a class="menu-item text-success" (click)="onApprove()"><i class="bi bi-check-circle"></i> Approve</a>
+        </ng-container>
+
+        <!-- ── Approved menu — matches Blazor: Edit, Print, PDF ── -->
+        <ng-container *ngIf="isApproved">
+          <a class="menu-item" (click)="onEdit()"><i class="bi bi-pencil-square"></i> Edit</a>
+          <a class="menu-item" (click)="onPrintDetails()"><i class="bi bi-printer"></i> Print Details</a>
+          <a class="menu-item" (click)="onPrintPdf()"><i class="bi bi-file-earmark-arrow-down"></i> PDF</a>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Single Card Container ═══ -->
+  <div class="view-card" id="printable-form">
+
+    <!-- ── Info Row: Company Info / Voucher Details ── -->
+    <div class="info-row">
+      <div class="info-col">
+        <h4 class="info-title">Company Info</h4>
+        <p class="info-line name">{{ company?.companyName }}</p>
+        <p class="info-line" *ngIf="company?.email">{{ company.email }}</p>
+        <p class="info-line" *ngIf="company?.phoneNo">{{ company.phoneNo }}</p>
+        <p class="info-line" *ngIf="company?.address">{{ company.address }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Journal Voucher Details</h4>
+        <p class="info-line"><strong>Voucher No:</strong> {{ master.voucherNo }}</p>
+        <p class="info-line"><strong>Date:</strong> {{ formatDate(master.date) }}</p>
+        <p class="info-line"><strong>Status:</strong> {{ master.status }}</p>
+      </div>
+    </div>
+
+    <!-- ── Details Table — matches Blazor Account/Debit/Credit/Narration ── -->
+    <div class="table-wrap">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Account</th>
+            <th class="text-right">Debit</th>
+            <th class="text-right">Credit</th>
+            <th>Narration</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of details; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ item.ledgerName }}</td>
+            <td class="text-right num">{{ formatAmount(item.debit) }}</td>
+            <td class="text-right num">{{ formatAmount(item.credit) }}</td>
+            <td>{{ item.narration || '-' }}</td>
+          </tr>
+          <tr *ngIf="details.length === 0">
+            <td colspan="5" class="empty-row">No details found</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td style="font-weight: 700;">Total</td>
+            <td></td>
+            <td class="text-right num" style="font-weight: 700;">{{ formatAmount(master.amount) }}</td>
+            <td class="text-right num" style="font-weight: 700;">{{ formatAmount(master.amount) }}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- ── Bottom Section: Amount In Words + Narration + Created/Approved Info ── -->
+    <div class="bottom-section">
+      <div class="bottom-left">
+        <h5>Amount In Words</h5>
+        <p>{{ amountInWords || '-' }}</p>
+        <ng-container *ngIf="master.narration">
+          <h5>Narration</h5>
+          <p>{{ master.narration }}</p>
+        </ng-container>
+        <div class="meta-info">
+          <div class="meta-item" *ngIf="master.addedDate">
+            <h6>Created On:</h6>
+            <p>{{ formatDate(master.addedDate) }}</p>
+          </div>
+          <div class="meta-item">
+            <h6>Approved by:</h6>
+            <p>{{ isDraft ? 'Not Approved' : (master.userId || '-') }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-right">
+        <div class="total-row grand">
+          <span>Total Amount</span>
+          <span>{{ formatAmount(master.amount) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Approve Confirmation Modal ═══ -->
+  <div class="modal-backdrop-overlay" [class.visible]="showApproveConfirm" *ngIf="showApproveConfirm">
+    <div class="modal-dialog small">
+      <div class="modal-header">
+        <h5>Approve Journal Voucher</h5>
+        <button class="modal-close" (click)="showApproveConfirm = false"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to approve this Journal Voucher? This will add Journal voucher entry.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-approve" (click)="approveConfirmed()" [disabled]="isApproving">
+          <span *ngIf="!isApproving"><i class="bi bi-check-circle"></i> Yes, Approve</span>
+          <span *ngIf="isApproving"><i class="bi bi-arrow-repeat spin"></i> Approving...</span>
+        </button>
+        <button class="btn-cancel" (click)="showApproveConfirm = false">No</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Loading Template -->
+<ng-template #loadingTpl>
+  <div class="view-page">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="skeleton-bar" style="width: 34px; height: 34px;"></div>
+        <div>
+          <div class="skeleton-bar" style="width: 280px; height: 22px; margin-bottom: 6px;"></div>
+          <div class="skeleton-bar" style="width: 80px; height: 18px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="view-card">
+      <div class="info-row">
+        <div class="info-col" *ngFor="let c of [1,2,3]">
+          <div class="skeleton-bar" style="width: 120px; height: 16px; margin-bottom: 10px;"></div>
+          <div class="skeleton-bar" style="width: 180px; height: 14px; margin-bottom: 6px;"></div>
+          <div class="skeleton-bar" style="width: 160px; height: 14px; margin-bottom: 6px;"></div>
+          <div class="skeleton-bar" style="width: 140px; height: 14px;"></div>
+        </div>
+      </div>
+      <div style="padding: 20px 24px;">
+        <div class="skeleton-block" style="width: 100%; height: 180px;"></div>
+      </div>
+    </div>
+  </div>
+</ng-template>

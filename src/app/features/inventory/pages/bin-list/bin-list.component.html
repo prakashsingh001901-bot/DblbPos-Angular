@@ -1,0 +1,210 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Bin Management</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Bin</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-excel" (click)="exportExcel()"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</button>
+    <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add</button>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width:100%;height:100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>{{ modalTitle }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+
+      <!-- Accordion: General -->
+      <div class="accordion-section">
+        <button class="accordion-toggle" [class.active]="activeAccordion === 'general'" (click)="toggleAccordion('general')">
+          <span>General</span>
+          <i class="bi" [ngClass]="activeAccordion === 'general' ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+        </button>
+        <div class="accordion-content" *ngIf="activeAccordion === 'general'">
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Warehouse <span class="required">*</span></label>
+              <app-searchable-select [(ngModel)]="model.warehouse" [options]="warehouses" valueField="warehouseId" labelField="name" placeholder="Choose" (ngModelChange)="onWarehouseChanged()"></app-searchable-select>
+            </div>
+            <div class="form-group half">
+              <label>Zone <span class="required">*</span></label>
+              <app-searchable-select [(ngModel)]="model.zoneId" [options]="zones" valueField="zoneId" labelField="code" placeholder="Choose" (ngModelChange)="onZoneChanged()"></app-searchable-select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Aisle</label>
+              <input type="text" class="form-control" [(ngModel)]="model.aisle" (input)="generateCode()" />
+            </div>
+            <div class="form-group half">
+              <label>Section</label>
+              <input type="text" class="form-control" [(ngModel)]="model.section" (input)="generateCode()" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Shelf</label>
+              <input type="text" class="form-control" [(ngModel)]="model.shelf" (input)="generateCode()" />
+            </div>
+            <div class="form-group half">
+              <label>Bin</label>
+              <input type="text" class="form-control" [(ngModel)]="model.bin" (input)="generateCode()" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Description <span class="required">*</span></label>
+              <input type="text" class="form-control" [(ngModel)]="model.description" />
+            </div>
+            <div class="form-group half">
+              <label>Code <span class="required">*</span></label>
+              <input type="text" class="form-control" [(ngModel)]="model.code" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.blocked" /> Blocked</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accordion: Operation -->
+      <div class="accordion-section">
+        <button class="accordion-toggle" [class.active]="activeAccordion === 'operation'" (click)="toggleAccordion('operation')">
+          <span>Operation</span>
+          <i class="bi" [ngClass]="activeAccordion === 'operation' ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+        </button>
+        <div class="accordion-content" *ngIf="activeAccordion === 'operation'">
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Quality Status</label>
+              <select class="form-control" [(ngModel)]="model.qualityStatus">
+                <option value="">Choose</option>
+                <option *ngFor="let opt of qualityStatusList" [value]="opt.value">{{ opt.text }}</option>
+              </select>
+            </div>
+            <div class="form-group half">
+              <label>Inventory Type</label>
+              <select class="form-control" [(ngModel)]="model.invetoryType">
+                <option value="">Choose</option>
+                <option *ngFor="let opt of inventoryTypeList" [value]="opt.value">{{ opt.text }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Bin Type</label>
+              <select class="form-control" [(ngModel)]="model.binType">
+                <option value="">Choose</option>
+                <option *ngFor="let bt of binTypes" [value]="bt.code">{{ bt.code }} - {{ bt.description }}</option>
+              </select>
+            </div>
+            <div class="form-group half">
+              <label>Size</label>
+              <select class="form-control" [(ngModel)]="model.size">
+                <option value="">Choose</option>
+                <option *ngFor="let opt of sizeList" [value]="opt.value">{{ opt.text }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Priority</label>
+              <input type="number" class="form-control" [(ngModel)]="model.priority" min="0" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.isStage" /> Is Stage</label>
+            </div>
+            <div class="form-group half">
+              <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.allowNegativeInventory" /> Allow Negative Inventory</label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.fastTrackBin" /> Fast Track Bin</label>
+            </div>
+            <div class="form-group half">
+              <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.empty" /> Empty</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accordion: Additional Details -->
+      <div class="accordion-section">
+        <button class="accordion-toggle" [class.active]="activeAccordion === 'additional'" (click)="toggleAccordion('additional')">
+          <span>Additional Details</span>
+          <i class="bi" [ngClass]="activeAccordion === 'additional' ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+        </button>
+        <div class="accordion-content" *ngIf="activeAccordion === 'additional'">
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Colour</label>
+              <input type="text" class="form-control" [(ngModel)]="model.colour" />
+            </div>
+            <div class="form-group half">
+              <label>Colour Code</label>
+              <input type="text" class="form-control" [(ngModel)]="model.colourCode" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.dedicated" /> Dedicated</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="!isSaving">Save</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Confirm Delete</h5>
+      <button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body"><p>Are you sure you want to delete this bin?</p></div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting">Yes, Delete</span>
+        <span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i> Deleting...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>

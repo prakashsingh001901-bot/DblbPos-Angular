@@ -1,0 +1,79 @@
+<div class="content" *ngIf="!isLoading; else loadingTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Monthly Salary Setting</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/payroll/monthly-setting">Monthly Salary Setting</a></li>
+        <li class="breadcrumb-item active">Add</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <!-- Header Fields -->
+    <div class="row">
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Salary Month <span class="text-danger">*</span></label>
+          <input type="month" class="form-control" [(ngModel)]="salaryMonth" (change)="onMonthChange()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Employees Table -->
+    <h6 class="section-title">Employee Package Assignment</h6>
+
+    <div *ngIf="isLoadingEmployees" class="table-loading">
+      <div class="loader-spinner-sm"></div>
+      <span>Loading employees...</span>
+    </div>
+
+    <div class="table-responsive" *ngIf="!isLoadingEmployees && employees.length > 0">
+      <table class="line-items-table">
+        <thead>
+          <tr>
+            <th class="col-sr">#</th>
+            <th class="col-code">Employee Code</th>
+            <th class="col-name">Employee Name</th>
+            <th class="col-package">Package</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let emp of employees; let i = index">
+            <td class="col-sr">{{ i + 1 }}</td>
+            <td class="col-code">{{ emp.employeeCode }}</td>
+            <td class="col-name">{{ emp.employeeName }}</td>
+            <td class="col-package">
+              <select class="form-control package-select" [(ngModel)]="emp.salaryPackageId">
+                <option [ngValue]="0">-- Select Package --</option>
+                <option *ngFor="let pkg of packages" [ngValue]="pkg.salaryPackageId">{{ pkg.salaryPackageName }}</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-items-msg" *ngIf="!isLoadingEmployees && employees.length === 0">
+      <i class="bi bi-inbox"></i>
+      <p>No employees found for the selected month.</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="form-actions">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="!isSaving">Save</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <a class="btn-cancel" routerLink="/app/payroll/monthly-setting">Cancel</a>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="page-loader">
+    <div class="loader-spinner"></div>
+    <p>Loading...</p>
+  </div>
+</ng-template>

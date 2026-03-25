@@ -1,0 +1,110 @@
+/* ═══════════════════════════════════════════════════════════
+   Dashboard — Parent wrapper (matches Blazor Home.razor)
+   Minimal: just loader, error, info-bar, setup alert + child dashboard
+   ═══════════════════════════════════════════════════════════ */
+@import 'design-tokens';
+
+.dashboard { animation: fadeIn 0.2s ease-out; }
+
+/* ── Info bar (warehouse + role pills) ── */
+.dash-info-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-2;
+  margin-bottom: $space-3;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-medium;
+  padding: $space-1 $space-2 + 2;
+  border-radius: $radius-full;
+  background: $bg-muted;
+  color: $text-secondary;
+  white-space: nowrap;
+  i { font-size: 11px; }
+  &.role { background: $accent-subtle; color: $accent; }
+}
+
+.setup-alert {
+  margin-bottom: $space-4;
+  a { font-weight: $font-weight-semibold; display: inline-flex; align-items: center; gap: $space-2; }
+}
+
+/* ── Loading / Error ── */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 240px;
+  gap: $space-4;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid $border-default;
+  border-top-color: $accent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.loading-text {
+  font-size: $font-size-secondary;
+  color: $text-muted;
+  margin: 0;
+}
+
+.error-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 240px;
+  gap: $space-3;
+  color: $text-muted;
+
+  i { font-size: 28px; color: $color-warning; }
+  p { font-size: $font-size-body; margin: 0; text-align: center; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.charts-row { display: grid; grid-template-columns: 3fr 2fr; gap: $space-4; margin-bottom: $space-4; }
+.chart-card { background: $bg-surface; border-radius: $radius-lg; padding: $space-4; box-shadow: $shadow-xs; border: 1px solid $border-light; }
+.tables-row { display: grid; grid-template-columns: 1fr 1fr; gap: $space-4; margin-top: $space-3; }
+.table-card { background: $bg-surface; border-radius: $radius-lg; padding: $space-3; box-shadow: $shadow-xs; border: 1px solid $border-light; }
+
+.ag-theme-alpine { width: 100%; }
+
+/* ── Responsive ── */
+@media (max-width: $bp-laptop-sm) {
+  .dash-header h1 { font-size: $font-size-section-title; }
+  .charts-row { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: $bp-tablet) {
+  .dash-header { flex-direction: column; gap: $space-2; }
+  .dash-header-right { width: 100%; }
+  .charts-row { grid-template-columns: 1fr; }
+  .tables-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: $bp-mobile) {
+  .dash-header h1 { font-size: 18px; }
+  .quick-bar { gap: $space-1; }
+  .quick-chip { padding: $space-1 + 2 $space-2; font-size: $font-size-nano; }
+  .meta-pill { font-size: 10px; padding: 2px $space-2; }
+}
+

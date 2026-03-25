@@ -1,0 +1,99 @@
+<!-- Budget List — matches Blazor BudgetMasterPage.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Budget Details</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item">Accounting</li>
+      <li class="breadcrumb-item active">Budget Details</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" (click)="openAddModal()"><i class="bi bi-plus-lg"></i> Add Budget</button>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="budgetList"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Add / Edit Budget Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog medium">
+    <div class="modal-header">
+      <h5>{{ isEditMode ? 'Edit Budget' : 'Add Budget' }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid cols-2">
+        <div class="form-group">
+          <label class="form-label">Name <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="masterForm.name" placeholder="Budget Name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dimension <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="dimensionCategories"
+            [labelField]="'attributeCategoryName'"
+            [valueField]="'attributeCategoryNameID'"
+            [ngModel]="masterForm.attributeCategoryNameID"
+            (selectionChange)="masterForm.attributeCategoryNameID = $event"
+            placeholder="Choose Dimension">
+          </app-searchable-select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">From Date</label>
+          <input type="date" class="form-control" [(ngModel)]="masterForm.fromDate" (change)="onFromDateChange()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">To Date</label>
+          <input type="date" class="form-control" [(ngModel)]="masterForm.toDate">
+        </div>
+      </div>
+
+      <!-- Edit with details warning -->
+      <div class="alert-warning-box" *ngIf="showEditConfirm">
+        <p><i class="bi bi-exclamation-triangle"></i> This budget already has details. Editing it will delete all related details. Do you want to continue?</p>
+        <div class="alert-actions">
+          <button class="btn-delete" (click)="confirmEditWithDetails()">Yes, Continue</button>
+          <button class="btn-cancel" (click)="showEditConfirm = false">No</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="saveMaster()" [disabled]="isSaving || showEditConfirm">
+        <span *ngIf="!isSaving"><i class="bi bi-check-lg"></i> Save</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Confirm Delete</h5>
+      <button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body"><p>Are you sure you want to delete this budget?</p></div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting"><i class="bi bi-trash3"></i> Yes, Delete</span>
+        <span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i> Deleting...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>

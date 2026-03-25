@@ -1,0 +1,113 @@
+<div class="content" *ngIf="!isLoading; else loadingTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Daily Salary Voucher</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/payroll/daily-salary">Daily Salary Voucher</a></li>
+        <li class="breadcrumb-item active">Add</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <!-- Header Fields -->
+    <div class="row">
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Voucher No</label>
+          <input type="text" class="form-control" [value]="voucherNo" readonly />
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Voucher Date <span class="text-danger">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="voucherDate" (change)="onVoucherDateChange()" />
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Salary Date <span class="text-danger">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="salaryDate" (change)="onSalaryDateChange()" />
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Cash / Bank Account <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="cashBankOptions"
+            [(ngModel)]="ledgerId"
+            placeholder="Choose Cash/Bank account">
+          </app-searchable-select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employees Table -->
+    <h6 class="section-title">Employee Attendance & Wages</h6>
+
+    <div *ngIf="isLoadingEmployees" class="table-loading">
+      <div class="loader-spinner-sm"></div>
+      <span>Loading employees...</span>
+    </div>
+
+    <div class="table-responsive" *ngIf="!isLoadingEmployees && employees.length > 0">
+      <table class="line-items-table">
+        <thead>
+          <tr>
+            <th class="col-sr">#</th>
+            <th class="col-code">Employee Code</th>
+            <th class="col-name">Employee Name</th>
+            <th class="col-attendance">Attendance</th>
+            <th class="col-wage">Wages</th>
+            <th class="col-status">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let emp of employees; let i = index">
+            <td class="col-sr">{{ i + 1 }}</td>
+            <td class="col-code">{{ emp.employeeCode }}</td>
+            <td class="col-name">{{ emp.employeeName }}</td>
+            <td class="col-attendance">
+              <span class="attendance-badge present">{{ emp.attendanceStatus }}</span>
+            </td>
+            <td class="col-wage">{{ fmtCurrency(emp.wage) }}</td>
+            <td class="col-status">
+              <select class="form-control status-select" [(ngModel)]="emp.status">
+                <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="totals-row">
+            <td colspan="4" class="text-right"><strong>Total</strong></td>
+            <td class="text-right"><strong>{{ fmtCurrency(totalAmount) }}</strong></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="empty-items-msg" *ngIf="!isLoadingEmployees && employees.length === 0">
+      <i class="bi bi-inbox"></i>
+      <p>No present employees found for the selected salary date.</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="form-actions">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="!isSaving">Save</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <a class="btn-cancel" routerLink="/app/payroll/daily-salary">Cancel</a>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="page-loader">
+    <div class="loader-spinner"></div>
+    <p>Loading...</p>
+  </div>
+</ng-template>

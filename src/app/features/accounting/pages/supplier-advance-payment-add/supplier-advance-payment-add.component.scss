@@ -1,0 +1,41 @@
+@import 'form-card';
+@import 'design-tokens';
+
+.readonly-field {
+  background-color: $bg-sidebar !important;
+  cursor: not-allowed;
+}
+
+/* ── Action buttons (matching supplier-payment-add) ── */
+.btn-cancel {
+  background: $bg-muted;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  transition: all $transition-fast;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: $bg-active;
+    color: $text-primary;
+  }
+}
+
+.btn-approve {
+  background: $color-success;
+  color: #fff;
+  border: none;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background $transition-fast;
+
+  &:hover { background: darken($color-success, 8%); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}

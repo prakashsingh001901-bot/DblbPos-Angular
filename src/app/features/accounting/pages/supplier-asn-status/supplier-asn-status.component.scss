@@ -1,0 +1,121 @@
+@import 'master-list';
+@import 'design-tokens';
+
+/* ── Status Table inside modal ── */
+.status-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    font-size: $font-size-nano;
+    font-weight: $font-weight-medium;
+    color: $text-muted;
+    letter-spacing: 0.02em;
+    padding: $space-2 $space-3;
+    border-bottom: 1px solid $border-default;
+    text-align: left;
+  }
+
+  td {
+    padding: $space-1 + 2 $space-3;
+    border-bottom: 1px solid $border-light;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background: $bg-hover;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .empty-row {
+    text-align: center;
+    padding: $space-5 $space-3;
+    color: $text-muted;
+    font-size: $font-size-secondary;
+
+    i {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: $space-1;
+      color: $text-faint;
+    }
+  }
+}
+
+/* ── Status toggle button ── */
+.status-toggle {
+  width: 72px;
+  height: 26px;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  border: none;
+  border-radius: $radius-full;
+  cursor: pointer;
+  padding: 0 $space-2;
+  text-align: center;
+  transition: all $transition-fast;
+  line-height: 26px;
+
+  &.active {
+    background: $color-success-bg;
+    color: $color-success-strong;
+    border: 1px solid $color-success-border;
+  }
+
+  &.inactive {
+    background: $color-danger-bg;
+    color: $color-danger-strong;
+    border: 1px solid $color-danger-border;
+  }
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ── Footer buttons — use same compact size as global btn-save/btn-cancel ── */
+.btn-submit {
+  padding: 7px $space-5;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  border: none;
+  font-family: $font-family;
+  transition: all $transition-fast;
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  background: $accent;
+  color: $text-on-dark;
+
+  &:hover:not(:disabled) { background: $accent-hover; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  &:active:not(:disabled) { transform: scale(0.98); }
+}
+
+.btn-add-new {
+  padding: 7px $space-5;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  border: none;
+  font-family: $font-family;
+  transition: all $transition-fast;
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  background: $text-primary;
+  color: $text-on-dark;
+
+  &:hover { background: $text-primary-hover; }
+  &:active { transform: scale(0.98); }
+}

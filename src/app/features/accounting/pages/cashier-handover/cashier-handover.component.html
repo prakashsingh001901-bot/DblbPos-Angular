@@ -1,0 +1,350 @@
+<!-- Cashier Handover — matches Blazor CashierHandover.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Cashier Handover</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Cashier Handover</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" (click)="openAddModal()">
+      <i class="bi bi-plus-lg"></i> Add
+    </button>
+    <button class="btn-add btn-secondary-action" (click)="openPostingsModal()">
+      <i class="bi bi-cash-stack"></i> View Send Postings
+      <span class="badge-count" *ngIf="rejectPostingCount > 0">{{ rejectPostingCount }}</span>
+    </button>
+  </div>
+</div>
+
+<div class="grid-card">
+
+  <!-- ── Main Tab Bar ── -->
+  <div class="tab-bar">
+    <button class="tab-btn" [class.active]="activeMainTab === 'pending'" (click)="switchMainTab('pending')">
+      <i class="bi bi-hourglass-split"></i> Pending
+    </button>
+    <button class="tab-btn" [class.active]="activeMainTab === 'approved'" (click)="switchMainTab('approved')">
+      <i class="bi bi-check-circle"></i> Approved
+    </button>
+  </div>
+
+  <!-- ═══ Pending Tab ═══ -->
+  <ng-container *ngIf="activeMainTab === 'pending'">
+    <div class="grid-wrapper">
+      <ag-grid-angular [loading]="isLoading"
+        class="ag-theme-quartz"
+        style="width: 100%; height: 100%;"
+        [rowData]="pendingRowData"
+        [columnDefs]="pendingColDefs"
+        [defaultColDef]="defaultColDef"
+        [gridOptions]="gridOptions"
+        (gridReady)="onPendingGridReady($event)">
+      </ag-grid-angular>
+    </div>
+  </ng-container>
+
+  <!-- ═══ Approved Tab ═══ -->
+  <ng-container *ngIf="activeMainTab === 'approved'">
+    <div class="grid-wrapper">
+      <ag-grid-angular
+        class="ag-theme-quartz"
+        style="width: 100%; height: 100%;"
+        [rowData]="approvedRowData"
+        [columnDefs]="approvedColDefs"
+        [defaultColDef]="defaultColDef"
+        [gridOptions]="gridOptions"
+        (gridReady)="onApprovedGridReady($event)">
+      </ag-grid-angular>
+    </div>
+  </ng-container>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ADD MODAL — matches Blazor "Add" button modal
+     ═══════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" *ngIf="showAddModal" (click)="closeAddModal()"></div>
+<div class="modal-dialog-wrapper" *ngIf="showAddModal">
+  <div class="modal-content-custom" (click)="$event.stopPropagation()">
+    <div class="modal-header-custom">
+      <h5>Cashier Handover</h5>
+      <button class="modal-close" (click)="closeAddModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body-custom">
+      <form (ngSubmit)="saveHandover()">
+        <div class="form-group">
+          <label>Date <span class="required">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="addModel.date" name="addDate"
+                 (change)="onDateChange()">
+        </div>
+
+        <div class="form-group">
+          <label>Tender <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="tenderOptions"
+            [ngModel]="addModel.accountGroupId"
+            name="addTender"
+            placeholder="Choose"
+            (selectionChange)="onTenderChange($event)">
+          </app-searchable-select>
+        </div>
+
+        <div class="form-group">
+          <label>Amount <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="addModel.amount" name="addAmount" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Assign To <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="userOptions"
+            [ngModel]="addModel.assignToUserId"
+            name="addAssignTo"
+            placeholder="Choose"
+            (selectionChange)="onAssignToChange($event)">
+          </app-searchable-select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-save" [disabled]="isSaving">
+            <span *ngIf="!isSaving"><i class="bi bi-check-lg"></i> Save</span>
+            <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+          </button>
+          <button type="button" class="btn-cancel" (click)="closeAddModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     VIEW SEND POSTINGS MODAL — matches Blazor ShowLedgerPostings()
+     ═══════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" *ngIf="showPostingsModal" (click)="closePostingsModal()"></div>
+<div class="modal-dialog-wrapper modal-lg" *ngIf="showPostingsModal">
+  <div class="modal-content-custom" (click)="$event.stopPropagation()">
+    <div class="modal-header-custom">
+      <h5>Send Postings Details</h5>
+      <button class="modal-close" (click)="closePostingsModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body-custom">
+
+      <!-- Postings Tab Bar -->
+      <div class="tab-bar inner-tabs">
+        <button class="tab-btn" [class.active]="postingsTab === 'pending'" (click)="switchPostingsTab('pending')">
+          Pending
+        </button>
+        <button class="tab-btn" [class.active]="postingsTab === 'approved'" (click)="switchPostingsTab('approved')">
+          Approved
+        </button>
+        <button class="tab-btn" [class.active]="postingsTab === 'rejected'" (click)="switchPostingsTab('rejected')">
+          Rejected
+          <span class="tab-count" *ngIf="myPostingsRejected.length > 0">{{ myPostingsRejected.length }}</span>
+        </button>
+      </div>
+
+      <!-- Pending Postings -->
+      <div class="postings-table-wrap" *ngIf="postingsTab === 'pending'">
+        <table class="data-table" *ngIf="myPostingsPending.length > 0">
+          <thead>
+            <tr>
+              <th>Document No</th>
+              <th>Ledger Name</th>
+              <th>Assign To</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of myPostingsPending">
+              <td><a class="cell-link" (click)="showAllEntries(item.documentNo)">{{ item.documentNo }}</a></td>
+              <td>{{ item.ledgerName }}</td>
+              <td>{{ item.assignToUserEmail }}</td>
+              <td>{{ formatAmount(item.amount) }}</td>
+              <td><span class="status-badge" [ngClass]="getStatusClass(item)">{{ getStatusLabel(item) }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-state" *ngIf="myPostingsPending.length === 0">
+          <i class="bi bi-inbox"></i>
+          <p>No pending postings</p>
+        </div>
+      </div>
+
+      <!-- Approved Postings -->
+      <div class="postings-table-wrap" *ngIf="postingsTab === 'approved'">
+        <table class="data-table" *ngIf="myPostingsApproved.length > 0">
+          <thead>
+            <tr>
+              <th>Document No</th>
+              <th>Ledger Name</th>
+              <th>Assign To</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of myPostingsApproved">
+              <td><a class="cell-link" (click)="showAllEntries(item.documentNo)">{{ item.documentNo }}</a></td>
+              <td>{{ item.ledgerName }}</td>
+              <td>{{ item.assignToUserEmail }}</td>
+              <td>{{ formatAmount(item.amount) }}</td>
+              <td><span class="status-badge" [ngClass]="getStatusClass(item)">{{ getStatusLabel(item) }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-state" *ngIf="myPostingsApproved.length === 0">
+          <i class="bi bi-inbox"></i>
+          <p>No approved postings</p>
+        </div>
+      </div>
+
+      <!-- Rejected Postings -->
+      <div class="postings-table-wrap" *ngIf="postingsTab === 'rejected'">
+        <table class="data-table" *ngIf="myPostingsRejected.length > 0">
+          <thead>
+            <tr>
+              <th>Document No</th>
+              <th>Ledger Name</th>
+              <th>Assign To</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of myPostingsRejected">
+              <td><a class="cell-link" (click)="showAllEntries(item.documentNo)">{{ item.documentNo }}</a></td>
+              <td>{{ item.ledgerName }}</td>
+              <td>{{ item.assignToUserEmail }}</td>
+              <td>{{ formatAmount(item.amount) }}</td>
+              <td><span class="status-badge status-rejected">{{ getStatusLabel(item) }}</span></td>
+              <td>
+                <button class="btn-resend" (click)="openResendModal(item.documentNo, item.accountGroupId)">
+                  <i class="bi bi-send"></i> Send for Approval
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-state" *ngIf="myPostingsRejected.length === 0">
+          <i class="bi bi-inbox"></i>
+          <p>No rejected postings</p>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer-custom">
+      <button class="btn-cancel" (click)="closePostingsModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     VIEW ALL ENTRIES MODAL — matches Blazor ShowAllEntries()
+     ═══════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" *ngIf="showEntriesModal" (click)="closeEntriesModal()"></div>
+<div class="modal-dialog-wrapper modal-lg" *ngIf="showEntriesModal">
+  <div class="modal-content-custom" (click)="$event.stopPropagation()">
+    <div class="modal-header-custom">
+      <h5>Ledger Posting Details</h5>
+      <button class="modal-close" (click)="closeEntriesModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body-custom">
+      <div class="postings-table-wrap">
+        <table class="data-table" *ngIf="ledgerPostings.length > 0">
+          <thead>
+            <tr>
+              <th>Transaction Date</th>
+              <th>Invoice No</th>
+              <th>Ledger Name</th>
+              <th>Debit</th>
+              <th>Credit</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of ledgerPostings">
+              <td>{{ item.addedDate }}</td>
+              <td>{{ item.invoiceNo }}</td>
+              <td>{{ item.ledgerName }}</td>
+              <td>{{ formatAmount(item.debit) }}</td>
+              <td>{{ formatAmount(item.credit) }}</td>
+              <td>
+                <span class="status-badge"
+                  [ngClass]="item.isApproved ? 'status-approved' : item.isRejected ? 'status-rejected' : 'status-pending'">
+                  {{ getEntryStatus(item) }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-state" *ngIf="ledgerPostings.length === 0">
+          <i class="bi bi-inbox"></i>
+          <p>No entries found</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer-custom">
+      <button class="btn-cancel" (click)="closeEntriesModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     RESEND AFTER REJECT MODAL — matches Blazor afterRejectApprovalShowModel
+     ═══════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" *ngIf="showResendModal" (click)="closeResendModal()"></div>
+<div class="modal-dialog-wrapper" *ngIf="showResendModal">
+  <div class="modal-content-custom" (click)="$event.stopPropagation()">
+    <div class="modal-header-custom">
+      <h5>Cashier Handover</h5>
+      <button class="modal-close" (click)="closeResendModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body-custom">
+      <form (ngSubmit)="saveResend()">
+        <div class="form-group">
+          <label>Document No <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="resendModel.documentNo" name="resendDocNo" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Tender <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="tenderOptions"
+            [ngModel]="resendModel.accountGroupId"
+            name="resendTender"
+            placeholder="Choose"
+            [disabled]="true">
+          </app-searchable-select>
+        </div>
+
+        <div class="form-group">
+          <label>Amount <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="resendModel.amount" name="resendAmount" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Assign To <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="userOptions"
+            [ngModel]="resendModel.assignToUserId"
+            name="resendAssignTo"
+            placeholder="Choose"
+            (selectionChange)="onResendAssignToChange($event)">
+          </app-searchable-select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-save" [disabled]="isSavingResend">
+            <span *ngIf="!isSavingResend"><i class="bi bi-check-lg"></i> Save</span>
+            <span *ngIf="isSavingResend"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+          </button>
+          <button type="button" class="btn-cancel" (click)="closeResendModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

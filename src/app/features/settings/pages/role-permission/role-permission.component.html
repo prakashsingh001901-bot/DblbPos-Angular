@@ -1,0 +1,153 @@
+<!-- Page Header -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Role Permission</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item"><a routerLink="/app/role">Role</a></li>
+      <li class="breadcrumb-item active">Permission</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Content Card -->
+<div class="perm-card">
+  <!-- Loading -->
+  @if (isLoading) {
+    <div class="perm-loading">
+      <div class="spinner-border text-primary spinner-border-sm" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <span>Loading permissions...</span>
+    </div>
+  }
+
+  @if (!isLoading) {
+    <!-- Role Name (readonly) -->
+    <div class="perm-role-row">
+      <div class="form-group">
+        <label>Role Name</label>
+        <input type="text" class="form-control" [value]="roleName" readonly />
+      </div>
+    </div>
+
+    @if (isReadOnly) {
+      <div class="perm-note">
+        <i class="bi bi-info-circle"></i>
+        Permissions for this role are read-only and cannot be modified.
+      </div>
+    }
+
+    <!-- Permission Table -->
+    <div class="perm-table-wrapper">
+      <table class="perm-table">
+        <thead>
+          <tr>
+            <th class="col-module">Modules</th>
+            <th class="col-page">Pages</th>
+            <th class="col-check">Create</th>
+            <th class="col-check">Edit</th>
+            <th class="col-check">Delete</th>
+            <th class="col-check">View</th>
+          </tr>
+          <!-- Select-all row -->
+          @if (!isReadOnly) {
+            <tr class="select-all-row">
+              <td></td>
+              <td class="select-all-label">Select All</td>
+              <td class="col-check">
+                <label class="check-wrapper">
+                  <input type="checkbox" [checked]="isCreateChecked" (change)="onCreateCheckAll()" />
+                  <span class="checkmark"></span>
+                </label>
+              </td>
+              <td class="col-check">
+                <label class="check-wrapper">
+                  <input type="checkbox" [checked]="isEditChecked" (change)="onEditCheckAll()" />
+                  <span class="checkmark"></span>
+                </label>
+              </td>
+              <td class="col-check">
+                <label class="check-wrapper">
+                  <input type="checkbox" [checked]="isDeleteChecked" (change)="onDeleteCheckAll()" />
+                  <span class="checkmark"></span>
+                </label>
+              </td>
+              <td class="col-check">
+                <label class="check-wrapper">
+                  <input type="checkbox" [checked]="isViewChecked" (change)="onViewCheckAll()" />
+                  <span class="checkmark"></span>
+                </label>
+              </td>
+            </tr>
+          }
+        </thead>
+        <tbody>
+          @for (group of groups; track group.settingType) {
+            <!-- Group header -->
+            <tr class="group-row">
+              <td colspan="6">
+                <i class="bi bi-folder2"></i> {{ group.settingType }}
+              </td>
+            </tr>
+            <!-- Privilege rows -->
+            @for (item of group.items; track item.formName) {
+              <tr>
+                <td></td>
+                <td class="page-name">{{ item.formName }}</td>
+                <td class="col-check">
+                  <label class="check-wrapper">
+                    <input type="checkbox" [(ngModel)]="item.addAction" [disabled]="isReadOnly" />
+                    <span class="checkmark"></span>
+                  </label>
+                </td>
+                <td class="col-check">
+                  <label class="check-wrapper">
+                    <input type="checkbox" [(ngModel)]="item.editAction" [disabled]="isReadOnly" />
+                    <span class="checkmark"></span>
+                  </label>
+                </td>
+                <td class="col-check">
+                  <label class="check-wrapper">
+                    <input type="checkbox" [(ngModel)]="item.deleteAction" [disabled]="isReadOnly" />
+                    <span class="checkmark"></span>
+                  </label>
+                </td>
+                <td class="col-check">
+                  <label class="check-wrapper">
+                    <input type="checkbox" [(ngModel)]="item.showAction" [disabled]="isReadOnly" />
+                    <span class="checkmark"></span>
+                  </label>
+                </td>
+              </tr>
+            }
+          }
+
+          @if (!groups.length) {
+            <tr>
+              <td colspan="6" class="perm-empty">
+                <i class="bi bi-inbox"></i> No permissions configured
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+      }
+    </div>
+
+    <!-- Fixed Footer Actions -->
+    @if (!isLoading) {
+      <div class="perm-actions">
+        @if (!isReadOnly) {
+          <button class="btn-save" (click)="save()" [disabled]="isSaving">
+            @if (!isSaving) { <i class="bi bi-check-lg"></i> Save }
+            @if (isSaving) { <i class="bi bi-arrow-repeat spin"></i> Saving... }
+          </button>
+        }
+        <button class="btn-cancel" (click)="cancel()">
+          <i class="bi bi-x-lg"></i> Cancel
+        </button>
+      </div>
+    }

@@ -1,0 +1,124 @@
+<!-- Budget Edit/Details — matches Blazor BudgetDetailsPage.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Budget Details</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item"><a routerLink="/app/budget/details">Budget</a></li>
+      <li class="breadcrumb-item active">Details</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i> Back</button>
+  </div>
+</div>
+
+<!-- Master Info Header -->
+<div class="form-card" *ngIf="master">
+  <div class="master-info">
+    <div class="info-item">
+      <label>Budget Name</label>
+      <span>{{ master.name }}</span>
+    </div>
+    <div class="info-item">
+      <label>Start Date</label>
+      <span>{{ master.fromDate | date:'yyyy-MM-dd' }}</span>
+    </div>
+    <div class="info-item">
+      <label>End Date</label>
+      <span>{{ master.toDate | date:'yyyy-MM-dd' }}</span>
+    </div>
+    <div class="info-item">
+      <label>Status</label>
+      <span class="status-badge" [ngClass]="{
+        'active': master.status === 'Approved',
+        'draft': master.status === 'Open' || !master.status,
+        'inactive': master.status !== 'Approved' && master.status !== 'Open' && master.status
+      }">{{ master.status || 'Open' }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-container" *ngIf="isLoading">
+  <div class="grid-loading">
+    <div class="grid-loading-spinner"></div>
+    <p>Loading budget details...</p>
+  </div>
+</div>
+
+<!-- Budget Table -->
+<div class="table-card" *ngIf="!isLoading && rows.length > 0">
+  <div class="scrollable-table">
+    <table class="budget-table">
+      <thead>
+        <tr>
+          <th *ngFor="let col of headerColumns" class="dim-col">{{ col }}</th>
+          <th class="yearly-col">Yearly Budget</th>
+          <th *ngFor="let mc of monthColumns" class="month-col">{{ mc.label }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows; let i = index" [class.locked-row]="row.isLocked">
+          <td *ngFor="let col of headerColumns" class="dim-cell">
+            {{ row.fieldValues[col] || '' }}
+          </td>
+          <td class="yearly-cell">
+            <input type="number" step="0.01"
+                   class="budget-input"
+                   [value]="row.yearlyBudget"
+                   (input)="onYearlyBudgetInput(row, $event)"
+                   [disabled]="isRowDisabled(row)">
+          </td>
+          <td *ngFor="let mc of monthColumns" class="month-cell">
+            <input type="number" step="0.01"
+                   class="budget-input"
+                   [value]="row.monthlyValues[mc.key]"
+                   (change)="onMonthValueChanged(row, mc.key, $event)"
+                   [disabled]="isRowDisabled(row)">
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- No Data -->
+<div class="empty-state" *ngIf="!isLoading && rows.length === 0">
+  <i class="bi bi-bar-chart-line"></i>
+  <p>No budget rows available. Check dimension configuration.</p>
+</div>
+
+<!-- Action Buttons -->
+<div class="action-bar" *ngIf="!isLoading">
+  <ng-container *ngIf="showSaveAndSendForApproval">
+    <button class="btn-save" (click)="saveDetails()" [disabled]="isSaving">
+      <span *ngIf="!isSaving"><i class="bi bi-check-lg"></i> Save</span>
+      <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+    </button>
+    <button class="btn-primary" (click)="onSendForApproval()" [disabled]="isSaving">
+      <i class="bi bi-send"></i> Send For Approval
+    </button>
+  </ng-container>
+
+  <ng-container *ngIf="showRejectAndApprove">
+    <button class="btn-danger" (click)="onReject()" [disabled]="isSaving">
+      <i class="bi bi-x-circle"></i> Reject
+    </button>
+    <button class="btn-success" (click)="onApprove()" [disabled]="isSaving">
+      <i class="bi bi-check-circle"></i> Approve
+    </button>
+  </ng-container>
+
+  <ng-container *ngIf="showReopen">
+    <button class="btn-warning" (click)="onReopen()" [disabled]="isSaving">
+      <i class="bi bi-arrow-counterclockwise"></i> Re-Open
+    </button>
+  </ng-container>
+
+  <ng-container *ngIf="showSendForApprovalOnly">
+    <button class="btn-primary" (click)="onSendForApproval()" [disabled]="isSaving">
+      <i class="bi bi-send"></i> Send For Approval
+    </button>
+  </ng-container>
+</div>

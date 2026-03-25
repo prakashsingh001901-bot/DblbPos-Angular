@@ -1,0 +1,91 @@
+<!-- Import Product Images — matches Blazor ImportProductImages.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Import Product Images</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Import Product Images</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-action" (click)="downloadTemplate()"><i class="bi bi-download"></i> Excel Template</button>
+    <label class="btn-action upload-label">
+      <i class="bi bi-file-earmark-arrow-up"></i> Upload Excel
+      <input #excelInput type="file" accept=".xlsx,.xls" (change)="onExcelUpload($event)" hidden />
+    </label>
+    <label class="btn-action upload-label">
+      <i class="bi bi-images"></i> Fetch Images
+      <input #imageInput type="file" accept="image/*" multiple (change)="onBulkImageSelect($event)" hidden />
+    </label>
+    <button class="btn-action" (click)="exportData()"><i class="bi bi-box-arrow-up"></i> Export Data</button>
+  </div>
+</div>
+
+<!-- Progress bar -->
+<div class="progress-section" *ngIf="isUploading">
+  <p>{{ progressLabel }} {{ uploadProgress }}%</p>
+  <div class="progress-bar-track">
+    <div class="progress-bar-fill" [style.width.%]="uploadProgress"></div>
+  </div>
+</div>
+
+<div class="import-card">
+  <div class="table-wrapper">
+    <table class="import-table">
+      <thead>
+        <tr>
+          <th class="col-sr">Sr No</th>
+          <th class="col-select">Select</th>
+          <th class="col-product">Product Name</th>
+          <th class="col-image">Image</th>
+          <th class="col-action">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows; trackBy: trackById">
+          <td class="col-sr">{{ row.id }}</td>
+          <td class="col-select">
+            <input type="checkbox" [checked]="row.selection" (change)="onSelectionChanged(row)" />
+          </td>
+          <td class="col-product">
+            <app-searchable-select
+              *ngIf="row.selection"
+              [(ngModel)]="row.productName"
+              [options]="productOptions"
+              valueField="productName"
+              labelField="productName"
+              placeholder="Select Product"
+              (selectionChange)="onProductChange(row)">
+            </app-searchable-select>
+            <input *ngIf="!row.selection" type="text" class="form-control" [(ngModel)]="row.productName" (input)="onProductChange(row)" placeholder="Type product name" />
+          </td>
+          <td class="col-image">
+            <div class="image-cell">
+              <img *ngIf="row.imagePreview" [src]="row.imagePreview" alt="Product" class="thumb" />
+              <label class="btn-browse" *ngIf="row.productName">
+                <i class="bi bi-camera"></i>
+                <input type="file" accept="image/*" (change)="onImageSelected($event, row)" hidden />
+              </label>
+            </div>
+          </td>
+          <td class="col-action">
+            <div class="action-btns">
+              <button class="btn-icon edit" (click)="updateSingleProduct(row)" title="Update Product" *ngIf="row.productName && row.imageFile">
+                <i class="bi bi-cloud-arrow-up"></i>
+              </button>
+              <button class="btn-icon delete" (click)="deleteRow(row)" title="Delete Row">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer buttons — matches Blazor footer-buttons -->
+  <div class="import-footer">
+    <button class="btn-footer" (click)="addRow()"><i class="bi bi-plus-lg"></i> Add Row</button>
+    <button class="btn-footer primary" (click)="updateAllProducts()" [disabled]="isUploading"><i class="bi bi-cloud-arrow-up"></i> Update All Products</button>
+  </div>
+</div>

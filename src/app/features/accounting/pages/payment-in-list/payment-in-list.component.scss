@@ -1,0 +1,7 @@
+@import 'master-list';
+
+.status-badge.draft {
+  background: $color-info-bg;
+  color: $color-info-strong;
+  border: 1px solid $color-info-border;
+}

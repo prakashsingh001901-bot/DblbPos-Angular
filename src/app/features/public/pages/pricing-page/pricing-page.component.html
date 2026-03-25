@@ -1,0 +1,67 @@
+<!-- Pricing Page — matches Blazor /pricing -->
+<app-public-nav></app-public-nav>
+
+<div class="page-wrapper">
+  <header class="page-header">
+    <div class="page-header-content">
+      <h1>Pricing</h1>
+      <nav class="breadcrumbs">
+        <a routerLink="/">Home</a> <span>/</span> <span>Pricing</span>
+      </nav>
+    </div>
+  </header>
+
+  <div *ngIf="isLoading" class="loading-state"><div class="spinner"></div></div>
+
+  <ng-container *ngIf="!isLoading">
+    <section class="pricing-section">
+      <div class="section-container">
+        <div class="section-header" *ngIf="pricingPage">
+          <span class="section-tag">{{ pricingPage.title }}</span>
+          <h2>{{ pricingPage.heading }}</h2>
+        </div>
+
+        <div class="pricing-toggle" *ngIf="packages.length > 0">
+          <button [class.active]="selectedTab === 'Monthly'" (click)="selectedTab = 'Monthly'">Monthly</button>
+          <button [class.active]="selectedTab === 'Yearly'" (click)="selectedTab = 'Yearly'">Yearly</button>
+          <button [class.active]="selectedTab === 'Lifetime'" (click)="selectedTab = 'Lifetime'">Lifetime</button>
+        </div>
+
+        <div class="pricing-grid" *ngIf="filteredPackages.length > 0">
+          <div class="pricing-card" *ngFor="let pkg of filteredPackages" [class.popular]="pkg.isPopular === 'Yes'">
+            <div class="popular-badge" *ngIf="pkg.isPopular === 'Yes'">Most Popular</div>
+            <h3>{{ pkg.packageName }}</h3>
+            <div class="pricing-price">
+              <span class="original" *ngIf="pkg.discount > 0"><del>{{ pkg.cost }}</del></span>
+              <span class="discount-badge" *ngIf="pkg.discount > 0">{{ pkg.discount }}% OFF</span>
+              <div class="final-price">
+                <span class="amount">{{ pkg.finalPrice }}</span>
+                <span class="period">/ {{ selectedTab }}</span>
+              </div>
+            </div>
+            <div class="trial-info" *ngIf="pkg.trailDays > 0">{{ pkg.trailDays }} Days Free Trial</div>
+            <div class="trial-info no-trial" *ngIf="pkg.trailDays === 0">No Trial Available</div>
+            <ul class="pricing-features">
+              <li><i class="bi bi-check-circle-fill"></i> {{ pkg.userLimit }} System Users</li>
+              <li><i class="bi bi-check-circle-fill"></i> {{ pkg.invoiceLimit }} Invoices</li>
+              <li><i class="bi bi-check-circle-fill"></i> {{ pkg.quotationLimit }} Quotations</li>
+              <li><i class="bi bi-check-circle-fill"></i> {{ pkg.productLimit }} Products</li>
+              <li><i class="bi bi-check-circle-fill"></i> {{ pkg.customerLimit }} Customers</li>
+            </ul>
+            <a [routerLink]="['/auth/register']" [queryParams]="{packageId: pkg.packageId}" class="btn-select">
+              Select Plan <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="packages.length === 0 && !loadError">
+          <i class="bi bi-tag"></i>
+          <h3>No Packages Available</h3>
+          <p>Check back soon for pricing plans.</p>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>
+
+<app-public-footer *ngIf="!isLoading"></app-public-footer>

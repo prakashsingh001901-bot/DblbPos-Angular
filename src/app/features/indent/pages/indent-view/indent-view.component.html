@@ -1,0 +1,195 @@
+<!-- Indent View — matches Blazor IndentViewPage.razor -->
+<div class="view-page" *ngIf="!isLoading && master; else loadingTpl">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i></button>
+      <div class="page-header-title">
+        <h2>Indent Details : {{ master.indentNo }}</h2>
+        <span class="status-badge"
+          [class.complete]="master.status === 'Complete'"
+          [class.approved]="master.status === 'Approved'"
+          [class.partial]="master.status === 'Partial'"
+          [class.shortclose]="master.status === 'ShortClose'"
+          [class.open]="master.status === 'Open'"
+          [class.draft]="master.status === 'Draft'"
+          [class.submitted]="master.status === 'Submitted'"
+          [class.rejected]="master.status === 'Rejected'">
+          {{ master.status || 'Draft' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Actions dropdown — matches Blazor lines 42-78 -->
+    <div class="dropdown-wrapper">
+      <button class="btn-actions" (click)="toggleActions()">
+        <i class="bi bi-list"></i> Actions
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      <div class="action-backdrop" *ngIf="showActionsDropdown" (click)="closeActions()"></div>
+      <div class="actions-menu" *ngIf="showActionsDropdown">
+        <!-- Draft + Employee → Edit + Submit (matches Blazor lines 47-56) -->
+        <ng-container *ngIf="master.status === 'Draft' && isEmployee">
+          <a class="menu-item" (click)="onEdit()"><i class="bi bi-pencil-square"></i> Edit</a>
+          <a class="menu-item" (click)="onSubmit()"><i class="bi bi-send"></i> Submit</a>
+        </ng-container>
+
+        <!-- Submitted + Manager → Approve + Reject (matches Blazor lines 57-65) -->
+        <ng-container *ngIf="master.status === 'Submitted' && isManager">
+          <a class="menu-item" (click)="onApprove()"><i class="bi bi-check-circle"></i> Approve</a>
+          <a class="menu-item" (click)="onReject()"><i class="bi bi-x-circle"></i> Reject</a>
+        </ng-container>
+
+        <div class="menu-divider"></div>
+        <a class="menu-item" (click)="onPrintDetails()"><i class="bi bi-printer"></i> Print Details</a>
+        <a class="menu-item" (click)="onPdf()"><i class="bi bi-file-earmark-arrow-down"></i> PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ View Card ═══ -->
+  <div class="view-card" id="printable-form">
+
+    <!-- ── Info Row: Employee / Company / Order Info (matches Blazor lines 83-107) ── -->
+    <div class="info-row">
+      <div class="info-col">
+        <h4 class="info-title">Employee Info</h4>
+        <p class="info-line name" *ngIf="master.employeeCode">{{ master.employeeCode }}</p>
+        <p class="info-line" *ngIf="master.employeeName">{{ master.employeeName }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Company Info</h4>
+        <p class="info-line name">{{ company?.companyName }}</p>
+        <p class="info-line" *ngIf="company?.email">{{ company.email }}</p>
+        <p class="info-line" *ngIf="company?.phoneNo">{{ company.phoneNo }}</p>
+        <p class="info-line" *ngIf="company?.address">{{ company.address }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Order Info</h4>
+        <p class="info-line"><strong>Indent No:</strong> {{ master.indentNo }}</p>
+        <p class="info-line"><strong>Indent Date:</strong> {{ formatDate(master.indentDate) }}</p>
+        <p class="info-line"><strong>Reference No:</strong> {{ master.referenceNo }}</p>
+        <p class="info-line"><strong>Status:</strong> {{ master.status }}</p>
+      </div>
+    </div>
+
+    <!-- ── Line Items Table (matches Blazor lines 111-177) ── -->
+    <div class="table-wrap">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Product Name</th>
+            <th>Type</th>
+            <th>Non Inventory</th>
+            <th>Proposed Vendor</th>
+            <th>Bin</th>
+            <th class="text-center">Qty</th>
+            <th class="text-center">Invoiced Qty</th>
+            <th>Unit</th>
+            <th class="text-right">Price</th>
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of details">
+            <td>{{ item.productName }}</td>
+            <td>{{ item.type }}</td>
+            <td>{{ item.nonInventory ? 'Yes' : 'No' }}</td>
+            <td>{{ item.vendorName }}</td>
+            <td>{{ item.bincode }}</td>
+            <td class="text-center">{{ item.qty }}</td>
+            <td class="text-center">{{ item.invoicedQty ?? 0 }}</td>
+            <td>{{ item.unitName }}</td>
+            <td class="text-right num">{{ item.purchaseRate | number:'1.2-2' }}</td>
+            <td class="text-right num">{{ item.totalAmount | number:'1.2-2' }}</td>
+          </tr>
+          <tr *ngIf="details.length === 0">
+            <td colspan="10" class="empty-row">No line items found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Bottom: Amount in Words + Comment | Summary Totals (matches Blazor lines 179-258) ── -->
+    <div class="bottom-section">
+      <div class="bottom-left">
+        <div class="words-block" *ngIf="master.comment">
+          <h5>Comment</h5>
+          <p>{{ master.comment }}</p>
+        </div>
+      </div>
+
+      <div class="bottom-right">
+        <div class="total-row"><span>Sub Total</span><span>{{ master.totalAmount | number:'1.2-2' }}</span></div>
+        <div class="total-row"><span>Taxable Total</span><span>{{ master.netAmounts | number:'1.2-2' }}</span></div>
+        <div class="total-row"><span>Tax Amount</span><span>{{ master.totalTax | number:'1.2-2' }}</span></div>
+        <div class="total-row"><span>Net Amount</span><span>{{ master.netAmounts | number:'1.2-2' }}</span></div>
+        <div class="total-row"><span>Round Off</span><span>{{ master.roundOff | number:'1.2-2' }}</span></div>
+        <div class="total-row grand"><span>Grand Total</span><span>{{ currencySymbol }} {{ master.grandTotal | number:'1.2-2' }}</span></div>
+      </div>
+    </div>
+
+    <!-- ── Audit Footer — matches Blazor lines 251-258 ── -->
+    <div class="audit-footer">
+      <div class="audit-col">
+        <strong>Created by:</strong><br>
+        <span>{{ formatDateTime(master.addedDate) }}</span>
+      </div>
+    </div>
+
+  </div><!-- /view-card -->
+</div>
+
+<!-- ═══ Confirmation Dialog ═══ -->
+<div class="modal-overlay confirm-overlay" *ngIf="showConfirmDialog" (click)="closeConfirmDialog()">
+  <div class="confirm-dialog" (click)="$event.stopPropagation()">
+    <h5>{{ confirmTitle }}</h5>
+    <p>{{ confirmMessage }}</p>
+    <div class="confirm-actions">
+      <button class="btn-confirm-no" (click)="closeConfirmDialog()">No</button>
+      <button class="btn-confirm-yes" (click)="onConfirmYes()">Yes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Remarks Modal — matches Blazor showModal for Approve/Reject ═══ -->
+<div class="modal-overlay" *ngIf="showRemarksModal" (click)="closeRemarksModal()">
+  <div class="remarks-dialog" (click)="$event.stopPropagation()">
+    <div class="remarks-header">
+      <h5>{{ remarksAction }} Remarks</h5>
+      <button class="btn-close-remarks" (click)="closeRemarksModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="remarks-body">
+      <label>Remarks</label>
+      <textarea class="form-control" [(ngModel)]="remarksInput" rows="4" placeholder="Enter remarks..."></textarea>
+    </div>
+    <div class="remarks-footer">
+      <button class="btn-confirm-yes" [class.btn-danger]="remarksAction === 'Rejected'" (click)="confirmRemarks()">
+        {{ remarksAction }}
+      </button>
+      <button class="btn-confirm-no" (click)="closeRemarksModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading / Not Found -->
+<ng-template #loadingTpl>
+  <div class="view-page" *ngIf="isLoading">
+    <div class="skeleton-bar h48 mb24"></div>
+    <div class="view-card">
+      <div class="skeleton-row3">
+        <div class="skeleton-block h120"></div>
+        <div class="skeleton-block h120"></div>
+        <div class="skeleton-block h120"></div>
+      </div>
+      <div class="skeleton-block h200 mt16"></div>
+      <div class="skeleton-block h100 mt16"></div>
+    </div>
+  </div>
+  <div class="view-page not-found" *ngIf="!isLoading && !master">
+    <i class="bi bi-exclamation-triangle"></i>
+    <h3>Indent Not Found</h3>
+    <button class="btn-back-link" (click)="goBack()">Back to List</button>
+  </div>
+</ng-template>

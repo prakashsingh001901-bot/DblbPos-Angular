@@ -1,0 +1,259 @@
+@import 'form-card';
+@import 'design-tokens';
+
+/* ═══════════════════════════════════════════════════════════
+   Tax Payment Page — TDS/TCS + Advance Tax Reconciliation
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Extended grid columns for this page ── */
+.form-grid {
+  &.cols-6 { grid-template-columns: repeat(6, 1fr); }
+  &.cols-7 { grid-template-columns: repeat(7, 1fr); }
+
+  @media (max-width: $bp-tablet) {
+    &.cols-6, &.cols-7 { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: $bp-mobile) {
+    &.cols-6, &.cols-7 { grid-template-columns: 1fr 1fr; }
+  }
+}
+
+/* ── Loader overlay ── */
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid $border-default;
+    border-top-color: $accent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Filter actions row ── */
+.filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: $space-2;
+  margin-bottom: $space-3;
+}
+
+/* ── Table responsive wrapper ── */
+.table-responsive {
+  overflow-x: auto;
+  margin-top: $space-3;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+}
+
+.adv-table-wrap {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* ── Data table ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: $font-size-micro;
+
+  thead tr {
+    background: #F3F2F7;
+  }
+
+  th {
+    font-size: $font-size-micro;
+    font-weight: $font-weight-semibold;
+    color: #5E5873;
+    padding: 8px 10px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid $border-default;
+    position: sticky;
+    top: 0;
+    background: #F3F2F7;
+    z-index: 2;
+  }
+
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid $border-light;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  tbody tr:hover {
+    background: $bg-hover;
+  }
+
+  tbody tr.reco-done {
+    background: #f0f9f0;
+  }
+
+  .col-narrow { width: 50px; text-align: center; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+}
+
+/* ── Inline cell inputs ── */
+.cell-input {
+  height: 30px !important;
+  font-size: $font-size-micro !important;
+  padding: 2px 6px !important;
+  width: 90px;
+  min-width: 80px;
+}
+
+.cell-select {
+  height: 30px !important;
+  font-size: $font-size-micro !important;
+  padding: 2px 4px !important;
+  width: 150px;
+  min-width: 120px;
+}
+
+/* ── Checkbox in header ── */
+.th-check {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+
+  input[type="checkbox"] {
+    transform: scale(1.15);
+  }
+}
+
+input[type="checkbox"] {
+  transform: scale(1.15);
+  cursor: pointer;
+}
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center;
+  padding: $space-6 $space-4;
+  color: $text-muted;
+
+  i {
+    font-size: 40px;
+    margin-bottom: $space-2;
+    opacity: 0.4;
+  }
+
+  p {
+    font-size: $font-size-secondary;
+    margin: 0;
+  }
+}
+
+/* ── Form actions ── */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: $space-4 0;
+  gap: $space-3;
+}
+
+/* ── Save button ── */
+.btn-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  padding: 8px 24px;
+  border: none;
+  border-radius: $radius-md;
+  background: $accent;
+  color: #fff;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover:not(:disabled) {
+    background: darken($accent, 8%);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.spinner-sm {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* ── Required marker ── */
+.required {
+  color: #ea5455;
+}
+
+/* ── Btn add (search) ── */
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border: none;
+  border-radius: $radius-md;
+  background: $accent;
+  color: #fff;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover:not(:disabled) {
+    background: darken($accent, 8%);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  i { font-size: 14px; }
+}
+
+/* ── Advance Tax table wider columns ── */
+.adv-table {
+  th, td {
+    white-space: normal;
+    word-wrap: break-word;
+    min-width: 90px;
+  }
+}
+
+/* ── Responsive ── */
+@media screen and (max-width: 767px) {
+  .data-table th,
+  .data-table td {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+
+  .form-grid.cols-6,
+  .form-grid.cols-7 {
+    grid-template-columns: 1fr 1fr;
+  }
+}

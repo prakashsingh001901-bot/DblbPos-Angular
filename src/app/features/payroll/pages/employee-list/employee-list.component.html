@@ -1,0 +1,45 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Employee</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Employee</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <a class="btn-add" routerLink="/app/payroll/employee/add"><i class="bi bi-plus-lg"></i> Add</a>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width:100%;height:100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Confirm Delete</h5>
+      <button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body"><p>Are you sure you want to delete this employee?</p></div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting">Yes, Delete</span>
+        <span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i></span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>

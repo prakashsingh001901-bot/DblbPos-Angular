@@ -1,0 +1,39 @@
+@import 'design-tokens';
+
+.error-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, $text-primary 0%, $text-primary-hover 100%);
+}
+
+.error-content {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  padding: $space-8;
+  text-align: center;
+  box-shadow: $shadow-xl;
+  max-width: 500px;
+}
+
+.error-code {
+  font-size: 5rem;
+  font-weight: $font-weight-bold;
+  margin: 0;
+}
+
+.error-code.code-403 { color: $color-danger; }
+.error-code.code-404 { color: $color-warning; }
+
+.error-title {
+  font-size: 1.75rem;
+  color: $text-primary;
+  margin: $space-4 0;
+}
+
+.error-message {
+  color: $text-muted;
+  font-size: 1rem;
+  margin: $space-4 0 $space-8;
+}

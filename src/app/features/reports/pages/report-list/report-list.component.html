@@ -1,0 +1,33 @@
+<div class="page-header">
+  <div class="page-block">
+    <div class="row align-items-center">
+      <div class="col-auto">
+        <div class="page-header-title"><h4>Reports</h4></div>
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="fas fa-home me-1"></i>Home</a></li>
+          <li class="breadcrumb-item active">Reports</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="report-grid">
+  <ng-container *ngFor="let cat of categories">
+    <div class="report-category-card" *ngIf="hasCategory(cat.settingType)">
+      <div class="category-header" [style.border-left-color]="cat.color">
+        <i [class]="cat.icon" [style.color]="cat.color"></i>
+        <h5>{{ cat.title }}</h5>
+      </div>
+      <div class="category-body">
+        <a *ngFor="let link of cat.links"
+           [routerLink]="link.route"
+           class="report-link">
+          <i [class]="link.icon"></i>
+          <span>{{ link.label }}</span>
+          <i class="fas fa-chevron-right arrow-icon"></i>
+        </a>
+      </div>
+    </div>
+  </ng-container>
+</div>

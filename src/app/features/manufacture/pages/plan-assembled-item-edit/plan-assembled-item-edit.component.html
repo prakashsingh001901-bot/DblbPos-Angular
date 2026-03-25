@@ -1,0 +1,396 @@
+<!-- Plan Assembled Item Edit — matches Blazor PlanAssembledItemEdit.razor -->
+<div class="content" *ngIf="!isLoadingPage; else loadingTpl">
+
+  <!-- Not Found -->
+  <div *ngIf="notFound" class="text-center py-5">
+    <h4 class="text-muted">Plan Assembled Item not found.</h4>
+    <a routerLink="/app/plan-assembled-item" class="btn btn-cancel mt-3">Back to List</a>
+  </div>
+
+  <ng-container *ngIf="!notFound">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h4>Plan Assembled Item Edit</h4>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+          <li class="breadcrumb-item"><a routerLink="/app/plan-assembled-item">Plan Assembled Items</a></li>
+          <li class="breadcrumb-item active">Edit</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <!-- ═══ Header Fields ═══ -->
+      <div class="row">
+        <div class="col-lg-4 col-sm-4 col-12">
+          <div class="form-group">
+            <label>Warehouse <span class="text-danger">*</span></label>
+            <app-searchable-select
+              [options]="warehouseOptions"
+              [(ngModel)]="master.warehouseId"
+              (ngModelChange)="onWarehouseChange()"
+              placeholder="Select Warehouse">
+            </app-searchable-select>
+          </div>
+        </div>
+        <div class="col-lg-4 col-sm-4 col-12">
+          <div class="form-group">
+            <label>Bill of Material <span class="text-danger">*</span></label>
+            <app-searchable-select
+              [options]="bomOptions"
+              [(ngModel)]="master.bomMasterId"
+              [disabled]="true"
+              placeholder="Choose bill of material">
+            </app-searchable-select>
+          </div>
+        </div>
+        <div class="col-lg-4 col-sm-4 col-12">
+          <div class="form-group">
+            <label>Choose Batch <span class="text-danger">*</span></label>
+            <div class="d-flex align-items-center" style="gap:6px">
+              <div style="flex:1">
+                <app-searchable-select
+                  [options]="barcodeOptions"
+                  [columns]="barcodeColumns"
+                  [(ngModel)]="master.bomMasterBatchNo"
+                  (ngModelChange)="onBarcodeChange()"
+                  placeholder="Choose Batch">
+                </app-searchable-select>
+              </div>
+              <button type="button" class="btn-add-barcode" (click)="createBarcode()" title="Add Barcode">
+                <i class="bi bi-plus"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-4 col-sm-4 col-12">
+          <div class="form-group">
+            <label>Assembled Qty</label>
+            <input type="number" class="form-control" [(ngModel)]="master.assembledQty"
+                   (ngModelChange)="onAssembledQtyChange()" step="0.01" min="0" />
+          </div>
+        </div>
+        <div class="col-lg-4 col-sm-4 col-12" *ngIf="isAdvancedWarehouse">
+          <div class="form-group">
+            <label>Bin</label>
+            <app-searchable-select
+              [options]="binOptions"
+              [columns]="binColumns"
+              [(ngModel)]="master.binId"
+              (ngModelChange)="onHeaderBinChange()"
+              placeholder="Choose Bin">
+            </app-searchable-select>
+          </div>
+        </div>
+        <div class="col-lg-4 col-sm-4 col-12">
+          <div class="form-group">
+            <label>Status</label>
+            <p class="form-control-plaintext status-badge">{{ master.status || 'Open' }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-6 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Assembled Date</label>
+            <input type="date" class="form-control" [(ngModel)]="master.date" disabled />
+          </div>
+        </div>
+        <div class="col-lg-6 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Remarks</label>
+            <textarea class="form-control" [(ngModel)]="master.remarks" rows="2" placeholder="Enter remarks..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ Product Lines ═══ -->
+      <div class="section-divider"></div>
+      <div class="mb-2 text-start">
+        <button class="btn btn-sm btn-add-line" (click)="addEmptyLine()">
+          <i class="bi bi-plus-lg"></i> Add Line
+        </button>
+      </div>
+      <div class="table-responsive">
+        <table class="table line-items-table">
+          <thead>
+            <tr class="text-center">
+              <th class="text-start" style="min-width:130px">Type</th>
+              <th class="text-start" style="min-width:260px">Product</th>
+              <th *ngIf="isAdvancedWarehouse" style="min-width:180px">From Issue Bin</th>
+              <th *ngIf="isAdvancedWarehouse" style="min-width:180px">Bin</th>
+              <th style="min-width:110px">Qty</th>
+              <th style="min-width:120px">Unit</th>
+              <th style="min-width:100px">Available Stock</th>
+              <th style="min-width:120px">Rate</th>
+              <th style="min-width:120px">Total</th>
+              <th style="width:90px">Batch</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let line of lineItems; let i = index">
+              <tr class="text-center">
+
+                <!-- New line: editable Type dropdown -->
+                <ng-container *ngIf="line.isFromNewLine">
+                  <td class="text-start">
+                    <app-searchable-select
+                      [options]="bomTypeOptions"
+                      [(ngModel)]="line.bomType"
+                      (ngModelChange)="onBomTypeChange(line)"
+                      placeholder="Type">
+                    </app-searchable-select>
+                  </td>
+                </ng-container>
+
+                <!-- Existing line: read-only Type label -->
+                <ng-container *ngIf="!line.isFromNewLine">
+                  <td class="text-start">
+                    <span class="readonly-label">{{ line.bomType }}</span>
+                  </td>
+                </ng-container>
+
+                <!-- Procedure row -->
+                <ng-container *ngIf="line.bomType === 'Procedure'">
+                  <td [attr.colspan]="isAdvancedWarehouse ? 8 : 6">
+                    <ng-container *ngIf="line.isFromNewLine">
+                      <textarea class="form-control form-control-sm" [(ngModel)]="line.bomComments"
+                                placeholder="Enter Comments" rows="2"></textarea>
+                    </ng-container>
+                    <ng-container *ngIf="!line.isFromNewLine">
+                      <span class="readonly-label">{{ line.bomComments }}</span>
+                    </ng-container>
+                  </td>
+                  <td>
+                    <button class="btn-icon-delete" (click)="removeLine(i)" title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <!-- Product/Scrap row -->
+                <ng-container *ngIf="line.bomType !== 'Procedure'">
+                  <td class="text-start">
+                    <!-- New line: editable product dropdown -->
+                    <ng-container *ngIf="line.isFromNewLine">
+                      <app-searchable-select
+                        [options]="productOptions"
+                        [columns]="productColumns"
+                        [(ngModel)]="line.productId"
+                        (ngModelChange)="onLineProductChange(line)"
+                        placeholder="Select product">
+                      </app-searchable-select>
+                    </ng-container>
+                    <!-- Existing line: read-only product name -->
+                    <ng-container *ngIf="!line.isFromNewLine">
+                      <span class="readonly-label">{{ line.productName }}</span>
+                    </ng-container>
+                  </td>
+                  <td *ngIf="isAdvancedWarehouse">
+                    <app-searchable-select
+                      [options]="assemblyBinOptions"
+                      [columns]="binColumns"
+                      [(ngModel)]="line.issueBinId"
+                      placeholder="From Issue Bin">
+                    </app-searchable-select>
+                  </td>
+                  <td *ngIf="isAdvancedWarehouse">
+                    <app-searchable-select
+                      [options]="binOptions"
+                      [columns]="binColumns"
+                      [(ngModel)]="line.binId"
+                      placeholder="Choose Bin">
+                    </app-searchable-select>
+                  </td>
+                  <td>
+                    <input type="number" class="form-control-sm" [(ngModel)]="line.totalQty"
+                           (ngModelChange)="onLineTotalQtyChange(line)" step="0.01" />
+                  </td>
+                  <td>
+                    <app-searchable-select
+                      [options]="unitOptions"
+                      [(ngModel)]="line.unitId"
+                      (ngModelChange)="onLineUnitChange(line)"
+                      placeholder="Unit">
+                    </app-searchable-select>
+                  </td>
+                  <td>{{ line.availableStock | number:'1.0-2' }}</td>
+                  <td>
+                    <input type="number" class="form-control-sm" [(ngModel)]="line.purchaseRate"
+                           (ngModelChange)="onLineRateChange(line)" step="0.01" />
+                  </td>
+                  <td>{{ line.amount | number:'1.2-2' }}</td>
+                  <td>
+                    <div class="action-icons">
+                      <button class="btn-icon" (click)="editAttributes(line)" title="Attributes">
+                        <i class="bi bi-clipboard-check"></i>
+                      </button>
+                      <button class="btn-icon" (click)="openBatchModal(line)" title="Batch Details">
+                        <i class="bi bi-pencil-square"></i>
+                      </button>
+                      <button class="btn-icon-delete" (click)="removeLine(i)" title="Delete">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ═══ Total Cost ═══ -->
+      <div class="row mt-3">
+        <div class="col-lg-6"></div>
+        <div class="col-lg-6">
+          <div class="total-section">
+            <div class="total-row">
+              <span class="total-label">Total Cost</span>
+              <span class="total-value">{{ master.totalCost | number:'1.2-2' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ Attributes ═══ -->
+      <app-attribute-accordion
+        *ngIf="attributes.length > 0"
+        [attributes]="attributes">
+      </app-attribute-accordion>
+
+      <!-- ═══ Actions ═══ -->
+      <div class="form-actions">
+        <a routerLink="/app/plan-assembled-item" class="btn btn-cancel">Cancel</a>
+        <button class="btn btn-save" (click)="save()" [disabled]="isProcessing">
+          <span *ngIf="isProcessing" class="spinner-border spinner-border-sm me-1"></span>
+          {{ isProcessing ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<!-- ═══ Batch Details Modal ═══ -->
+<div *ngIf="showBatchModal" class="modal-backdrop" (click)="closeBatchModal()">
+  <div class="modal-dialog-wrapper" (click)="$event.stopPropagation()">
+    <div class="modal-content-custom">
+      <div class="modal-header-custom">
+        <h5>
+          Batch Details
+          <ng-container *ngIf="currentBatchDetails.length > 0">
+            : {{ currentBatchDetails[0].productName }} |
+            Qty: {{ currentBatchDetails[0].poQuantity }}
+          </ng-container>
+        </h5>
+        <button class="btn-close" (click)="closeBatchModal()"></button>
+      </div>
+      <div class="modal-body-custom">
+        <table class="table" *ngIf="currentBatchDetails.length > 0">
+          <thead>
+            <tr>
+              <th>Default Batch</th>
+              <th>Batch No</th>
+              <th>Expiry Date</th>
+              <th>Available Quantity</th>
+              <th>Quantity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let batch of currentBatchDetails">
+              <td>{{ batch.isDefault ? 'Yes' : 'No' }}</td>
+              <td>{{ batch.batchNo }}</td>
+              <td>{{ batch.expiryDate | date:'yyyy-MM-dd' }}</td>
+              <td>{{ batch.totalQuantity }}</td>
+              <td>
+                <input type="number" class="form-control form-control-sm"
+                       [(ngModel)]="batch.quantity" min="0" style="width:100px;margin:auto;" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="currentBatchDetails.length === 0" class="text-muted text-center py-3">
+          No batch details found.
+        </p>
+      </div>
+      <div class="modal-footer-custom">
+        <button class="btn btn-cancel" (click)="closeBatchModal()">Close</button>
+        <button class="btn btn-save" (click)="saveBatchDetails()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Attributes Modal ═══ -->
+<div *ngIf="showAttributeModal" class="modal-backdrop" (click)="closeAttributeModal()">
+  <div class="modal-dialog-wrapper" (click)="$event.stopPropagation()">
+    <div class="modal-content-custom">
+      <div class="modal-header-custom">
+        <h5>Attributes for {{ currentAttributeProductName }}</h5>
+        <button class="btn-close" (click)="closeAttributeModal()"></button>
+      </div>
+      <div class="modal-body-custom">
+        <table class="table" *ngIf="currentAttributeDetails.length > 0">
+          <thead>
+            <tr>
+              <th style="width:60px">S.No</th>
+              <th>Attribute</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let attr of currentAttributeDetails; let idx = index">
+              <td>{{ idx + 1 }}</td>
+              <td>{{ attr.attributeName }}</td>
+              <td>
+                <ng-container [ngSwitch]="attr.attributeType">
+                  <select *ngSwitchCase="'Dropdown'" class="form-control form-control-sm"
+                          [(ngModel)]="attr.defaultValue">
+                    <option value="">Select Value</option>
+                    <option *ngFor="let v of attr.attributeValues" [value]="v.value">{{ v.value }}</option>
+                  </select>
+                  <input *ngSwitchCase="'Text'" type="text" class="form-control form-control-sm"
+                         [(ngModel)]="attr.defaultValue" />
+                  <input *ngSwitchCase="'Number'" type="number" class="form-control form-control-sm"
+                         [(ngModel)]="attr.defaultValue" />
+                  <input *ngSwitchCase="'Date'" type="date" class="form-control form-control-sm"
+                         [(ngModel)]="attr.defaultValue" />
+                  <div *ngSwitchCase="'Boolean'" class="form-check-inline-group">
+                    <label class="form-check-label me-3">
+                      <input type="radio" name="attr_bool_{{idx}}" value="Yes"
+                             [(ngModel)]="attr.defaultValue" /> Yes
+                    </label>
+                    <label class="form-check-label">
+                      <input type="radio" name="attr_bool_{{idx}}" value="No"
+                             [(ngModel)]="attr.defaultValue" /> No
+                    </label>
+                  </div>
+                  <input *ngSwitchDefault type="text" class="form-control form-control-sm"
+                         [(ngModel)]="attr.defaultValue" />
+                </ng-container>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="currentAttributeDetails.length === 0" class="text-muted text-center py-3">
+          No attributes found.
+        </p>
+      </div>
+      <div class="modal-footer-custom">
+        <button class="btn btn-cancel" (click)="closeAttributeModal()">Close</button>
+        <button class="btn btn-save" (click)="saveAttributeModal()">Okay</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Loading ═══ -->
+<ng-template #loadingTpl>
+  <div class="page-loader">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,136 @@
+<!-- ─── Page Header ─── -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Attribute Dimension</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Attribute Dimension</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ─── Grid Card ─── -->
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width:100%;height:100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- ─── Edit Modal (Dimension Table) ─── -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog dimension-modal">
+    <div class="modal-header">
+      <h5>{{ modalTitle }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="table-responsive" *ngIf="modelCategory?.listAttributeDetails?.length">
+        <table class="dimension-table">
+          <thead>
+            <tr>
+              <th class="text-center col-dim-id">Dimension Id</th>
+              <th class="text-center" *ngFor="let attr of dimensionRows[0]?.dimensionDetails">
+                {{ attr.attributeName }}
+              </th>
+              <th class="text-center col-action">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of dimensionRows; let i = index">
+              <td class="text-center">{{ row.dimensionId }}</td>
+
+              <td *ngFor="let detail of row.dimensionDetails; let j = index" class="text-center">
+                <!-- Dropdown -->
+                <ng-container *ngIf="detail.attributeType === 'Dropdown'">
+                  <app-searchable-select
+                    [options]="getDropdownOptions(detail)"
+                    [(ngModel)]="detail.defaultValue"
+                    placeholder="Select Value"
+                    (selectionChange)="onValueChange()">
+                  </app-searchable-select>
+                </ng-container>
+
+                <!-- Text -->
+                <ng-container *ngIf="detail.attributeType === 'Text'">
+                  <input type="text" class="form-control form-control-sm"
+                    [(ngModel)]="detail.defaultValue"
+                    (ngModelChange)="onValueChange()">
+                </ng-container>
+
+                <!-- Number -->
+                <ng-container *ngIf="detail.attributeType === 'Number'">
+                  <input type="number" class="form-control form-control-sm"
+                    [(ngModel)]="detail.defaultValue"
+                    (ngModelChange)="onValueChange()">
+                </ng-container>
+
+                <!-- Date -->
+                <ng-container *ngIf="detail.attributeType === 'Date'">
+                  <input type="date" class="form-control form-control-sm"
+                    [(ngModel)]="detail.dateValue"
+                    (ngModelChange)="onDateChange(detail)">
+                </ng-container>
+
+                <!-- Boolean -->
+                <ng-container *ngIf="detail.attributeType === 'Boolean'">
+                  <div class="boolean-group">
+                    <label class="boolean-label">
+                      <input type="radio" [name]="'bool_' + i + '_' + j"
+                        value="Yes"
+                        [checked]="detail.defaultValue === 'Yes'"
+                        (change)="onBooleanChange(detail, 'Yes')"> Yes
+                    </label>
+                    <label class="boolean-label">
+                      <input type="radio" [name]="'bool_' + i + '_' + j"
+                        value="No"
+                        [checked]="detail.defaultValue === 'No'"
+                        (change)="onBooleanChange(detail, 'No')"> No
+                    </label>
+                  </div>
+                </ng-container>
+
+                <!-- Default fallback -->
+                <ng-container *ngIf="!['Dropdown','Text','Number','Date','Boolean'].includes(detail.attributeType)">
+                  <input type="text" class="form-control form-control-sm"
+                    [(ngModel)]="detail.defaultValue"
+                    (ngModelChange)="onValueChange()">
+                </ng-container>
+              </td>
+
+              <td class="text-center">
+                <button class="btn-icon delete" (click)="deleteRow(row.rowNo)" title="Delete Row">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" *ngIf="!modelCategory?.listAttributeDetails?.length">
+        <p>No attributes configured for this category.</p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-save" (click)="addRow()" [disabled]="saving">
+        <i class="bi bi-plus-circle"></i> Add Row
+      </button>
+      <button class="btn-save" (click)="save()" [disabled]="saving">
+        <i class="bi bi-check-lg"></i>
+        {{ saving ? 'Saving...' : 'Save' }}
+      </button>
+      <button class="btn-cancel" (click)="closeModal()" [disabled]="saving">Cancel</button>
+    </div>
+  </div>
+</div>

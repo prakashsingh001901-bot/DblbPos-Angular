@@ -1,0 +1,68 @@
+@import 'master-list';
+@import 'design-tokens';
+
+.section-divider {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid $border-default;
+
+  h6 {
+    margin: 0;
+    font-size: $font-size-secondary;
+    font-weight: $font-weight-semibold;
+  }
+}
+
+.btn-add-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  color: $accent;
+  background: transparent;
+  border: 1px solid $accent;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: $accent;
+    color: #fff;
+  }
+}
+
+.modal-dialog.modal-lg {
+  width: 900px;
+}
+
+.modal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-secondary;
+
+  th, td {
+    padding: 6px 8px;
+    border: 1px solid $border-default;
+    vertical-align: middle;
+  }
+
+  th {
+    background: $bg-elevated;
+    font-weight: $font-weight-semibold;
+    font-size: $font-size-micro;
+    color: $text-secondary;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .form-control {
+    height: 30px;
+    font-size: $font-size-secondary;
+    padding: 2px 6px;
+  }
+}

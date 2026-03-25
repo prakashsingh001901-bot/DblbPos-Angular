@@ -1,0 +1,176 @@
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { AgGridAngular } from 'ag-grid-angular';
+import { ColDef, GridApi, GridReadyEvent, GridOptions } from 'ag-grid-community';
+import { ApiService } from '@core/services/api.service';
+import { NotificationService } from '@core/services/notification.service';
+import { SearchableSelectComponent } from '@shared/components/searchable-select/searchable-select.component';
+
+interface CountryItem {
+  id: number;
+  countryName: string;
+  regionId: number;
+  regionName: string;
+  active: boolean;
+  inUse: boolean;
+}
+interface RegionOption { id: number; regionName: string; }
+
+@Component({
+  selector: 'app-country-list',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink, AgGridAngular, SearchableSelectComponent],
+  templateUrl: './country-list.component.html',
+  styleUrls: ['./country-list.component.scss']
+})
+export class CountryListComponent implements OnInit, OnDestroy {
+  rowData: CountryItem[] = [];
+  isLoading = true;
+  isEditMode = false;
+  regions: RegionOption[] = [];
+  private gridApi!: GridApi;
+
+  columnDefs: ColDef[] = [
+    {
+      headerName: 'Country Name', field: 'countryName', filter: 'agTextColumnFilter',
+      sortable: true, flex: 2, minWidth: 200,
+      cellRenderer: (params: any) => `<a class="cell-link">${params.value ?? ''}</a>`,
+      onCellClicked: (params: any) => this.openEdit(params.data.id)
+    },
+    { headerName: 'Region', field: 'regionName', filter: 'agTextColumnFilter', sortable: true, flex: 2, minWidth: 150 },
+    {
+      headerName: 'Is Active', field: 'active', filter: false, sortable: true, width: 110,
+      cellRenderer: (params: any) => params.value
+        ? '<span class="status-badge active">Yes</span>'
+        : '<span class="status-badge inactive">No</span>'
+    },
+    {
+      headerName: 'Action', field: 'id', filter: false, sortable: false, width: 110, pinned: 'right',
+      cellRenderer: () => `<div class="action-btns">
+        <button class="btn-icon edit" data-action="edit" title="Edit"><i class="bi bi-pencil"></i></button>
+        <button class="btn-icon delete" data-action="delete" title="Delete"><i class="bi bi-trash3"></i></button>
+      </div>`,
+      onCellClicked: (params: any) => {
+        const action = (params.event?.target as HTMLElement).closest('[data-action]')?.getAttribute('data-action');
+        if (action === 'edit') this.openEdit(params.data.id);
+        if (action === 'delete') this.confirmDelete(params.data.id);
+      }
+    }
+  ];
+
+  defaultColDef: ColDef = { resizable: true, floatingFilter: true, filterParams: { buttons: ['reset'], debounceMs: 200 } };
+  gridOptions: GridOptions = {
+    theme: 'legacy', animateRows: true, pagination: true, paginationPageSize: 15,
+    paginationPageSizeSelector: [10, 15, 25, 50, 100], domLayout: 'normal', suppressCellFocus: true,
+    overlayLoadingTemplate: '<div class="grid-loading"><div class="grid-loading-spinner"></div><p>Loading...</p></div>',
+    overlayNoRowsTemplate: '<div class="grid-empty"><div class="empty-icon"><i class="bi bi-inbox"></i></div><p>No countries found</p></div>'
+  };
+
+  showModal = false;
+  modalTitle = '';
+  isSaving = false;
+  model: CountryItem = this.emptyModel();
+  private destroy$ = new Subject<void>();
+
+  constructor(private api: ApiService, private notify: NotificationService, private cdr: ChangeDetectorRef) {}
+  ngOnInit(): void { this.loadRegions(); }
+  ngOnDestroy(): void { this.destroy$.next(); this.destroy$.complete(); }
+  onGridReady(params: GridReadyEvent): void { this.gridApi = params.api; this.loadData(); }
+
+  loadData(): void {
+    this.isLoading = true;
+    this.gridApi?.showLoadingOverlay();
+    this.api.get<CountryItem[]>('/CountryMaster/list').pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.rowData = res.data ?? [];
+        this.isLoading = false;
+        if (!this.rowData.length) this.gridApi?.showNoRowsOverlay();
+        else this.gridApi?.hideOverlay();
+        this.cdr.detectChanges();
+      },
+      error: () => { this.isLoading = false; this.gridApi?.showNoRowsOverlay(); this.cdr.detectChanges(); }
+    });
+  }
+
+  private loadRegions(): void {
+    this.api.get<RegionOption[]>('/CountryMaster/regions').pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => { this.regions = res.data ?? []; this.cdr.detectChanges(); }
+    });
+  }
+
+  onRegionChange(): void {
+    const r = this.regions.find(x => x.id === Number(this.model.regionId));
+    this.model.regionName = r?.regionName ?? '';
+  }
+
+  openAdd(): void {
+    this.model = this.emptyModel();
+    this.isEditMode = false;
+    this.modalTitle = 'Add Country';
+    this.showModal = true;
+  }
+
+  openEdit(id: number): void {
+    this.api.get<CountryItem>(`/CountryMaster/${id}`).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.model = { ...res.data };
+          this.isEditMode = true;
+          this.modalTitle = 'Edit Country';
+          this.showModal = true;
+          this.cdr.detectChanges();
+        }
+      }
+    });
+  }
+
+  save(): void {
+    if (!this.model.regionId) { this.notify.warning('Please select a region'); return; }
+    if (!this.model.countryName?.trim()) { this.notify.warning('Country name is required'); return; }
+
+    const r = this.regions.find(x => x.id === Number(this.model.regionId));
+    if (r) this.model.regionName = r.regionName;
+
+    this.isSaving = true;
+    const isNew = this.model.id === 0;
+    const req$ = isNew
+      ? this.api.post<any>('/CountryMaster', this.model)
+      : this.api.put<any>('/CountryMaster', this.model);
+
+    req$.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.isSaving = false;
+        if (res.success) { this.notify.success(res.message); this.showModal = false; this.loadData(); }
+        else { this.notify.error(res.message); }
+        this.cdr.detectChanges();
+      },
+      error: () => { this.isSaving = false; this.cdr.detectChanges(); }
+    });
+  }
+
+  async confirmDelete(id: number): Promise<void> {
+    const confirmed = await this.notify.confirm('Are you sure you want to delete this country?', {
+      title: 'Confirm Delete', confirmText: 'Yes, Delete', cancelText: 'No', type: 'danger'
+    });
+    if (!confirmed) return;
+
+    this.api.delete<any>(`/CountryMaster/${id}`).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        if (res.success) { this.notify.success('Deleted successfully'); this.loadData(); }
+        else { this.notify.error(res.message ?? 'Cannot delete'); }
+        this.cdr.detectChanges();
+      },
+      error: () => { this.cdr.detectChanges(); }
+    });
+  }
+
+  closeModal(): void { this.showModal = false; }
+
+  private emptyModel(): CountryItem {
+    return { id: 0, countryName: '', regionId: 0, regionName: '', active: true, inUse: false };
+  }
+}

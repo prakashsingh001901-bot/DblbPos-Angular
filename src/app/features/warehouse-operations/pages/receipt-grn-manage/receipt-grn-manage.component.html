@@ -1,0 +1,171 @@
+<!-- Warehouse Receipt (GRN) — matches Blazor ReceiptGRNPage.razor -->
+<div class="content" *ngIf="!isLoadingPage; else loadingTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Warehouse Receipt</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item active">Warehouse Receipt</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ═══════ Filter Card ═══════ -->
+  <div class="form-card">
+    <div class="row">
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Warehouse</label>
+          <app-searchable-select
+            [options]="warehouses"
+            valueField="warehouseId"
+            labelField="name"
+            placeholder="Choose..."
+            [(ngModel)]="warehouseId"
+            [disabled]="true"
+            (selectionChange)="onWarehouseChange()">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Gate Entry <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="gateEntries"
+            valueField="value"
+            labelField="text"
+            [allowClear]="true"
+            placeholder="Choose..."
+            [(ngModel)]="gateEntryNo">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>GRN Type <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="grnTypeOptions"
+            valueField="value"
+            labelField="text"
+            [allowClear]="true"
+            placeholder="Choose..."
+            [(ngModel)]="qcType">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Device List</label>
+          <app-searchable-select
+            [options]="devices"
+            valueField="deviceId"
+            labelField="deviceName"
+            [allowClear]="true"
+            placeholder="Choose..."
+            [(ngModel)]="deviceId"
+            (selectionChange)="onDeviceHeaderChange()">
+          </app-searchable-select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ Attribute Accordions ═══════ -->
+  <app-attribute-accordion *ngIf="headerAttributes.length"
+    [attributes]="headerAttributes"
+    title="Header Attribute"
+    accordionId="grnHeaderAccordion"
+    namePrefix="grnHdr_">
+  </app-attribute-accordion>
+
+  <app-attribute-accordion *ngIf="footerAttributes.length"
+    [attributes]="footerAttributes"
+    title="Footer Attribute"
+    accordionId="grnFooterAccordion"
+    namePrefix="grnFtr_">
+  </app-attribute-accordion>
+
+  <!-- ═══════ Data Grid ═══════ -->
+  <div class="grid-card mt-3">
+    <div class="table-responsive">
+      <table class="table table-bordered table-sm grn-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Product Name</th>
+            <th>Barcode No</th>
+            <th>QC Bin Code</th>
+            <th class="text-end">QC Quantity</th>
+            <th class="text-end">GRN Quantity</th>
+            <th class="text-end">Quantity To Post</th>
+            <th>Device</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of entries; let i = index">
+            <td>{{ item.qtyType }}</td>
+            <td>{{ item.productName }}</td>
+            <td>{{ item.barcodeNo }}</td>
+            <td>{{ item.binCode }}</td>
+            <td class="text-end">{{ item.qcQuantity }}</td>
+            <td class="text-end">{{ item.quantityGRN }}</td>
+            <td>
+              <input type="number"
+                     class="form-control form-control-sm text-end"
+                     [(ngModel)]="item.quantity"
+                     [name]="'qty_' + i"
+                     min="0"
+                     step="any" />
+            </td>
+            <td>
+              <select class="form-select form-select-sm"
+                      [(ngModel)]="item.deviceId"
+                      [name]="'device_' + i">
+                <option *ngFor="let d of devices" [ngValue]="d.deviceId">{{ d.deviceName }}</option>
+              </select>
+            </td>
+          </tr>
+          <tr *ngIf="!entries.length">
+            <td colspan="8" class="text-center text-muted py-3">
+              Select Gate Entry and GRN Type, then click "QC Details" to load data.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════ Action Buttons ═══════ -->
+  <div class="action-bar mt-3">
+    <button class="btn btn-outline-primary me-2"
+            (click)="onQcDetailsClick()"
+            [disabled]="isBusy">
+      <i class="bi bi-search me-1" *ngIf="!isLoadingQcDetails"></i>
+      <span class="spinner-border spinner-border-sm me-1" *ngIf="isLoadingQcDetails"></span>
+      QC Details
+    </button>
+    <button class="btn btn-primary me-2"
+            (click)="onPostClick()"
+            [disabled]="isBusy">
+      <i class="bi bi-send me-1" *ngIf="!isPosting"></i>
+      <span class="spinner-border spinner-border-sm me-1" *ngIf="isPosting"></span>
+      Post
+    </button>
+    <button class="btn btn-success"
+            (click)="onPostAllQcQtyClick()"
+            [disabled]="isBusy">
+      <i class="bi bi-check2-all me-1" *ngIf="!isPosting"></i>
+      <span class="spinner-border spinner-border-sm me-1" *ngIf="isPosting"></span>
+      Post All QC Qty
+    </button>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="loading-container">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted">Loading Warehouse Receipt...</p>
+  </div>
+</ng-template>

@@ -1,0 +1,66 @@
+<!-- Blog List Page — matches Blazor /blog -->
+<app-public-nav></app-public-nav>
+
+<div class="page-wrapper">
+
+  <header class="page-header">
+    <div class="page-header-content">
+      <h1>Blogs</h1>
+      <nav class="breadcrumbs">
+        <a routerLink="/">Home</a> <span>/</span> <span>Blogs</span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+
+    <!-- Section Header -->
+    <section class="blog-list-section">
+      <div class="section-container">
+        <div class="section-header" *ngIf="blogPage">
+          <span class="section-tag">{{ blogPage.title }}</span>
+          <h2>{{ blogPage.heading }}</h2>
+          <p>{{ blogPage.subHeading }}</p>
+        </div>
+
+        <!-- Blog Cards -->
+        <div class="blog-grid" *ngIf="blogItems.length > 0">
+          <div class="blog-card" *ngFor="let blog of blogItems">
+            <div class="blog-img">
+              <img *ngIf="blog.image" [src]="blog.image" [alt]="blog.title" />
+              <div *ngIf="!blog.image" class="blog-img-placeholder">
+                <i class="bi bi-journal-richtext"></i>
+              </div>
+            </div>
+            <div class="blog-body">
+              <span class="blog-date">{{ blog.addedDate | date:'mediumDate' }}</span>
+              <h4>{{ blog.title }}</h4>
+              <a class="blog-link" [routerLink]="['/blog', blog.id]">Read More <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="blogItems.length === 0 && !loadError">
+          <i class="bi bi-journal-text"></i>
+          <h3>No Blog Posts Yet</h3>
+          <p>Check back soon for the latest updates and articles.</p>
+        </div>
+
+        <!-- Error -->
+        <div class="error-state" *ngIf="loadError">
+          <i class="bi bi-exclamation-triangle"></i>
+          <p>Unable to load blog posts. Please try again later.</p>
+        </div>
+      </div>
+    </section>
+
+  </ng-container>
+</div>
+
+<app-public-footer *ngIf="!isLoading"></app-public-footer>

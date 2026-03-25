@@ -1,0 +1,72 @@
+@import 'master-list';
+
+.payment-card {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  border: 1px solid $border-default;
+  box-shadow: $shadow-sm;
+  overflow: hidden;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, $accent, $accent-hover);
+    border-radius: $radius-xl $radius-xl 0 0;
+  }
+}
+
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: $space-2 + 2;
+  padding: $space-3 + 2 $space-6;
+  background: $color-danger-bg;
+  border-bottom: 1px solid $color-danger-border;
+  color: $color-danger-strong;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+
+  i { font-size: 16px; }
+}
+
+.payment-content {
+  text-align: center;
+  padding: $space-12 $space-8;
+}
+
+.payment-icon {
+  width: 72px; height: 72px;
+  border-radius: $radius-2xl + 4;
+  background: $accent-subtle;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto $space-5;
+
+  i { font-size: 32px; color: $accent; }
+}
+
+h2 { font-size: 22px; font-weight: $font-weight-bold; color: $text-primary; margin-bottom: $space-2; }
+p { font-size: $font-size-body; color: $text-muted; margin-bottom: $space-6; max-width: 480px; margin-left: auto; margin-right: auto; }
+
+.payment-actions {
+  display: flex; gap: $space-2 + 2; justify-content: center;
+}
+
+.btn-subscription, .btn-dashboard {
+  display: inline-flex; align-items: center; gap: $space-1 + 2;
+  padding: $space-2 + 2 $space-5; border-radius: $radius-lg; font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold; text-decoration: none; cursor: pointer;
+  transition: all $transition-normal; border: none;
+}
+
+.btn-subscription {
+  background: $accent; color: $text-on-dark;
+  &:hover { background: $accent-hover; }
+}
+
+.btn-dashboard {
+  background: $border-light; color: $text-primary;
+  &:hover { background: $border-default; }
+}

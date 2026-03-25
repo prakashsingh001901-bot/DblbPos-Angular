@@ -1,0 +1,44 @@
+<!-- Feature Page — matches Blazor /feature -->
+<app-public-nav></app-public-nav>
+
+<div class="page-wrapper">
+  <header class="page-header">
+    <div class="page-header-content">
+      <h1>Features</h1>
+      <nav class="breadcrumbs">
+        <a routerLink="/">Home</a> <span>/</span> <span>Features</span>
+      </nav>
+    </div>
+  </header>
+
+  <div *ngIf="isLoading" class="loading-state"><div class="spinner"></div></div>
+
+  <ng-container *ngIf="!isLoading">
+    <section class="features-section">
+      <div class="section-container">
+        <div class="section-header" *ngIf="featuresPage">
+          <span class="section-tag">{{ featuresPage.title }}</span>
+          <h2>{{ featuresPage.heading }}</h2>
+        </div>
+
+        <div class="features-grid" *ngIf="featureItems.length > 0">
+          <div class="feature-card" *ngFor="let feature of featureItems">
+            <div class="feature-icon">
+              <i [class]="feature.icon || 'bi bi-gear'"></i>
+            </div>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.description }}</p>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="featureItems.length === 0 && !loadError">
+          <i class="bi bi-gear"></i>
+          <h3>No Features Available</h3>
+          <p>Check back soon for feature details.</p>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>
+
+<app-public-footer *ngIf="!isLoading"></app-public-footer>

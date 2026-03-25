@@ -1,0 +1,61 @@
+<!-- Import Products — matches Blazor ImportProduct.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Import Product</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Import Product</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-action" (click)="downloadTemplate()"><i class="bi bi-download"></i> Excel Template</button>
+  </div>
+</div>
+
+<div class="import-card">
+  <div class="import-body">
+    <!-- Instructions -->
+    <div class="info-box">
+      <p>Import products in bulk from an Excel file. Your file should match the template format. Download the sample sheet, fill in your product details, and upload. <strong>ApplicableOn</strong> has two possible values: <code>MRP</code> or <code>Rate</code>.</p>
+    </div>
+
+    <!-- File upload -->
+    <div class="upload-section">
+      <label class="btn-action upload-label">
+        <i class="bi bi-file-earmark-arrow-up"></i> Choose Excel File
+        <input type="file" accept=".xlsx,.xls" (change)="onExcelUpload($event)" hidden />
+      </label>
+    </div>
+
+    <!-- Status message -->
+    <p class="status-msg" *ngIf="statusMessage">{{ statusMessage }}</p>
+
+    <!-- Errors -->
+    <ul class="error-list" *ngIf="errors.length > 0">
+      <li *ngFor="let err of errors">{{ err }}</li>
+    </ul>
+
+    <!-- Data preview table -->
+    <div class="table-wrapper" *ngIf="hasData">
+      <table class="import-table">
+        <thead>
+          <tr><th *ngFor="let col of columns">{{ col }}</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows">
+            <td *ngFor="let col of columns">{{ row[col] }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-bar" *ngIf="hasData">
+      <button class="btn-footer primary" (click)="save()" [disabled]="isProcessing">
+        <span *ngIf="!isProcessing">Save</span>
+        <span *ngIf="isProcessing"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-footer" (click)="clear()">Clear</button>
+    </div>
+  </div>
+</div>

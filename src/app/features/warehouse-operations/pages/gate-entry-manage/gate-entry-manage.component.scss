@@ -1,0 +1,71 @@
+@import 'form-card';
+
+/* ── Form consistency — matches purchase-asn-add pattern ── */
+.form-group {
+  app-searchable-select {
+    display: block;
+    width: 100%;
+    ::ng-deep .ss-trigger {
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: $font-size-secondary;
+      border: 1px solid $border-strong;
+      border-radius: $radius-sm;
+    }
+  }
+  .form-control { min-height: 38px; }
+
+  select.form-control:disabled {
+    background: $bg-muted;
+    opacity: 0.7;
+  }
+}
+
+/* ── Save button area ── */
+.form-actions {
+  margin-top: $space-6;
+  padding-top: $space-4;
+  border-top: 1px solid $border-light;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-save {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: 0.75rem 1.5rem;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-bold;
+  color: #fff;
+  background: $accent;
+  border: none;
+  border-radius: $radius-md;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+
+  &:hover:not(:disabled) {
+    background: $accent-hover;
+    box-shadow: $shadow-md;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* ── Loading state ── */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $space-8 0;
+}
+
+.loading-text {
+  margin-top: $space-3;
+  font-size: $font-size-secondary;
+  color: $text-muted;
+}

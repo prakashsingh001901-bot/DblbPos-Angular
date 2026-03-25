@@ -1,0 +1,146 @@
+<!-- Stock Adjustment View — matches Purchase Invoice View pattern -->
+<div class="view-page" *ngIf="!isLoading && master; else loadingTpl">
+
+  <!-- ── Page Header (outside card) ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i></button>
+      <div class="page-header-title">
+        <h2>Stock Adjustment Details : {{ master.voucherNo }}</h2>
+      </div>
+    </div>
+
+    <!-- Actions dropdown -->
+    <div class="dropdown-wrapper">
+      <button class="btn-actions" (click)="toggleActions()">
+        <i class="bi bi-list"></i> Actions
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      <div class="action-backdrop" *ngIf="showActionsDropdown" (click)="closeActions()"></div>
+      <div class="actions-menu" *ngIf="showActionsDropdown">
+        <a class="menu-item" (click)="onEdit()"
+           *ngIf="permissions.canEdit('Stock Adjustment')">
+          <i class="bi bi-pencil"></i> Edit
+        </a>
+        <a class="menu-item" (click)="onAddNew()"
+           *ngIf="permissions.canAdd('Stock Adjustment')">
+          <i class="bi bi-plus-lg"></i> Add New
+        </a>
+        <a class="menu-item" (click)="onPrint()"><i class="bi bi-printer"></i> Print</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Single Card Container ═══ -->
+  <div class="view-card" id="printable-form">
+
+    <!-- ── Info Row: Company / Warehouse / Adjustment Info ── -->
+    <div class="info-row">
+      <div class="info-col">
+        <h4 class="info-title">Company Info</h4>
+        <p class="info-line name">{{ company.companyName }}</p>
+        <p class="info-line" *ngIf="company.email">{{ company.email }}</p>
+        <p class="info-line" *ngIf="company.phoneNo">{{ company.phoneNo }}</p>
+        <p class="info-line" *ngIf="company.address">{{ company.address }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Warehouse</h4>
+        <p class="info-line name">{{ master.warehouseName }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Adjustment Info</h4>
+        <p class="info-line"><strong>Voucher No:</strong> {{ master.voucherNo }}</p>
+        <p class="info-line"><strong>Date:</strong> {{ formatDate(master.date) }}</p>
+      </div>
+    </div>
+
+    <!-- ── Line Items Table ── -->
+    <div class="table-wrap">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th>Product</th>
+            <th>Barcode</th>
+            <th *ngIf="master.isAdvancedWarehouse">Bin</th>
+            <th>Unit</th>
+            <th class="text-right">Qty</th>
+            <th class="text-right">Rate</th>
+            <th>Type</th>
+            <th class="text-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of details; let i = index">
+            <td class="row-num">{{ i + 1 }}</td>
+            <td>{{ item.productName }}</td>
+            <td>{{ item.barcode }}</td>
+            <td *ngIf="master.isAdvancedWarehouse">{{ item.bincode }}</td>
+            <td>{{ item.unitName }}</td>
+            <td class="text-right num">{{ item.qty }}</td>
+            <td class="text-right num">{{ item.purchaseRate | number:'1.2-2' }}</td>
+            <td>
+              <span class="type-badge" [class.addition]="item.type === 'Addition'"
+                    [class.subtraction]="item.type === 'Subtraction'">
+                {{ item.type }}
+              </span>
+            </td>
+            <td class="text-right num">{{ item.amount | number:'1.2-2' }}</td>
+          </tr>
+          <tr *ngIf="details.length === 0">
+            <td [attr.colspan]="master.isAdvancedWarehouse ? 9 : 8" class="empty-row">
+              No line items found
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Bottom: Narration | Totals ── -->
+    <div class="bottom-section">
+      <div class="bottom-left">
+        <div class="notes-block" *ngIf="master.narration">
+          <h5>Remarks</h5>
+          <p>{{ master.narration }}</p>
+        </div>
+      </div>
+      <div class="bottom-right">
+        <div class="total-row grand">
+          <span>Total</span>
+          <span>{{ company.currencySymbol }} {{ master.total | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Audit Footer ── -->
+    <div class="audit-footer">
+      <div class="audit-col">
+        <strong>Created by:</strong><br>
+        <span>{{ master.userId }}</span><br>
+        <span class="sub" *ngIf="master.addedDate">{{ formatDateTime(master.addedDate) }}</span>
+      </div>
+    </div>
+
+  </div><!-- /view-card -->
+</div>
+
+<!-- Loading / Not Found -->
+<ng-template #loadingTpl>
+  <div class="view-page" *ngIf="isLoading">
+    <div class="skeleton-bar h48 mb24"></div>
+    <div class="view-card">
+      <div class="skeleton-row3">
+        <div class="skeleton-block h120"></div>
+        <div class="skeleton-block h120"></div>
+        <div class="skeleton-block h120"></div>
+      </div>
+      <div class="skeleton-block h200 mt16"></div>
+      <div class="skeleton-block h100 mt16"></div>
+    </div>
+  </div>
+  <div class="view-page not-found" *ngIf="!isLoading && !master">
+    <i class="bi bi-exclamation-triangle"></i>
+    <h3>Stock Adjustment Not Found</h3>
+    <button class="btn-back-link" (click)="goBack()">Back to List</button>
+  </div>
+</ng-template>

@@ -1,0 +1,173 @@
+<!-- Bank Reconciliation — matches Blazor BankReconciliationList.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Bank Reconciliation</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Bank Reconciliation</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="form-card">
+  <div class="form-grid cols-4">
+    <div class="form-group">
+      <label class="form-label">Bank Account</label>
+      <app-searchable-select
+        [options]="bankAccounts"
+        [labelField]="'ledgerName'"
+        [valueField]="'ledgerId'"
+        [ngModel]="selectedLedgerId"
+        (selectionChange)="selectedLedgerId = $event"
+        placeholder="Choose Bank">
+      </app-searchable-select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Statement Date From</label>
+      <input type="date" class="form-control" [(ngModel)]="fromDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Statement Date To</label>
+      <input type="date" class="form-control" [(ngModel)]="toDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-control" [(ngModel)]="status">
+        <option value="Unreconciled">Unreconciled</option>
+        <option value="Reconciled">Reconciled</option>
+      </select>
+    </div>
+  </div>
+  <div class="filter-actions">
+    <button class="btn-search" (click)="loadData()" [disabled]="isLoading">
+      <i class="bi bi-search"></i> Search
+    </button>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-container" *ngIf="isLoading">
+  <div class="grid-loading">
+    <div class="grid-loading-spinner"></div>
+    <p>Loading reconciliation data...</p>
+  </div>
+</div>
+
+<!-- Data Table -->
+<div class="table-card" *ngIf="!isLoading && isDataLoaded">
+  <div class="scrollable-table">
+    <table class="reco-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Particular</th>
+          <th>Voucher Type</th>
+          <th>Voucher No</th>
+          <th>Cheque No</th>
+          <th>Cheque Date</th>
+          <th class="text-right">Deposit</th>
+          <th class="text-right">Withdraw</th>
+          <th>Statement Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of sortedRows" [class.locked-row]="!isRowEditable(row)">
+          <td>{{ row.date }}</td>
+          <td>{{ row.ledgerName }}</td>
+          <td>{{ row.voucherTypeName }}</td>
+          <td>{{ row.voucherNo }}</td>
+          <td>{{ row.chequeNo }}</td>
+          <td>{{ row.chequeDate }}</td>
+          <td class="text-right">{{ row.debit | number:'1.2-2' }}</td>
+          <td class="text-right">{{ row.credit | number:'1.2-2' }}</td>
+          <td>
+            <input type="date" class="date-input"
+                   [(ngModel)]="row.statementDate"
+                   (change)="onStatementDateChange()"
+                   [disabled]="!isRowEditable(row)">
+          </td>
+          <td>
+            <span class="status-badge" [ngClass]="getStatusClass(row.status)">
+              {{ row.status || '—' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Summary Table -->
+  <div class="summary-section">
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th class="text-right">Debit</th>
+          <th class="text-right">Credit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="label-cell">Balance</td>
+          <td class="text-right">{{ drCompany | number:'1.2-2' }}</td>
+          <td class="text-right">{{ crCompany | number:'1.2-2' }}</td>
+        </tr>
+        <tr>
+          <td class="label-cell">Balance as per bank</td>
+          <td class="text-right">{{ drBank | number:'1.2-2' }}</td>
+          <td class="text-right">{{ crBank | number:'1.2-2' }}</td>
+        </tr>
+        <tr class="difference-row">
+          <td class="label-cell">Difference</td>
+          <td class="text-right">{{ drDifference | number:'1.2-2' }}</td>
+          <td class="text-right">{{ crDifference | number:'1.2-2' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Empty state -->
+<div class="empty-state" *ngIf="!isLoading && isDataLoaded && rows.length === 0">
+  <i class="bi bi-bank"></i>
+  <p>No reconciliation records found for the selected criteria.</p>
+</div>
+
+<!-- Action Buttons -->
+<div class="action-bar" *ngIf="!isLoading && isDataLoaded && rows.length > 0">
+  <button class="btn-save" (click)="save()" [disabled]="isSaving">
+    <span *ngIf="!isSaving"><i class="bi bi-check-lg"></i> Save</span>
+    <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+  </button>
+  <button class="btn-primary" (click)="openImportModal()">
+    <i class="bi bi-file-earmark-excel"></i> Import Excel
+  </button>
+  <button class="btn-outline" (click)="downloadTemplate()">
+    <i class="bi bi-download"></i> Download Template
+  </button>
+</div>
+
+<!-- Import Excel Modal -->
+<div class="modal-backdrop-overlay" *ngIf="showImportModal" (click)="closeImportModal()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="modal-title">Upload Excel File</h5>
+      <button class="modal-close" (click)="closeImportModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Select Excel File (.xlsx, .xls)</label>
+        <input type="file" class="form-control" accept=".xlsx,.xls" (change)="onFileSelected($event)">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeImportModal()">Cancel</button>
+      <button class="btn-save" (click)="uploadFile()" [disabled]="isUploading || !selectedFile">
+        <span *ngIf="!isUploading"><i class="bi bi-upload"></i> Upload</span>
+        <span *ngIf="isUploading"><i class="bi bi-arrow-repeat spin"></i> Uploading...</span>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,336 @@
+<!-- MRS List — matches Blazor IndentMRSList.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>MRS List</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item">Inventory</li>
+      <li class="breadcrumb-item active">MRS List</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-filter" (click)="toggleFilters()">
+      <i class="bi bi-funnel"></i>
+      <span>Filters</span>
+      <i *ngIf="showFilters" class="bi bi-x filter-close-icon"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Filter Panel -->
+<div class="filter-panel" *ngIf="showFilters">
+  <div class="filter-panel-header">
+    <i class="bi bi-sliders2"></i>
+    <span>Filter Options</span>
+  </div>
+  <div class="filter-panel-body">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>From Date</label>
+        <input type="date" class="form-control" [(ngModel)]="filterFromDate" />
+      </div>
+      <div class="filter-group">
+        <label>To Date</label>
+        <input type="date" class="form-control" [(ngModel)]="filterToDate" />
+      </div>
+      <div class="filter-group">
+        <label>MRS No</label>
+        <input type="text" class="form-control" [(ngModel)]="filterMrsNo" placeholder="Search MRS..." />
+      </div>
+      <div class="filter-group">
+        <label>Not Closed Only</label>
+        <div class="form-check mt-1">
+          <input type="checkbox" class="form-check-input" [(ngModel)]="filterNotClosedOnly" id="notClosedOnly" />
+          <label class="form-check-label" for="notClosedOnly">Show only not closed</label>
+        </div>
+      </div>
+      <div class="filter-group filter-actions">
+        <button class="btn-reset" (click)="onReset()"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+        <button class="btn-search" (click)="onSearch()"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Grid -->
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Action Dropdown -->
+<ng-container *ngIf="openDropdownId !== null">
+  <div class="action-dropdown-backdrop" (click)="openDropdownId = null"></div>
+  <div class="action-dropdown" *ngIf="getRowById(openDropdownId) as row"
+       [ngStyle]="{ top: dropdownPosition.top + 'px', left: dropdownPosition.left + 'px' }">
+    <a class="dropdown-item" (click)="openMrsModal(row); openDropdownId = null">
+      <i class="bi bi-eye"></i> View Details
+    </a>
+    <a class="dropdown-item" (click)="openPublishModal(row); openDropdownId = null"
+       [class.disabled]="row.prCreated || row.isClosed">
+      <i class="bi bi-send"></i> Publish
+    </a>
+    <a class="dropdown-item" (click)="openRemarksModal(row); openDropdownId = null"
+       [class.disabled]="!row.isSendForApproval || row.isApproved || row.isRejected || row.isClosed">
+      <i class="bi bi-hand-thumbs-up"></i> Approve / Reject
+    </a>
+  </div>
+</ng-container>
+
+<!-- Merge Bar -->
+<div class="bottom-bar" *ngIf="!isLoading && rowData.length > 0">
+  <button class="btn-merge" (click)="onMergeSelected()" [disabled]="isProcessingMerge">
+    <span *ngIf="!isProcessingMerge"><i class="bi bi-intersect"></i> Merge Selected</span>
+    <span *ngIf="isProcessingMerge"><i class="bi bi-arrow-repeat spin"></i> Merging...</span>
+  </button>
+</div>
+
+<!-- ═══ Remarks Modal (Approve/Reject) ═══ -->
+<ng-container *ngIf="showRemarksModal">
+  <div class="modal-backdrop modal-stacked" (click)="closeRemarksModal()"></div>
+  <div class="modal-dialog-wrapper modal-stacked-dialog">
+    <div class="modal-content-custom">
+      <div class="modal-header">
+        <h5 class="modal-title">Remarks</h5>
+        <button type="button" class="btn-close" (click)="closeRemarksModal()"></button>
+      </div>
+      <div class="modal-body">
+        <label>Remarks</label>
+        <textarea class="form-control" [(ngModel)]="remarksInput" rows="4" placeholder="Enter remarks..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-action-modal approve" (click)="confirmAction('Approved')" [disabled]="isSaving">Approve</button>
+        <button class="btn-action-modal reject" (click)="confirmAction('Rejected')" [disabled]="isSaving">Reject</button>
+        <button class="btn-secondary" (click)="closeRemarksModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<!-- ═══ Publish Modal ═══ -->
+<ng-container *ngIf="showPublishModal">
+  <div class="modal-backdrop modal-stacked" (click)="closePublishModal()"></div>
+  <div class="modal-dialog-wrapper modal-stacked-dialog">
+    <div class="modal-content-custom">
+      <div class="modal-header">
+        <h5 class="modal-title">Publish Details</h5>
+        <button type="button" class="btn-close" (click)="closePublishModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label>Quotation Start Date</label>
+          <input type="date" class="form-control" [(ngModel)]="publishStartDate" />
+        </div>
+        <div class="mb-3">
+          <label>Quotation End Date</label>
+          <input type="date" class="form-control" [(ngModel)]="publishEndDate" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closePublishModal()">Close</button>
+        <button class="btn-submit" (click)="onPublish()" [disabled]="isSaving">
+          <span *ngIf="!isSaving">Publish</span>
+          <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Publishing...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<!-- ═══ MRS Detail Modal (full-screen) ═══ -->
+<ng-container *ngIf="showMrsDetailModal">
+  <div class="modal-backdrop" (click)="closeMrsDetailModal()"></div>
+  <div class="modal-dialog-wrapper modal-fullscreen">
+    <div class="modal-content-custom detail-modal">
+      <div class="modal-header">
+        <h5 class="modal-title">MRS Details - {{ selectedHeader?.mrsNo }}</h5>
+        <button type="button" class="btn-close" (click)="closeMrsDetailModal()"></button>
+      </div>
+
+      <div class="detail-body" *ngIf="detailLoading">
+        <div class="view-loading"><i class="bi bi-arrow-repeat spin"></i> Loading...</div>
+      </div>
+
+      <div class="detail-body" *ngIf="!detailLoading">
+        <div class="detail-layout">
+          <!-- LEFT: Detail Grid -->
+          <div class="detail-left">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="col-check"></th>
+                  <th>Product</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Required</th>
+                  <ng-container *ngIf="isPurchaseType">
+                    <th>Final Vendor</th>
+                    <th>Final Vendor Rate</th>
+                    <th>Actions</th>
+                  </ng-container>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of mrsDetails; trackBy: trackByDetailId"
+                    class="data-row" [class.expanded-highlight]="expandedRowItem === item">
+                  <td>
+                    <input type="checkbox" [(ngModel)]="item.isSelected" [disabled]="item.isClosed" />
+                  </td>
+                  <td>
+                    <a class="cell-link" (click)="toggleDetailRow(item)">{{ item.productName }}</a>
+                  </td>
+                  <td>{{ item.productType }}</td>
+                  <td>{{ item.categoryName }}</td>
+                  <td class="text-end">{{ item.requiredQuantity }}</td>
+                  <ng-container *ngIf="isPurchaseType">
+                    <td>
+                      <app-searchable-select
+                        [(ngModel)]="item.proposedVendorIdFinal"
+                        [options]="item.finalLedgers"
+                        valueField="ledgerId"
+                        labelField="ledgerName"
+                        placeholder="Select..."
+                        [disabled]="!item.prCreated || (item.isSendForApproval && !item.isRejected) || item.isApproved"
+                        (selectionChange)="setFinalVendorRate(item)">
+                      </app-searchable-select>
+                    </td>
+                    <td class="text-end">{{ item.proposedVendorRateFinal ?? '' }}</td>
+                    <td>
+                      <button class="btn-visible" [class.active]="item.visibleForAllVendors"
+                              (click)="setVisibleForLine(item)"
+                              [disabled]="item.prCreated || item.isClosed">
+                        {{ item.visibleForAllVendors ? 'Visible for Selected' : 'Visible for All' }}
+                      </button>
+                    </td>
+                  </ng-container>
+                </tr>
+                <tr *ngIf="mrsDetails.length === 0">
+                  <td [attr.colspan]="isPurchaseType ? 8 : 5" class="empty-row">
+                    <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                    <p>No MRS details found</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- RIGHT: Vendor Details Panel -->
+          <div class="detail-right">
+            <h6>
+              Details
+              <span *ngIf="expandedRowItem"> - {{ expandedRowItem.productName }}</span>
+            </h6>
+
+            <ng-container *ngIf="expandedRowItem && isPurchaseType">
+              <div class="vendor-table-wrapper">
+                <table class="vendor-table">
+                  <thead>
+                    <tr>
+                      <th class="sticky-col">Proposed Vendor</th>
+                      <th>Proposed Rate</th>
+                      <th>Quotation No</th>
+                      <th>Rate by Vendor</th>
+                      <th>Qty by Vendor</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let idx of vendorSlots">
+                      <td class="sticky-col">
+                        <app-searchable-select
+                          [ngModel]="getVendorId(expandedRowItem!, idx)"
+                          (selectionChange)="setVendorId(expandedRowItem!, idx, $event)"
+                          [options]="ledgers"
+                          valueField="ledgerId"
+                          labelField="ledgerName"
+                          [disabled]="expandedRowItem!.prCreated"
+                          placeholder="Select vendor...">
+                        </app-searchable-select>
+                      </td>
+                      <td>
+                        <input type="number" class="form-control form-control-sm"
+                               [ngModel]="getVendorRate(expandedRowItem!, idx)"
+                               (ngModelChange)="setVendorRate(expandedRowItem!, idx, $event)"
+                               [disabled]="expandedRowItem!.prCreated" min="0" />
+                      </td>
+                      <td>{{ getVendorQuotationNo(expandedRowItem!, idx) || '' }}</td>
+                      <td class="text-end">{{ getReceivedRate(expandedRowItem!, idx) ?? '' }}</td>
+                      <td class="text-end">{{ getReceivedQty(expandedRowItem!, idx) ?? '' }}</td>
+                    </tr>
+                    <!-- Extra Vendors from Quotations -->
+                    <tr *ngFor="let extra of expandedRowItem!.extraVendors" class="extra-vendor-row">
+                      <td class="sticky-col">{{ getLedgerName(extra.vendorId) }}</td>
+                      <td>{{ extra.rate }}</td>
+                      <td>{{ extra.quotationNo }}</td>
+                      <td class="text-end">{{ extra.rate }}</td>
+                      <td class="text-end">{{ extra.quantity }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </ng-container>
+
+            <ng-container *ngIf="expandedRowItem && isTransferType">
+              <div class="vendor-table-wrapper">
+                <table class="vendor-table">
+                  <thead>
+                    <tr>
+                      <th>From Bin</th>
+                      <th>To Bin</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>{{ getBinName(expandedRowItem!.fromBinId) }}</td>
+                      <td>{{ getBinName(expandedRowItem!.toBinId) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </ng-container>
+
+            <div *ngIf="!expandedRowItem" class="text-muted detail-placeholder">
+              Select a row to view details.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail Modal Footer -->
+      <div class="detail-footer" *ngIf="canShowDetailActions && !detailLoading">
+        <div class="detail-footer-left">
+          <button class="btn-secondary" (click)="closeMrsDetailModal()">Close</button>
+
+          <button class="btn-submit" *ngIf="canPublish" (click)="publishFromDetail()" [disabled]="isSaving">
+            <i class="bi bi-send"></i> Publish
+          </button>
+
+          <button class="btn-visible-all" *ngIf="canPublish && isPurchaseType" (click)="setVisibleForAll()" [disabled]="isSaving">
+            <i class="bi bi-eye"></i> Visible for All
+          </button>
+
+          <button class="btn-submit" *ngIf="canSendForApproval" (click)="sendForApproval()" [disabled]="isSaving">
+            <i class="bi bi-send-check"></i> Send for Approval
+          </button>
+
+          <button class="btn-submit" *ngIf="canSplit" (click)="splitSelected()" [disabled]="isSaving">
+            <i class="bi bi-scissors"></i> New MRS
+          </button>
+
+          <button class="btn-approve-all" *ngIf="canPublish" (click)="saveProposedVendors()" [disabled]="isSaving">
+            <span *ngIf="!isSaving"><i class="bi bi-save"></i> Save Vendors</span>
+            <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

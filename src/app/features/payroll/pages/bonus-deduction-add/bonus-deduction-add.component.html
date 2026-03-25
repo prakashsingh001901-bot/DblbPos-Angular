@@ -1,0 +1,77 @@
+<div class="content" *ngIf="!isLoading; else loadingTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Bonus Deduction</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/payroll/bonus-deduction">Bonus Deduction</a></li>
+        <li class="breadcrumb-item active">Add</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="row">
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Date <span class="text-danger">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="voucherDate" />
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Employee <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="employeeOptions"
+            [(ngModel)]="employeeId"
+            placeholder="Choose Employee">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Month <span class="text-danger">*</span></label>
+          <input type="month" class="form-control" [(ngModel)]="salaryMonth" />
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider" />
+
+    <div class="row">
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Bonus Amount</label>
+          <input type="number" class="form-control" [(ngModel)]="bonusAmount" min="0" step="0.01" />
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Deduction Amount</label>
+          <input type="number" class="form-control" [(ngModel)]="deductionAmount" min="0" step="0.01" />
+        </div>
+      </div>
+      <div class="col-lg-6 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Narration</label>
+          <input type="text" class="form-control" [(ngModel)]="narration" />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
+        Save
+      </button>
+      <a routerLink="/app/payroll/bonus-deduction" class="btn-cancel">Cancel</a>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="page-loader">
+    <div class="loader-spinner"></div>
+    <p>Loading...</p>
+  </div>
+</ng-template>

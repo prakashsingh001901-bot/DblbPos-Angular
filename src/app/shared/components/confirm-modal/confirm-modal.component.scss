@@ -1,0 +1,136 @@
+@import 'design-tokens';
+
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(3px);
+  z-index: $z-toast + 1;
+  animation: confirmFadeIn 0.15s ease forwards;
+}
+
+.confirm-dialog-wrapper {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: $z-toast + 2;
+  width: 92%;
+  max-width: 400px;
+  animation: confirmSlideIn 0.18s ease forwards;
+}
+
+@keyframes confirmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes confirmSlideIn {
+  from { opacity: 0; transform: translate(-50%, -48%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+.confirm-content {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-overlay;
+  padding: $space-6 $space-5;
+  text-align: center;
+  font-family: $font-family;
+}
+
+/* ── Icon ── */
+.confirm-icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: $radius-full;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: $space-3;
+
+  i { font-size: 22px; }
+
+  &.icon-warning {
+    background: $color-warning-bg;
+    i { color: $color-warning; }
+  }
+
+  &.icon-danger {
+    background: $color-danger-bg;
+    i { color: $color-danger; }
+  }
+
+  &.icon-info {
+    background: $color-info-bg;
+    i { color: $color-info; }
+  }
+}
+
+/* ── Text ── */
+.confirm-body {
+  margin-bottom: $space-5;
+}
+
+.confirm-title {
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  color: $text-primary;
+  margin: 0 0 $space-1 0;
+  letter-spacing: $letter-spacing-normal;
+}
+
+.confirm-message {
+  font-size: $font-size-micro;
+  color: $text-secondary;
+  margin: 0;
+  line-height: $line-height-normal;
+}
+
+/* ── Actions ── */
+.confirm-actions {
+  display: flex;
+  gap: $space-2;
+  justify-content: center;
+}
+
+.confirm-btn {
+  padding: 7px $space-5;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  font-family: $font-family;
+  cursor: pointer;
+  transition: all $transition-fast;
+  min-width: 90px;
+  border: none;
+
+  &:active { transform: scale(0.97); }
+
+  &.cancel {
+    background: $bg-surface;
+    color: $text-secondary;
+    border: 1px solid $border-default;
+
+    &:hover { background: $bg-hover; border-color: $border-strong; }
+  }
+
+  &.primary {
+    color: $text-on-dark;
+
+    &.btn-warning {
+      background: $color-warning;
+      &:hover { background: darken($color-warning, 6%); }
+    }
+
+    &.btn-danger {
+      background: $color-danger;
+      &:hover { background: darken($color-danger, 6%); }
+    }
+
+    &.btn-info {
+      background: $accent;
+      &:hover { background: $accent-hover; }
+    }
+  }
+}

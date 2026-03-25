@@ -1,0 +1,405 @@
+@import 'design-tokens';
+
+/* ══════════════════════════════════════════════════
+   Initial Setup Page — Ultra-Premium SaaS Design
+   ══════════════════════════════════════════════════ */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  padding: $space-5 $space-6;
+  background: $bg-app;
+  min-height: 100%;
+  gap: $space-4;
+}
+
+/* ── Page header ── */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-shrink: 0;
+}
+
+.page-header-left h4 {
+  font-size: $font-size-section-title;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  margin: 0 0 4px 0;
+  letter-spacing: $letter-spacing-tight;
+}
+
+.breadcrumb {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 4px;
+
+  li {
+    display: flex;
+    align-items: center;
+    font-size: $font-size-micro;
+    color: $text-faint;
+
+    &:not(:last-child)::after {
+      content: '/';
+      margin-left: 4px;
+      color: $text-disabled;
+    }
+
+    a {
+      color: $text-muted;
+      text-decoration: none;
+      font-weight: $font-weight-medium;
+      transition: color $transition-fast;
+
+      &:hover { color: $accent; }
+    }
+
+    &.active { color: $text-primary; font-weight: $font-weight-medium; }
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   Summary Bar
+   ══════════════════════════════════════════════════ */
+.is-summary-bar {
+  display: flex;
+  align-items: center;
+  gap: $space-6;
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-xl;
+  padding: $space-4 $space-6;
+  box-shadow: $shadow-sm;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &.all-done {
+    border-color: $color-success-border;
+    background: linear-gradient(135deg, #ffffff 0%, $color-success-bg 100%);
+    box-shadow: 0 2px 12px rgba(16, 185, 129, 0.08);
+  }
+}
+
+.is-summary-stats {
+  display: flex;
+  align-items: center;
+  gap: $space-5;
+}
+
+.is-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.is-stat-num {
+  font-size: 22px;
+  font-weight: $font-weight-bold;
+  line-height: 1;
+  letter-spacing: $letter-spacing-tight;
+
+  &.done { color: $color-success; }
+  &.pend { color: $color-warning; }
+  &.total { color: $text-primary; }
+}
+
+.is-stat-label {
+  font-size: $font-size-nano;
+  font-weight: $font-weight-medium;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.is-stat-divider {
+  width: 1px;
+  height: 32px;
+  background: $border-default;
+}
+
+/* Progress bar */
+.is-progress-group {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.is-progress-track {
+  height: 6px;
+  background: $bg-muted;
+  border-radius: $radius-full;
+  overflow: hidden;
+}
+
+.is-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, $color-success 0%, #34d399 100%);
+  border-radius: $radius-full;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.is-progress-label {
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  color: $text-muted;
+}
+
+/* All-done badge */
+.is-all-done-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: 6px 14px;
+  background: $color-success-bg;
+  color: $color-success-strong;
+  border: 1px solid $color-success-border;
+  border-radius: $radius-full;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+
+  i { font-size: 13px; }
+}
+
+/* ══════════════════════════════════════════════════
+   Main Card
+   ══════════════════════════════════════════════════ */
+.is-card {
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-sm;
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ── Loader ── */
+.is-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space-3;
+  padding: $space-12;
+  color: $text-muted;
+  font-size: $font-size-secondary;
+
+  .is-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid $border-default;
+    border-top-color: $accent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Empty ── */
+.is-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space-3;
+  padding: $space-12;
+  color: $text-muted;
+
+  .is-empty-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: $radius-xl;
+    background: $bg-muted;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    i {
+      font-size: 24px;
+      color: $text-faint;
+    }
+  }
+
+  p {
+    font-size: $font-size-body;
+    color: $text-muted;
+    margin: 0;
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   Table
+   ══════════════════════════════════════════════════ */
+.is-table-wrap {
+  overflow: auto;
+  flex: 1;
+}
+
+.is-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    tr {
+      background: $bg-muted;
+      border-bottom: 2px solid $border-default;
+    }
+
+    th {
+      padding: 11px $space-4;
+      font-size: $font-size-table-header;
+      font-weight: $font-weight-semibold;
+      color: $text-secondary;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      text-align: left;
+
+      &.th-seq  { width: 52px; text-align: center; }
+      &.th-name { width: 24%; }
+      &.th-desc { width: auto; }
+      &.th-status { width: 130px; text-align: center; }
+    }
+  }
+
+  tbody tr {
+    border-bottom: 1px solid $border-light;
+    transition: background 0.12s ease;
+
+    &:last-child { border-bottom: none; }
+
+    &.row-done {
+      background: rgba(16, 185, 129, 0.02);
+
+      &:hover { background: rgba(16, 185, 129, 0.05); }
+    }
+
+    &.row-pend {
+      background: $bg-surface;
+
+      &:hover { background: $bg-hover; }
+    }
+  }
+
+  td {
+    padding: 12px $space-4;
+    font-size: $font-size-body;
+    color: $text-primary;
+    vertical-align: middle;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .td-seq {
+    text-align: center;
+    color: $text-muted;
+    font-size: $font-size-micro;
+    font-weight: $font-weight-semibold;
+  }
+
+  .td-name { font-weight: $font-weight-medium; }
+
+  .td-desc {
+    color: $text-secondary;
+    font-size: $font-size-secondary;
+    line-height: $line-height-normal;
+  }
+
+  .td-status { text-align: center; }
+}
+
+/* ── Item link / name ── */
+.item-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-weight: $font-weight-medium;
+  border-radius: $radius-sm;
+  transition: color 0.15s ease;
+
+  &.link-done {
+    color: $color-success-strong;
+    .item-icon { font-size: 13px; }
+  }
+
+  &.link-pend {
+    color: $color-danger;
+    .item-icon { font-size: 13px; }
+
+    &:hover { color: #c53030; }
+  }
+}
+
+.item-plain {
+  font-weight: $font-weight-medium;
+  color: $text-primary;
+
+  &.plain-pend { color: $color-danger; }
+}
+
+/* ── Status badges ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: $radius-full;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+
+  i { font-size: 11px; }
+
+  &.badge-done {
+    background: $color-success-bg;
+    color: $color-success-strong;
+    border: 1px solid $color-success-border;
+  }
+
+  &.badge-pend {
+    background: $color-warning-bg;
+    color: $color-warning-strong;
+    border: 1px solid $color-warning-border;
+  }
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  :host {
+    padding: $space-4;
+    gap: $space-3;
+  }
+
+  .is-summary-bar {
+    padding: $space-3 $space-4;
+    gap: $space-4;
+  }
+
+  .is-progress-group {
+    min-width: 100%;
+    order: 10;
+  }
+
+  .is-table {
+    th.th-desc, td.td-desc { display: none; }
+  }
+}

@@ -1,0 +1,46 @@
+<!-- Sales Invoice List -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Sales Invoice</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item">Sales</li>
+      <li class="breadcrumb-item active">Sales Invoice</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" routerLink="/app/sales/invoice/add"><i class="bi bi-plus-lg"></i> Add</button>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Delete Confirmation -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Confirm Delete</h5>
+      <button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body"><p>Are you sure you want to delete this sales invoice? This action cannot be undone.</p></div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting"><i class="bi bi-trash3"></i> Yes, Delete</span>
+        <span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i> Deleting...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No, Cancel</button>
+    </div>
+  </div>
+</div>

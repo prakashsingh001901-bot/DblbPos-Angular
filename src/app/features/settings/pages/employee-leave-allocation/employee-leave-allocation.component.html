@@ -1,0 +1,22 @@
+<div class="leave-allocation-wrap">
+  <div class="action-cards">
+    <div class="action-card">
+      <div class="action-icon"><i class="bi bi-arrow-repeat"></i></div>
+      <h5>Initialize Leave Balance</h5>
+      <p>Reset and initialize leave balances for all employees based on current leave rules.</p>
+      <button class="btn-save" (click)="initializeLeaveBalance()" [disabled]="isInitializing || isAllocating">
+        <span *ngIf="!isInitializing">Initialize Leave Balance</span>
+        <span *ngIf="isInitializing"><i class="bi bi-arrow-repeat spin"></i> Processing...</span>
+      </button>
+    </div>
+    <div class="action-card">
+      <div class="action-icon"><i class="bi bi-calendar-check"></i></div>
+      <h5>Allocate Earned Leaves</h5>
+      <p>Allocate earned leaves to all eligible employees based on their attendance and rules.</p>
+      <button class="btn-save" (click)="allocateEarnedLeaves()" [disabled]="isInitializing || isAllocating">
+        <span *ngIf="!isAllocating">Allocate Earned Leaves</span>
+        <span *ngIf="isAllocating"><i class="bi bi-arrow-repeat spin"></i> Processing...</span>
+      </button>
+    </div>
+  </div>
+</div>

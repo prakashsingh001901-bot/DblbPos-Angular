@@ -1,0 +1,278 @@
+/* ═══════════════════════════════════════════════════════════
+   Sales Dashboard — Blazor-matching colored card layout
+   das3 = green (sales)
+   ═══════════════════════════════════════════════════════════ */
+@import 'design-tokens';
+
+.sales-dashboard { display: block; }
+
+/* ── Filters ── */
+.sd-filters {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+  margin-bottom: $space-4;
+  flex-wrap: wrap;
+}
+
+.filter-input {
+  padding: $space-1 + 2 $space-3;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-family: $font-family;
+  color: $text-primary;
+  background: $bg-surface;
+  outline: none;
+  transition: border-color $transition-fast;
+  max-width: 160px;
+  height: 34px;
+  &:focus { border-color: $accent; }
+}
+
+.filter-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: $radius-md;
+  background: $accent;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all $transition-fast;
+  &:hover { background: $accent-hover; box-shadow: $shadow-sm; }
+}
+
+/* ── Loading & Error ── */
+.sd-loading {
+  display: flex;
+  align-items: center;
+  gap: $space-2 + 2;
+  padding: $space-5 0;
+  color: $text-muted;
+  font-size: $font-size-secondary;
+}
+.sd-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid $border-default;
+  border-top-color: $accent;
+  border-radius: 50%;
+  animation: sd-spin 0.7s linear infinite;
+}
+@keyframes sd-spin { to { transform: rotate(360deg); } }
+
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $space-8;
+  color: $text-muted;
+  i { font-size: 24px; color: $color-warning; margin-bottom: $space-2; }
+}
+
+/* ── Colored stat cards (matching Blazor) ── */
+.dash-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: $space-2;
+  margin-bottom: $space-3;
+}
+
+.dash-card {
+  border-radius: $radius-md;
+  padding: $space-3 $space-4;
+  min-width: 0;
+  transition: box-shadow $transition-fast, transform $transition-fast;
+
+  h5 {
+    font-size: $font-size-body;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    margin: 0 0 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+
+  h6 {
+    font-size: $font-size-nano;
+    font-weight: $font-weight-medium;
+    color: $text-secondary;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    box-shadow: $shadow-sm;
+    transform: translateY(-1px);
+  }
+}
+
+.dash-card.das3 {
+  background: #d6f5e0;
+  border: 1px solid #b3e8c5;
+}
+
+/* ── Charts ── */
+.sd-charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-3;
+  margin-bottom: $space-4;
+  margin-top: $space-3;
+}
+
+.sd-chart-card {
+  background: $bg-surface;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-xs;
+  border: 1px solid $border-light;
+  overflow: hidden;
+}
+
+.sd-chart-header {
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid $border-light;
+}
+
+.sd-chart-title {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-bold;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $text-primary;
+
+  i { font-size: 13px; color: $text-faint; }
+}
+
+.sd-chart-body {
+  height: 300px;
+  padding: $space-3;
+  &.pie { display: flex; align-items: center; justify-content: center; }
+}
+
+/* ── Tables ── */
+.sd-tables-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-3;
+}
+
+.sd-tbl-card {
+  background: $bg-surface;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-xs;
+  border: 1px solid $border-light;
+  overflow: hidden;
+}
+
+.sd-tbl-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid $border-light;
+}
+
+.sd-tbl-title {
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-bold;
+  margin: 0;
+  color: $text-primary;
+}
+
+.sd-tbl-badge {
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  padding: 2px $space-2 + 2;
+  border-radius: $radius-full;
+  white-space: nowrap;
+
+  &.green {
+    background: $color-success-bg;
+    color: $color-success-strong;
+    border: 1px solid $color-success-border;
+  }
+}
+
+.sd-tbl-scroll {
+  max-height: 400px;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: $border-default; border-radius: 4px; }
+}
+
+.sd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-secondary;
+
+  thead tr {
+    background: $bg-sidebar;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  thead th {
+    padding: $space-2 $space-3;
+    text-align: left;
+    font-size: $font-size-nano;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $text-faint;
+    border-bottom: 1px solid $border-light;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid $bg-app;
+    transition: background $transition-fast;
+  }
+  tbody tr:hover { background: $bg-sidebar; }
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody td {
+    padding: $space-2 $space-3;
+    color: $text-secondary;
+    vertical-align: middle;
+  }
+}
+
+.td-num { color: $text-faint; font-size: $font-size-nano; width: 36px; }
+.td-muted { color: $text-faint; font-size: $font-size-micro; }
+.td-amt { font-weight: $font-weight-semibold; color: $text-primary; font-variant-numeric: tabular-nums; }
+.td-empty { text-align: center; color: $text-faint; padding: 28px $space-3 !important; font-size: $font-size-secondary; }
+.text-right { text-align: right; }
+
+/* ── Responsive ── */
+@media (max-width: $bp-laptop) {
+  .dash-row { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (max-width: $bp-laptop-sm) {
+  .dash-row { grid-template-columns: repeat(3, 1fr); }
+  .dash-card { padding: $space-2 + 2 $space-3; }
+}
+
+@media (max-width: $bp-tablet) {
+  .sd-charts-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: $bp-mobile) {
+  .dash-row { grid-template-columns: repeat(2, 1fr); gap: $space-1 + 2; }
+  .dash-card { padding: $space-2; }
+  .sd-filters { gap: $space-1 + 2; }
+}

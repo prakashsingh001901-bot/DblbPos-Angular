@@ -1,0 +1,318 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Attendance</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Attendance</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="att-tabs">
+  <button class="att-tab" [class.active]="activeTab === 'daily'" (click)="switchTab('daily')">
+    <i class="bi bi-clipboard-check"></i> Daily Attendance
+  </button>
+  <button class="att-tab" [class.active]="activeTab === 'my'" (click)="switchTab('my')">
+    <i class="bi bi-calendar3"></i> My Attendance
+  </button>
+  <button class="att-tab" [class.active]="activeTab === 'team'" (click)="switchTab('team')">
+    <i class="bi bi-people"></i> Team Attendance
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--  TAB 1: DAILY ATTENDANCE              -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-content" *ngIf="activeTab === 'daily'">
+  <div class="att-card">
+    <div class="att-card-header">
+      <div class="row align-items-end">
+        <div class="col-lg-3 col-sm-6 col-12">
+          <div class="form-group mb-0">
+            <label>Date <span class="text-danger">*</span></label>
+            <input type="date" class="form-control" [(ngModel)]="dailyDate" (change)="onDateChange()">
+          </div>
+        </div>
+        <div class="col-auto ms-auto d-flex gap-2">
+          <button class="btn-outline-sm" (click)="markAllPresent()" [disabled]="isDailyLoading">
+            <i class="bi bi-check-all"></i> Mark All Present
+          </button>
+          <button class="btn-outline-sm btn-outline-danger" (click)="markAllAbsent()" [disabled]="isDailyLoading">
+            <i class="bi bi-x-circle"></i> Mark All Absent
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="att-card-body">
+      <div *ngIf="isDailyLoading" class="page-loader">
+        <div class="loader-spinner"></div>
+        <p>Loading employees...</p>
+      </div>
+      <div *ngIf="!isDailyLoading">
+        <div class="table-responsive" *ngIf="dailyEmployees.length; else noEmployees">
+          <table class="att-table">
+            <thead>
+              <tr>
+                <th class="th-code">Employee Code</th>
+                <th class="th-name">Employee Name</th>
+                <th class="th-status">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let emp of dailyEmployees; let i = index">
+                <td>{{ emp.employeeCode }}</td>
+                <td>{{ emp.employeeName }}</td>
+                <td>
+                  <select class="form-control status-select" [(ngModel)]="emp.status" [ngClass]="{'status-present': emp.status === 'Present', 'status-absent': emp.status === 'Absent'}">
+                    <option value="Absent">Absent</option>
+                    <option value="Present">Present</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noEmployees>
+          <div class="empty-state">
+            <i class="bi bi-people"></i>
+            <p>No active employees found.</p>
+          </div>
+        </ng-template>
+        <div class="form-actions" *ngIf="dailyEmployees.length">
+          <button class="btn-save" (click)="saveDailyAttendance()" [disabled]="isDailySaving">
+            <span *ngIf="!isDailySaving">Save Attendance</span>
+            <span *ngIf="isDailySaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--  TAB 2: MY ATTENDANCE (Calendar)       -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-content" *ngIf="activeTab === 'my'">
+  <div *ngIf="isMyLoading" class="page-loader">
+    <div class="loader-spinner"></div>
+    <p>Loading attendance...</p>
+  </div>
+  <div *ngIf="!isMyLoading">
+    <div class="cal-toolbar">
+      <div class="cal-toolbar-left">
+        <label class="me-2">Employee</label>
+        <app-searchable-select
+          [options]="employeeOptions"
+          [(ngModel)]="selectedEmployeeId"
+          placeholder="Select Employee"
+          (selectionChange)="onEmployeeChange($event)">
+        </app-searchable-select>
+      </div>
+      <div class="cal-toolbar-right">
+        <button class="btn-nav" (click)="prevMonth()"><i class="bi bi-chevron-left"></i></button>
+        <span class="month-label">{{ monthLabel }}</span>
+        <button class="btn-nav" (click)="nextMonth()"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="cal-card">
+          <div class="cal-weekdays">
+            <div class="cal-weekday" *ngFor="let wd of weekDays">{{ wd }}</div>
+          </div>
+          <div class="cal-grid">
+            <div *ngFor="let cell of calendarCells"
+                 [class]="getCellClass(cell)"
+                 [title]="getCellTooltip(cell)"
+                 (click)="onDayClicked(cell)">
+              <span class="cal-day">{{ cell.day }}</span>
+              <span class="cal-badge" *ngIf="cell.badgeText && cell.isCurrentMonth">{{ cell.badgeText }}</span>
+              <span class="cal-holiday-name" *ngIf="cell.holidayName && cell.isCurrentMonth">{{ cell.holidayName }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <!-- Day Detail Panel -->
+        <div class="day-detail" *ngIf="selectedCell">
+          <h6 class="detail-title">
+            {{ selectedCell.date | date:'EEEE, MMM d, yyyy' }}
+          </h6>
+          <div class="detail-status" [ngClass]="{
+            'ds-present': selectedCell.status === 'Present',
+            'ds-absent': selectedCell.status === 'Absent',
+            'ds-leave': selectedCell.status === 'Leave',
+            'ds-holiday': selectedCell.status === 'Holiday',
+            'ds-weekoff': selectedCell.status === 'WeekOff',
+            'ds-halfday': selectedCell.status === 'HalfDay',
+            'ds-pending': selectedCell.status === 'Pending'
+          }">
+            {{ selectedCell.status || 'No Data' }}
+          </div>
+          <div class="detail-rows">
+            <div class="detail-row" *ngIf="selectedCell.inTime">
+              <span class="detail-label">In Time</span>
+              <span class="detail-value">{{ selectedCell.inTime }}</span>
+            </div>
+            <div class="detail-row" *ngIf="selectedCell.outTime">
+              <span class="detail-label">Out Time</span>
+              <span class="detail-value">{{ selectedCell.outTime }}</span>
+            </div>
+            <div class="detail-row" *ngIf="selectedCell.totalHours">
+              <span class="detail-label">Work Hours</span>
+              <span class="detail-value">{{ selectedCell.totalHours | number:'1.1-1' }} hrs</span>
+            </div>
+            <div class="detail-row" *ngIf="selectedCell.isLate">
+              <span class="detail-label text-warning">Late</span>
+              <span class="detail-value text-warning">{{ selectedCell.lateMinutes }} min</span>
+            </div>
+            <div class="detail-row" *ngIf="selectedCell.isEarly">
+              <span class="detail-label text-info">Early Going</span>
+              <span class="detail-value text-info">{{ selectedCell.earlyMinutes }} min</span>
+            </div>
+            <div class="detail-row" *ngIf="selectedCell.isOvertime">
+              <span class="detail-label text-success">Overtime</span>
+              <span class="detail-value text-success">{{ selectedCell.overtimeMinutes }} min</span>
+            </div>
+            <div class="detail-row" *ngIf="selectedCell.holidayName">
+              <span class="detail-label">Holiday</span>
+              <span class="detail-value">{{ selectedCell.holidayName }}</span>
+            </div>
+            <div class="detail-row" *ngIf="selectedCell.paidStatus">
+              <span class="detail-label">Paid Status</span>
+              <span class="detail-value">{{ selectedCell.paidStatus }}</span>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn-action btn-action-leave" (click)="navigateToLeave()">
+              <i class="bi bi-calendar-plus"></i> Apply Leave
+            </button>
+            <button class="btn-action btn-action-missed" (click)="navigateToMissedAttendance()">
+              <i class="bi bi-clock-history"></i> Missed Attendance
+            </button>
+            <button class="btn-action btn-action-checkin" *ngIf="isToday(selectedCell)" (click)="checkIn()" [disabled]="isCheckingIn">
+              <span *ngIf="!isCheckingIn"><i class="bi bi-box-arrow-in-right"></i> Check In</span>
+              <span *ngIf="isCheckingIn"><i class="bi bi-arrow-repeat spin"></i> Checking In...</span>
+            </button>
+          </div>
+        </div>
+        <div class="day-detail empty-detail" *ngIf="!selectedCell">
+          <i class="bi bi-hand-index"></i>
+          <p>Click on a day to view details</p>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-card">
+          <h6 class="legend-title">Legend</h6>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="legend-dot present"></span> Present</div>
+            <div class="legend-item"><span class="legend-dot absent"></span> Absent</div>
+            <div class="legend-item"><span class="legend-dot leave"></span> Leave</div>
+            <div class="legend-item"><span class="legend-dot pending"></span> Pending</div>
+            <div class="legend-item"><span class="legend-dot holiday"></span> Holiday</div>
+            <div class="legend-item"><span class="legend-dot weekoff"></span> Week Off</div>
+            <div class="legend-item"><span class="legend-dot halfday"></span> Half Day</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!--  TAB 3: TEAM ATTENDANCE                -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-content" *ngIf="activeTab === 'team'">
+  <div *ngIf="isTeamLoading" class="page-loader">
+    <div class="loader-spinner"></div>
+    <p>Loading team attendance...</p>
+  </div>
+  <div *ngIf="!isTeamLoading">
+    <div class="team-toolbar">
+      <button class="btn-nav" (click)="prevTeamMonth()"><i class="bi bi-chevron-left"></i></button>
+      <span class="month-label">{{ teamMonthLabel }}</span>
+      <button class="btn-nav" (click)="nextTeamMonth()"><i class="bi bi-chevron-right"></i></button>
+    </div>
+
+    <div class="team-grid-wrapper" *ngIf="teamRows.length; else noTeamData">
+      <div class="team-grid">
+        <table class="team-table">
+          <thead>
+            <tr>
+              <th class="th-sticky">Employee</th>
+              <th class="th-summary">P</th>
+              <th class="th-summary">P(H)</th>
+              <th class="th-summary">L</th>
+              <th class="th-summary">A</th>
+              <th class="th-summary">H</th>
+              <th class="th-summary">%</th>
+              <th *ngFor="let d of teamDaysInMonth" class="th-day">{{ d }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of teamRows">
+              <td class="td-sticky">
+                <div class="emp-info">
+                  <div class="emp-avatar">{{ row.employeeName?.charAt(0) }}</div>
+                  <div>
+                    <div class="emp-name">{{ row.employeeName }}</div>
+                    <div class="emp-designation">{{ row.designationName }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="td-summary team-present">{{ row.totalPresent }}</td>
+              <td class="td-summary team-halfday">{{ row.totalHalfDay }}</td>
+              <td class="td-summary team-leave">{{ row.totalLeave }}</td>
+              <td class="td-summary team-absent">{{ row.totalAbsent }}</td>
+              <td class="td-summary team-holiday">{{ row.totalHoliday }}</td>
+              <td class="td-summary">{{ row.attendancePercent }}%</td>
+              <td *ngFor="let d of teamDaysInMonth" class="td-day">
+                <span class="team-status-box" [ngClass]="getTeamDayStatus(row, d).cssClass">
+                  {{ getTeamDayStatus(row, d).code }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <ng-template #noTeamData>
+      <div class="empty-state">
+        <i class="bi bi-people"></i>
+        <p>No team members found.</p>
+      </div>
+    </ng-template>
+
+    <!-- Team Legend -->
+    <div class="team-legend">
+      <span class="tl-item"><span class="tl-box team-present">P</span> Present</span>
+      <span class="tl-item"><span class="tl-box team-halfday">P(H)</span> Half Day</span>
+      <span class="tl-item"><span class="tl-box team-leave">L</span> Leave</span>
+      <span class="tl-item"><span class="tl-box team-absent">A</span> Absent</span>
+      <span class="tl-item"><span class="tl-box team-holiday">H</span> Holiday</span>
+      <span class="tl-item"><span class="tl-box team-weekoff">W</span> Week Off</span>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Confirm Delete</h5>
+      <button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete this attendance record?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting">Yes, Delete</span>
+        <span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i></span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>

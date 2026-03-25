@@ -1,0 +1,76 @@
+<div *ngIf="isLoading" class="loading-state">
+  <div class="spinner"></div>
+  <p class="loading-text">Loading dashboard...</p>
+</div>
+
+<div *ngIf="loadError && !isLoading" class="error-state">
+  <i class="bi bi-exclamation-triangle"></i>
+  <p>Unable to load dashboard data. Please check your connection and try again.</p>
+</div>
+
+<div class="saas-dashboard" *ngIf="!isLoading && !loadError">
+  <!-- Welcome -->
+  <div class="welcome-banner">
+    <div class="welcome-text">
+      <h1>Welcome, {{ userName }} 🛡️</h1>
+      <p>SuperAdmin Panel — Manage packages, users, payments, and website content.</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card stat-purple">
+      <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalUsers }}</span>
+        <span class="stat-label">Total Users</span>
+      </div>
+    </div>
+    <div class="stat-card stat-orange">
+      <div class="stat-icon"><i class="bi bi-box-seam-fill"></i></div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalPackages }}</span>
+        <span class="stat-label">Packages</span>
+      </div>
+    </div>
+    <div class="stat-card stat-green">
+      <div class="stat-icon"><i class="bi bi-credit-card-fill"></i></div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalPayments }}</span>
+        <span class="stat-label">Payments</span>
+      </div>
+    </div>
+    <div class="stat-card stat-blue">
+      <div class="stat-icon"><i class="bi bi-journal-richtext"></i></div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalBlogs }}</span>
+        <span class="stat-label">Blog Posts</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <h3>Quick Actions</h3>
+    <div class="actions-grid">
+      <a routerLink="/saas/users" class="action-card">
+        <i class="bi bi-people"></i><span>Manage Users</span>
+      </a>
+      <a routerLink="/saas/package" class="action-card">
+        <i class="bi bi-box-seam"></i><span>Packages</span>
+      </a>
+      <a routerLink="/saas/subscription_payments" class="action-card">
+        <i class="bi bi-credit-card"></i><span>Payments</span>
+      </a>
+      <a routerLink="/saas/blog" class="action-card">
+        <i class="bi bi-pencil-square"></i><span>Blog Posts</span>
+      </a>
+      <a routerLink="/saas/features" class="action-card">
+        <i class="bi bi-star"></i><span>Features</span>
+      </a>
+      <a routerLink="/saas/general-setting" class="action-card">
+        <i class="bi bi-gear"></i><span>Settings</span>
+      </a>
+    </div>
+  </div>
+</div>

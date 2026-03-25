@@ -1,0 +1,53 @@
+@import 'form-card';
+@import 'design-tokens';
+
+/* ── Action Buttons ── */
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  margin-top: $space-5;
+  padding-top: $space-4;
+  border-top: 1px solid $border-light;
+}
+
+.btn-cancel {
+  padding: 8px 20px;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+  text-decoration: none;
+
+  &:hover { border-color: $border-strong; color: $text-primary; }
+}
+
+.btn-save {
+  padding: 8px 20px;
+  background: $accent;
+  color: white;
+  border: 1px solid $accent;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  i { margin-right: 4px; }
+
+  &:hover { background: $accent-hover; border-color: $accent-hover; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.required { color: $color-danger; }
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 70px;
+}

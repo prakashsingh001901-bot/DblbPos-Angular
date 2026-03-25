@@ -1,0 +1,81 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>User Report Mapping</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">User Report Mapping</li>
+    </ol>
+  </div>
+</div>
+
+<div class="urm-card">
+  <div class="urm-filter-row">
+    <div class="urm-field">
+      <label class="urm-label">Email List</label>
+      <app-searchable-select
+        [options]="users"
+        valueField="email"
+        labelField="email"
+        placeholder="Select Email"
+        [(ngModel)]="selectedEmail"
+        (ngModelChange)="onEmailChange()">
+      </app-searchable-select>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading && selectedEmail" class="urm-loading">
+    <div class="spinner-border text-primary spinner-border-sm" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div class="urm-panels" *ngIf="selectedEmail && !isLoading">
+    <!-- Left panel: All Reports (available) -->
+    <div class="urm-panel">
+      <h6 class="urm-panel-title">All Reports</h6>
+      <ul class="urm-list">
+        <li class="urm-list-item" *ngFor="let rpt of allReports">
+          <span class="urm-name">{{ rpt.reportName }}</span>
+          <button class="urm-btn urm-btn-add"
+                  [disabled]="isSaving"
+                  (click)="addReport(rpt)">
+            Add
+          </button>
+        </li>
+        <li class="urm-list-empty" *ngIf="allReports.length === 0">
+          No available reports
+        </li>
+      </ul>
+    </div>
+
+    <!-- Right panel: Selected Reports (assigned) -->
+    <div class="urm-panel">
+      <h6 class="urm-panel-title">Selected Reports</h6>
+      <ul class="urm-list">
+        <li class="urm-list-item" *ngFor="let rpt of selectedReports">
+          <div class="urm-info">
+            <span class="urm-name">{{ rpt.reportName }}</span>
+            <span class="urm-badge" [class.active]="rpt.active" [class.inactive]="!rpt.active">
+              {{ rpt.active ? 'Active' : 'InActive' }}
+            </span>
+          </div>
+          <div class="urm-actions">
+            <button class="urm-btn" [ngClass]="rpt.active ? 'urm-btn-deactivate' : 'urm-btn-activate'"
+                    [disabled]="isSaving"
+                    (click)="toggleActive(rpt)">
+              {{ rpt.active ? 'InActive' : 'Active' }}
+            </button>
+            <button class="urm-btn urm-btn-remove"
+                    [disabled]="isSaving"
+                    (click)="removeReport(rpt)">
+              Remove
+            </button>
+          </div>
+        </li>
+        <li class="urm-list-empty" *ngIf="selectedReports.length === 0">
+          No reports assigned
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

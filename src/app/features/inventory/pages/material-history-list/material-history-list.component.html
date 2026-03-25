@@ -1,0 +1,172 @@
+<!-- Page Header -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Material History</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Material History</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-filter" (click)="toggleFilters()">
+      <i class="bi bi-funnel"></i>
+      <span>Filters</span>
+      <i *ngIf="showFilters" class="bi bi-x filter-close-icon"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Filter Panel -->
+<div class="filter-panel" *ngIf="showFilters">
+  <div class="filter-panel-header">
+    <i class="bi bi-sliders2"></i>
+    <span>Filter Options</span>
+  </div>
+  <div class="filter-panel-body">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>From Date</label>
+        <input type="date" class="form-control" [(ngModel)]="filterFromDate" />
+      </div>
+      <div class="filter-group">
+        <label>To Date</label>
+        <input type="date" class="form-control" [(ngModel)]="filterToDate" />
+      </div>
+      <div class="filter-group">
+        <label>Voucher No</label>
+        <input type="text" class="form-control" [(ngModel)]="filterVoucherNo" placeholder="Search voucher no..." />
+      </div>
+      <div class="filter-group">
+        <label>Warehouse</label>
+        <select class="form-select" [(ngModel)]="filterWarehouseId">
+          <option [ngValue]="0">All Warehouses</option>
+          <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }}</option>
+        </select>
+      </div>
+      <div class="filter-group filter-actions">
+        <button class="btn-reset" (click)="resetFilters()"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+        <button class="btn-search" (click)="searchHistory()"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Grid -->
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoadingPage"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Action Dropdown -->
+<ng-container *ngIf="activeRowId !== null">
+  <div class="action-dropdown-backdrop" (click)="closeDropdown()"></div>
+  <div class="action-dropdown" [ngStyle]="dropdownStyle">
+    <a class="dropdown-item" (click)="openHistoryModal(activeRowId!)">
+      <i class="bi bi-eye"></i> View
+    </a>
+  </div>
+</ng-container>
+
+<!-- History Modal -->
+<ng-container *ngIf="showHistoryModal && selectedItem">
+  <div class="modal-overlay" (click)="closeHistoryModal()">
+    <div class="history-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header-custom">
+        <h4>Material Issue History — {{ selectedItem.voucherNo }}</h4>
+        <button class="btn-close-modal" (click)="closeHistoryModal()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body-custom">
+
+        <!-- Created From (Parent) -->
+        <div class="timeline-section" *ngIf="parentIssue">
+          <h6 class="timeline-label label-muted">Created From</h6>
+          <p class="timeline-line">
+            Voucher No:
+            <a class="timeline-link" (click)="navigateInModal(parentIssue.materialIssueMasterId)">{{ parentIssue.voucherNo }}</a>
+          </p>
+        </div>
+
+        <!-- Created -->
+        <div class="timeline-section">
+          <h6 class="timeline-label label-primary">Created</h6>
+          <p class="timeline-line"><strong>Date:</strong> {{ formatDateTime(selectedItem.addedDate) }}</p>
+          <p class="timeline-line"><strong>By:</strong> {{ selectedItem.addedBy }}</p>
+          <p class="timeline-line" *ngIf="selectedItem.remarks"><strong>Remarks:</strong> {{ selectedItem.remarks }}</p>
+        </div>
+
+        <!-- Modified -->
+        <div class="timeline-section" *ngIf="selectedItem.modifyDate || selectedItem.modifyBy">
+          <h6 class="timeline-label label-dark">Modified</h6>
+          <p class="timeline-line" *ngIf="selectedItem.modifyDate"><strong>Date:</strong> {{ formatDateTime(selectedItem.modifyDate) }}</p>
+          <p class="timeline-line" *ngIf="selectedItem.modifyBy"><strong>By:</strong> {{ selectedItem.modifyBy }}</p>
+        </div>
+
+        <!-- Requested -->
+        <div class="timeline-section" *ngIf="selectedItem.requestDate">
+          <h6 class="timeline-label label-success">Requested</h6>
+          <p class="timeline-line"><strong>Date:</strong> {{ formatDateTime(selectedItem.requestDate) }}</p>
+          <p class="timeline-line" *ngIf="selectedItem.requestBy"><strong>By:</strong> {{ selectedItem.requestBy }}</p>
+        </div>
+
+        <!-- Issued -->
+        <div class="timeline-section" *ngIf="selectedItem.issuedDate">
+          <h6 class="timeline-label label-success">Issued</h6>
+          <p class="timeline-line"><strong>Date:</strong> {{ formatDateTime(selectedItem.issuedDate) }}</p>
+          <p class="timeline-line" *ngIf="selectedItem.issuedBy"><strong>By:</strong> {{ selectedItem.issuedBy }}</p>
+          <p class="timeline-line" *ngIf="selectedItem.issuedRemarks"><strong>Remarks:</strong> {{ selectedItem.issuedRemarks }}</p>
+        </div>
+
+        <!-- Cancelled -->
+        <div class="timeline-section" *ngIf="selectedItem.cancelledDate">
+          <h6 class="timeline-label label-danger">Cancelled</h6>
+          <p class="timeline-line"><strong>Date:</strong> {{ formatDateTime(selectedItem.cancelledDate) }}</p>
+          <p class="timeline-line" *ngIf="selectedItem.cancelledBy"><strong>By:</strong> {{ selectedItem.cancelledBy }}</p>
+          <p class="timeline-line" *ngIf="selectedItem.cancelledRemarks"><strong>Remarks:</strong> {{ selectedItem.cancelledRemarks }}</p>
+        </div>
+
+        <!-- Completed -->
+        <div class="timeline-section" *ngIf="selectedItem.completedDate">
+          <h6 class="timeline-label label-info">Completed</h6>
+          <p class="timeline-line"><strong>Date:</strong> {{ formatDateTime(selectedItem.completedDate) }}</p>
+          <p class="timeline-line" *ngIf="selectedItem.completedBy"><strong>By:</strong> {{ selectedItem.completedBy }}</p>
+          <p class="timeline-line" *ngIf="selectedItem.completedRemarks"><strong>Remarks:</strong> {{ selectedItem.completedRemarks }}</p>
+        </div>
+
+        <!-- Rejected -->
+        <div class="timeline-section" *ngIf="selectedItem.rejectedDate">
+          <h6 class="timeline-label label-warning">Rejected</h6>
+          <p class="timeline-line"><strong>Date:</strong> {{ formatDateTime(selectedItem.rejectedDate) }}</p>
+          <p class="timeline-line" *ngIf="selectedItem.rejectedBy"><strong>By:</strong> {{ selectedItem.rejectedBy }}</p>
+          <p class="timeline-line" *ngIf="selectedItem.rejectedRemarks"><strong>Remarks:</strong> {{ selectedItem.rejectedRemarks }}</p>
+        </div>
+
+        <!-- New Issue Request (Linked) -->
+        <div class="timeline-section" *ngIf="selectedItem.newMaterialIssueMasterId > 0">
+          <h6 class="timeline-label label-muted">New Issue Request</h6>
+          <p class="timeline-line" *ngIf="linkedIssue">
+            Voucher No:
+            <a class="timeline-link" (click)="navigateInModal(linkedIssue.materialIssueMasterId)">{{ linkedIssue.voucherNo }}</a>
+          </p>
+          <p class="timeline-line" *ngIf="!linkedIssue">
+            <a class="timeline-link" (click)="navigateInModal(selectedItem.newMaterialIssueMasterId)">
+              Material Issue ID #{{ selectedItem.newMaterialIssueMasterId }}
+            </a>
+          </p>
+        </div>
+
+      </div>
+      <div class="modal-footer-custom">
+        <button class="btn btn-close-action" (click)="closeHistoryModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</ng-container>

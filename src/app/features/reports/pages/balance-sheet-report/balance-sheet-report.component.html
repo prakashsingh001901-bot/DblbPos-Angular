@@ -1,0 +1,53 @@
+<div class="page-header">
+  <div class="page-block">
+    <div class="row align-items-center">
+      <div class="col-auto">
+        <div class="page-header-title"><h4>Balance Sheet</h4></div>
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="fas fa-home me-1"></i>Home</a></li>
+          <li class="breadcrumb-item"><a routerLink="/app/reports">Reports</a></li>
+          <li class="breadcrumb-item active">Balance Sheet</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="report-card">
+  <div class="filter-section">
+    <div class="filter-row">
+      <div class="filter-group"><label>From Date</label><input type="date" [(ngModel)]="fromDate" /></div>
+      <div class="filter-group"><label>To Date</label><input type="date" [(ngModel)]="toDate" /></div>
+      <div class="filter-actions">
+        <button class="btn-report btn-search" (click)="search()"><i class="fas fa-search"></i>Search</button>
+        <button class="btn-report" (click)="printReport()"><i class="fas fa-print"></i>Print</button>
+      </div>
+    </div>
+  </div>
+  <div class="report-content" id="printable-form">
+    <div class="report-header-info" *ngIf="searched">
+      <div class="company-name">{{ company.companyName }}</div>
+      <div class="company-address">{{ company.address }}</div>
+      <div class="report-title">Balance Sheet</div>
+    </div>
+    <div *ngIf="loading" class="loading-spinner"><div class="spinner"></div></div>
+    <div *ngIf="!loading && searched && (assets.length > 0 || liabilities.length > 0)" class="balance-sheet-grid">
+      <div class="bs-column">
+        <h6>Assets</h6>
+        <table class="report-table">
+          <thead><tr><th>Account Group</th><th class="text-right">Amount</th></tr></thead>
+          <tbody><tr *ngFor="let item of assets"><td>{{ item.name }}</td><td class="text-right">{{ company.currencySymbol }}{{ item.debit | number:'1.2-2' }}</td></tr></tbody>
+          <tfoot><tr><td><strong>Total Assets</strong></td><td class="text-right"><strong>{{ company.currencySymbol }}{{ totalAssets | number:'1.2-2' }}</strong></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="bs-column">
+        <h6>Liabilities</h6>
+        <table class="report-table">
+          <thead><tr><th>Account Group</th><th class="text-right">Amount</th></tr></thead>
+          <tbody><tr *ngFor="let item of liabilities"><td>{{ item.name }}</td><td class="text-right">{{ company.currencySymbol }}{{ item.credit | number:'1.2-2' }}</td></tr></tbody>
+          <tfoot><tr><td><strong>Total Liabilities</strong></td><td class="text-right"><strong>{{ company.currencySymbol }}{{ totalLiabilities | number:'1.2-2' }}</strong></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+    <div *ngIf="!loading && searched && assets.length === 0 && liabilities.length === 0" class="no-data"><i class="fas fa-inbox"></i>No records found</div>
+  </div>
+</div>

@@ -1,0 +1,193 @@
+<!-- Page Header (hidden when embedded as tab) -->
+<div class="page-header" *ngIf="!embeddedMode">
+  <div class="page-header-left">
+    <h4>Invoice Setting</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Invoice Setting</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" (click)="openAddModal()"><i class="bi bi-plus-lg"></i> Add</button>
+  </div>
+</div>
+
+<!-- Toolbar when embedded as tab -->
+<div class="tab-toolbar" *ngIf="embeddedMode">
+  <button class="btn-add" (click)="openAddModal()"><i class="bi bi-plus-lg"></i> Add</button>
+</div>
+
+<!-- Main Grid — Voucher Types -->
+<div [ngClass]="embeddedMode ? 'embedded-grid-wrapper' : 'grid-card'">
+  <div [ngClass]="embeddedMode ? '' : 'grid-wrapper'">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width:100%;height:100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- ═══════════════ DETAIL MODAL (Extra-Wide Editable Table) ═══════════════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showDetailModal" *ngIf="showDetailModal">
+  <div class="modal-dialog extra-wide">
+    <div class="modal-header">
+      <h5>{{ detailTitle }}</h5>
+      <button class="modal-close" (click)="closeDetailModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body detail-modal-body">
+      <div class="detail-table-wrapper">
+        <table class="detail-table">
+          <thead>
+            <tr>
+              <th class="col-sr">Sr No</th>
+              <th class="col-id">Type Id</th>
+              <th class="col-name">Voucher Type Name</th>
+              <th class="col-prefix">Prefix</th>
+              <th class="col-start">Start Index</th>
+              <th class="col-length">Length</th>
+              <th class="col-suffix">Suffix</th>
+              <th class="col-date">Start Date</th>
+              <th class="col-last">Last No. Used</th>
+              <th class="col-sys">Sys. Created</th>
+              <th class="col-action">Action</th>
+            </tr>
+            <!-- Filter Row -->
+            <tr class="filter-row">
+              <th></th>
+              <th></th>
+              <th><input type="text" class="filter-input" placeholder="Filter..." [(ngModel)]="detailFilters['voucherTypeName']" /></th>
+              <th><input type="text" class="filter-input" placeholder="Filter..." [(ngModel)]="detailFilters['prefix']" /></th>
+              <th><input type="text" class="filter-input" placeholder="Filter..." [(ngModel)]="detailFilters['startIndex']" /></th>
+              <th><input type="text" class="filter-input" placeholder="Filter..." [(ngModel)]="detailFilters['length']" /></th>
+              <th><input type="text" class="filter-input" placeholder="Filter..." [(ngModel)]="detailFilters['suffix']" /></th>
+              <th><input type="text" class="filter-input" placeholder="Filter..." [(ngModel)]="detailFilters['startDate']" /></th>
+              <th><input type="text" class="filter-input" placeholder="Filter..." [(ngModel)]="detailFilters['lastNoUsed']" /></th>
+              <th></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of filteredDetailRows; let i = index" [class.inactive-row]="!row.isActive">
+              <td class="col-sr">{{ i + 1 }}</td>
+              <td class="col-id">{{ row.voucherTypeId || '—' }}</td>
+              <td class="col-name">
+                <input type="text" class="form-control" [(ngModel)]="row.voucherTypeName" disabled />
+              </td>
+              <td class="col-prefix">
+                <input type="text" class="form-control" [(ngModel)]="row.prefix" />
+              </td>
+              <td class="col-start">
+                <input type="number" class="form-control" [(ngModel)]="row.startIndex" min="0" />
+              </td>
+              <td class="col-length">
+                <input type="number" class="form-control" [(ngModel)]="row.length" min="1" max="20" />
+              </td>
+              <td class="col-suffix">
+                <input type="text" class="form-control" [(ngModel)]="row.suffix" />
+              </td>
+              <td class="col-date">
+                <input type="date" class="form-control" [(ngModel)]="row.startDate" [disabled]="row.isSystemCreated" />
+              </td>
+              <td class="col-last">{{ row.lastNoUsed || '—' }}</td>
+              <td class="col-sys">
+                <span class="status-badge" [class.active]="row.isSystemCreated" [class.inactive]="!row.isSystemCreated">
+                  {{ row.isSystemCreated ? 'Yes' : 'No' }}
+                </span>
+              </td>
+              <td class="col-action">
+                <div class="detail-action-btns">
+                  <button
+                    class="status-toggle-btn"
+                    [class.btn-active]="row.isActive"
+                    [class.btn-inactive]="!row.isActive"
+                    (click)="toggleStatus(row)"
+                    [title]="row.isActive ? 'Mark Inactive' : 'Mark Active'">
+                    {{ row.isActive ? 'Active' : 'Inactive' }}
+                  </button>
+                  <button
+                    class="btn-icon delete"
+                    (click)="deleteDetailRow(row, i)"
+                    [disabled]="row.voucherTypeId > 0 && (row.isSystemCreated || row.isActive || (row.lastNoUsed && row.lastNoUsed !== '0' && (+row.lastNoUsed) > 0))"
+                    title="Delete">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filteredDetailRows.length === 0">
+              <td colspan="11" class="empty-row">No records found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="saveDetailList()" [disabled]="isSavingDetail">
+        <span *ngIf="!isSavingDetail">Save</span>
+        <span *ngIf="isSavingDetail"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-add-row" (click)="addDetailRow()"><i class="bi bi-plus-lg"></i> Add Row</button>
+      <button class="btn-cancel" (click)="closeDetailModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADD MODAL ═══════════════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showAddModal" *ngIf="showAddModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h5>{{ addTitle }}</h5>
+      <button class="modal-close" (click)="closeAddModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Voucher Type Name <span class="required">*</span></label>
+        <app-searchable-select
+          [options]="voucherTypeOptions"
+          valueField="voucherTypeName"
+          labelField="voucherTypeName"
+          placeholder="Select Voucher Type"
+          [ngModel]="addModel.voucherTypeName"
+          (selectionChange)="onVoucherTypeSelected($event)">
+        </app-searchable-select>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Prefix</label>
+          <input type="text" class="form-control" [(ngModel)]="addModel.prefix" />
+        </div>
+        <div class="form-group half">
+          <label>Suffix</label>
+          <input type="text" class="form-control" [(ngModel)]="addModel.suffix" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Start Index</label>
+          <input type="number" class="form-control" [(ngModel)]="addModel.startIndex" min="0" />
+        </div>
+        <div class="form-group half">
+          <label>Length <span class="required">*</span></label>
+          <input type="number" class="form-control" [(ngModel)]="addModel.length" min="1" max="20" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Start Date <span class="required">*</span></label>
+        <input type="date" class="form-control" [(ngModel)]="addModel.startDate" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="saveAdd()" [disabled]="isSavingAdd">
+        <span *ngIf="!isSavingAdd">Save</span>
+        <span *ngIf="isSavingAdd"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeAddModal()">Cancel</button>
+    </div>
+  </div>
+</div>

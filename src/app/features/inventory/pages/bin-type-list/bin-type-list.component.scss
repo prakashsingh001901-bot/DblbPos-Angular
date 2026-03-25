@@ -1,0 +1,18 @@
+@import 'master-list';
+
+/* Excel export button */
+.btn-excel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+  background: #217346;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+  &:hover { background: #1a5c38; }
+}

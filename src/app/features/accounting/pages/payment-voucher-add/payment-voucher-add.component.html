@@ -1,0 +1,127 @@
+<!-- Payment Voucher Add — matches Blazor PaymentVoucherAddPage.razor -->
+<div class="form-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Payment Voucher</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/account/payment-voucher">Payment Voucher</a></li>
+        <li class="breadcrumb-item active">Add</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="form-loading" *ngIf="isLoading">
+    <div class="form-loading-spinner"></div>
+    <p>Loading form data...</p>
+  </div>
+
+  <!-- Form Card -->
+  <div class="form-card" *ngIf="!isLoading">
+    <div class="form-card-body">
+      <!-- Header Fields -->
+      <div class="row">
+        <!-- Payment No (readonly) -->
+        <div class="col-lg-4 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Payment No</label>
+            <input type="text" class="form-control" [value]="voucherNo" readonly />
+          </div>
+        </div>
+
+        <!-- Payment At (Cash/Bank dropdown) -->
+        <div class="col-lg-4 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Payment At <span class="required">*</span></label>
+            <app-searchable-select
+              [options]="cashBankOptions"
+              [ngModel]="cashBankLedgerId"
+              placeholder="Choose Cash/Bank account"
+              (selectionChange)="cashBankLedgerId = $event">
+            </app-searchable-select>
+          </div>
+        </div>
+
+        <!-- Payment Date -->
+        <div class="col-lg-4 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Payment Date</label>
+            <input type="date" class="form-control" [(ngModel)]="date" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Line Items Table -->
+      <div class="table-responsive mt-3">
+        <table class="line-items-table">
+          <thead>
+            <tr>
+              <th class="col-sr">#</th>
+              <th class="col-account">Accounts <span class="required">*</span></th>
+              <th class="col-amount">Amount</th>
+              <th class="col-action"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of lineItems; let i = index; trackBy: trackByLineId">
+              <td class="col-sr">{{ i + 1 }}</td>
+              <td class="col-account">
+                <app-searchable-select
+                  [options]="ledgerOptions"
+                  [ngModel]="item.ledgerId"
+                  placeholder="Choose Account"
+                  (selectionChange)="onLedgerChange(item, $event)">
+                </app-searchable-select>
+              </td>
+              <td class="col-amount">
+                <input type="number" class="form-control text-right" [(ngModel)]="item.totalAmount"
+                  (ngModelChange)="onAmountChange()" min="0" step="0.01" />
+              </td>
+              <td class="col-action">
+                <div class="action-group">
+                  <button class="btn-icon-add" (click)="addItem()" title="Add Row">
+                    <i class="bi bi-plus-lg"></i>
+                  </button>
+                  <button class="btn-icon-remove" (click)="removeItem(item, i)" title="Remove">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Total + Notes -->
+      <div class="row mt-3">
+        <div class="col-lg-4 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Total</label>
+            <input type="number" class="form-control" [value]="totalAmount" readonly />
+          </div>
+        </div>
+        <div class="col-lg-8 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Note</label>
+            <input type="text" class="form-control" [(ngModel)]="notes" placeholder="Enter notes..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="form-actions">
+        <button class="btn-cancel" routerLink="/app/account/payment-voucher">Cancel</button>
+        <button class="btn-approve" (click)="save('Approved')" [disabled]="isProcessingApproved || isProcessing">
+          <span *ngIf="!isProcessingApproved"><i class="bi bi-check-circle"></i> Approved</span>
+          <span *ngIf="isProcessingApproved"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+        </button>
+        <button class="btn-draft" (click)="save('Draft')" [disabled]="isProcessing || isProcessingApproved">
+          <span *ngIf="!isProcessing"><i class="bi bi-file-earmark"></i> Draft</span>
+          <span *ngIf="isProcessing"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

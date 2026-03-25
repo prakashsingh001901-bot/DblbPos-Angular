@@ -1,0 +1,249 @@
+<!-- Purchase Quotation View — matches Blazor PurchaseQuotationDetailsPage.razor -->
+<div class="view-page" *ngIf="!isLoading && master; else loadingTpl">
+
+  <!-- ── Page Header (above card) ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i></button>
+      <div class="page-header-title">
+        <h2>Purchase Quotation Details : {{ master.voucherNo }}</h2>
+        <span class="status-badge"
+          [class.approved]="master.status === 'Approved'"
+          [class.send-approval]="master.status === 'Send For Approval'"
+          [class.closed]="master.status === 'Closed - No Award' || master.status === 'Closed - PO Created'"
+          [class.reopen]="master.status === 'Re-Open'">
+          {{ master.status || 'Draft' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Actions dropdown — matches Blazor lines 50-97 -->
+    <div class="dropdown-wrapper">
+      <button class="btn-actions" (click)="toggleActions()">
+        <i class="bi bi-list"></i> Actions
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      <div class="action-backdrop" *ngIf="showActionsDropdown" (click)="closeActions()"></div>
+      <div class="actions-menu" *ngIf="showActionsDropdown">
+        <!-- Approve — only when Send For Approval (Blazor line 55-60) -->
+        <a class="menu-item" *ngIf="master.status === 'Send For Approval'" (click)="onApprove()">
+          <i class="bi bi-check-circle"></i> Approve
+        </a>
+        <!-- Create Copy (Blazor line 61-63) -->
+        <a class="menu-item" (click)="onCreateCopy()">
+          <i class="bi bi-copy"></i> Create Copy
+        </a>
+        <!-- Edit (Blazor line 64-66) -->
+        <a class="menu-item" (click)="onEdit()">
+          <i class="bi bi-pencil-square"></i> Edit
+        </a>
+        <!-- PQ Print — matches Blazor ShowDynamicInvoice (line 67-69) -->
+        <a class="menu-item" (click)="onPQPrint()">
+          <i class="bi bi-printer"></i> PQ Print
+        </a>
+        <!-- Convert To Purchase Order (Blazor line 70-72) -->
+        <a class="menu-item" (click)="onConvertToPO()">
+          <i class="bi bi-arrow-right-circle"></i> Convert To Purchase Order
+        </a>
+        <!-- Close - No Award (Blazor lines 73-78) -->
+        <a class="menu-item" *ngIf="master.status === 'Approved' || master.status === 'Re-Open'" (click)="onClose()">
+          <i class="bi bi-lock"></i> Close - No Award
+        </a>
+        <!-- Re-Open (Blazor lines 79-84) -->
+        <a class="menu-item text-success" *ngIf="master.status === 'Closed - No Award'" (click)="onReOpen()">
+          <i class="bi bi-unlock"></i> Re-Open
+        </a>
+        <div class="menu-divider"></div>
+        <!-- Print Details (Blazor line 90-92) -->
+        <a class="menu-item" (click)="onPrintDetails()">
+          <i class="bi bi-printer"></i> Print Details
+        </a>
+        <!-- PDF — matches Blazor PrintDiv (line 93-95) — downloads PDF directly -->
+        <a class="menu-item" (click)="onPdf()">
+          <i class="bi bi-file-earmark-arrow-down"></i> PDF
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Single Card Container (matches Blazor card > card-body) ═══ -->
+  <div class="view-card" id="printable-form">
+
+    <!-- ── Info Row: Supplier / Company / Quotation (matches Blazor lines 104-135) ── -->
+    <div class="info-row">
+      <div class="info-col">
+        <h4 class="info-title">Supplier Info</h4>
+        <p class="info-line name">{{ masterView?.ledgerName }}</p>
+        <p class="info-line" *ngIf="masterView?.email">{{ masterView.email }}</p>
+        <p class="info-line" *ngIf="masterView?.phone">{{ masterView.phone }}</p>
+        <p class="info-line" *ngIf="masterView?.address">{{ masterView.address }}</p>
+        <p class="info-line" *ngIf="masterView?.pan">{{ masterView.pan }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Company Info</h4>
+        <p class="info-line name">{{ company?.companyName }}</p>
+        <p class="info-line" *ngIf="company?.email">{{ company.email }}</p>
+        <p class="info-line" *ngIf="company?.phoneNo">{{ company.phoneNo }}</p>
+        <p class="info-line" *ngIf="company?.address">{{ company.address }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Quotation Info</h4>
+        <p class="info-line"><strong>Quotation No:</strong> {{ master.voucherNo }}</p>
+        <p class="info-line"><strong>Date:</strong> {{ formatDate(master.date) }}</p>
+        <p class="info-line" *ngIf="master.mrsNo"><strong>MRS No:</strong> {{ master.mrsNo }}</p>
+        <p class="info-line" *ngIf="master.mrsNo"><strong>MRS Status:</strong> {{ master.mrsHeaderStatus }}</p>
+        <p class="info-line" *ngIf="master.procurementRequestNo"><strong>Procurement Request No:</strong> {{ master.procurementRequestNo }}</p>
+      </div>
+    </div>
+
+    <!-- ── Line Items Table (matches Blazor lines 140-230) ── -->
+    <div class="table-wrap">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Product Name</th>
+            <th>Type</th>
+            <th>Non Inventory</th>
+            <th class="text-center">Qty</th>
+            <th class="text-center" *ngIf="showTesterQtyColumn">Tester Qty</th>
+            <th class="text-center" *ngIf="showFOCQtyColumn">FOC Qty</th>
+            <th>Unit</th>
+            <th>Status</th>
+            <th class="text-right">Price</th>
+            <th class="text-right">Discount</th>
+            <th class="text-right">Tax</th>
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of details">
+            <td>{{ item.productName }}</td>
+            <td>{{ item.type }}</td>
+            <td>{{ item.nonInventory ? 'Yes' : 'No' }}</td>
+            <td class="text-center">{{ item.qty }}</td>
+            <td class="text-center" *ngIf="showTesterQtyColumn">{{ item.testerQty }}</td>
+            <td class="text-center" *ngIf="showFOCQtyColumn">{{ item.focQty }}</td>
+            <td>{{ item.unitName }}</td>
+            <td>{{ item.lineStatus }}</td>
+            <td class="text-right num">{{ item.purchaseRate | number:'1.2-2' }}</td>
+            <td class="text-right num">{{ item.discountAmount | number:'1.2-2' }}</td>
+            <td class="text-right num">{{ item.taxAmount | number:'1.2-2' }}</td>
+            <td class="text-right num">{{ item.amount | number:'1.2-2' }}</td>
+          </tr>
+          <tr *ngIf="details.length === 0">
+            <td [attr.colspan]="totalColumns" class="empty-row">No line items found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Bottom: Amount in Words + Notes | Summary Totals (matches Blazor lines 311-307) ── -->
+    <div class="bottom-section">
+      <div class="bottom-left">
+        <div class="words-block">
+          <h5>Amount In Words</h5>
+          <p>{{ amountInWords }}</p>
+        </div>
+        <div class="notes-block" *ngIf="masterView?.narration || master?.narration">
+          <h5>Notes</h5>
+          <p>{{ masterView?.narration || master?.narration }}</p>
+        </div>
+      </div>
+
+      <div class="bottom-right">
+        <!-- Sub Total -->
+        <div class="total-row">
+          <span>Sub Total</span>
+          <span>{{ master.totalAmount | number:'1.2-2' }}</span>
+        </div>
+        <!-- Discount(%) -->
+        <div class="total-row">
+          <span>Discount(%)</span>
+          <span>{{ master.disPer | number:'1.2-2' }}</span>
+        </div>
+        <!-- Taxable Total -->
+        <div class="total-row">
+          <span>Taxable Total</span>
+          <span>{{ master.netAmounts | number:'1.2-2' }}</span>
+        </div>
+
+        <!-- Advance Tax breakdown — matches Blazor lines 260-279 -->
+        <ng-container *ngIf="master.isAdvanceTax && advanceTaxLedgerList.length > 0">
+          <div class="total-row" *ngFor="let tax of advanceTaxLedgerList">
+            <span>{{ tax.taxType }}-{{ tax.taxComponent }}</span>
+            <span>{{ tax.taxAmount | number:'1.2-2' }}</span>
+          </div>
+          <div class="total-row" *ngIf="roundOffAmount !== 0">
+            <span>Round Off Tax</span>
+            <span>{{ roundOffAmount | number:'1.2-2' }}</span>
+          </div>
+        </ng-container>
+
+        <!-- Tax Amount -->
+        <div class="total-row">
+          <span>Tax Amount</span>
+          <span>{{ master.totalTax | number:'1.2-2' }}</span>
+        </div>
+        <!-- Round Off -->
+        <div class="total-row">
+          <span>Round Off</span>
+          <span>{{ master.roundOff | number:'1.2-2' }}</span>
+        </div>
+        <!-- Grand Total -->
+        <div class="total-row grand">
+          <span>Grand Total</span>
+          <span>{{ currencySymbol }} {{ master.grandTotal | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Footer: Created by / Approved by (matches PI View pattern) ── -->
+    <div class="audit-footer">
+      <div class="audit-col">
+        <strong>Created by:</strong><br>
+        <span>{{ master.userId }}</span><br>
+        <span class="sub" *ngIf="master.addedDate">{{ formatDateTime(master.addedDate) }}</span>
+      </div>
+      <div class="audit-col right">
+        <strong>Approved by:</strong><br>
+        <span *ngIf="!master.approvedBy">Not Approved</span>
+        <span *ngIf="master.approvedBy">{{ master.approvedBy }}</span><br>
+        <span class="sub" *ngIf="master.approvedDate">{{ formatDateTime(master.approvedDate) }}</span>
+      </div>
+    </div>
+
+  </div><!-- /view-card -->
+</div>
+
+<!-- ═══ Confirmation Dialog — matches Blazor ConfirmAction / PI View pattern ═══ -->
+<div class="modal-overlay confirm-overlay" *ngIf="showConfirmDialog" (click)="closeConfirmDialog()">
+  <div class="confirm-dialog" (click)="$event.stopPropagation()">
+    <h5>{{ confirmTitle }}</h5>
+    <p>{{ confirmMessage }}</p>
+    <div class="confirm-actions">
+      <button class="btn-confirm-no" (click)="closeConfirmDialog()">No</button>
+      <button class="btn-confirm-yes" (click)="onConfirmYes()">Yes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading / Not Found — matches PI View skeleton pattern -->
+<ng-template #loadingTpl>
+  <div class="view-page" *ngIf="isLoading">
+    <div class="skeleton-bar h48 mb24"></div>
+    <div class="view-card">
+      <div class="skeleton-row3">
+        <div class="skeleton-block h120"></div>
+        <div class="skeleton-block h120"></div>
+        <div class="skeleton-block h120"></div>
+      </div>
+      <div class="skeleton-block h200 mt16"></div>
+      <div class="skeleton-block h100 mt16"></div>
+    </div>
+  </div>
+  <div class="view-page not-found" *ngIf="!isLoading && !master">
+    <i class="bi bi-exclamation-triangle"></i>
+    <h3>Purchase Quotation Not Found</h3>
+    <button class="btn-back-link" (click)="goBack()">Back to List</button>
+  </div>
+</ng-template>

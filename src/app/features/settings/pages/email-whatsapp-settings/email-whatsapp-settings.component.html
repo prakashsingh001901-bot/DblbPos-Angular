@@ -1,0 +1,103 @@
+<div class="settings-scroll" *ngIf="!isLoading">
+  <div class="settings-content">
+
+    <!-- SMTP Configuration -->
+    <div class="settings-section">
+      <div class="section-label"><i class="bi bi-envelope-at"></i> SMTP Configuration</div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Mail Host <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.mailHost" placeholder="e.g. smtp.office365.com" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Mail Port <span class="required">*</span></label>
+          <input type="number" class="form-control" [(ngModel)]="model.mailPort" placeholder="e.g. 587" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Mail Address <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.mailAddress" placeholder="sender@example.com" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Password <span class="required">*</span></label>
+          <input type="password" class="form-control" [(ngModel)]="model.password" placeholder="App password" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Mail From</label>
+          <input type="text" class="form-control" [(ngModel)]="model.mailFromname" placeholder="Display name" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Encryption</label>
+          <input type="text" class="form-control" [(ngModel)]="model.encryptionName" placeholder="e.g. TLS, SSL" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Microsoft 365 OAuth2 (Modern Auth) -->
+    <div class="settings-section">
+      <div class="section-label"><i class="bi bi-microsoft"></i> Microsoft 365 OAuth2 (Modern Auth Fallback)</div>
+      <p class="section-hint text-muted" style="font-size:0.82rem; margin-bottom:12px;">
+        Fill these fields to enable OAuth2 as a fallback when basic auth (password) is blocked by Exchange Online
+        (error 5.7.57 / 5.7.139). If password is left empty, OAuth2 is used directly.
+      </p>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Directory ID <span class="text-muted" style="font-size:0.8rem">(Azure "Directory / tenant ID")</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.msDirectoryId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Client ID <span class="text-muted" style="font-size:0.8rem">(Application client ID)</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.msClientId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Client Secret <span class="text-muted" style="font-size:0.8rem">(Secret Value, not Secret ID)</span></label>
+          <input type="password" class="form-control" [(ngModel)]="model.msClientSecret" placeholder="Client secret value" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>OAuth2 Sender Email <span class="text-muted" style="font-size:0.8rem">(leave blank to use Mail Address)</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.msFromEmail" placeholder="info@yourdomain.com" />
+        </div>
+      </div>
+    </div>
+
+    <!-- WhatsApp Configuration -->
+    <div class="settings-section">
+      <div class="section-label"><i class="bi bi-whatsapp"></i> WhatsApp Configuration</div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>WhatsApp API</label>
+          <input type="text" class="form-control" [(ngModel)]="model.whatsAppApi" placeholder="API endpoint URL" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Mobile</label>
+          <input type="text" class="form-control" [(ngModel)]="model.mobileNo" placeholder="e.g. +91 9876543210" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-12 form-group">
+          <label>Message</label>
+          <textarea class="form-control" rows="3" [(ngModel)]="model.message" placeholder="Default WhatsApp message template"></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="form-action-bar">
+    <button class="btn-save" (click)="save()" [disabled]="isSaving">
+      <i class="bi bi-check-lg" *ngIf="!isSaving"></i>
+      <span *ngIf="!isSaving">Save Changes</span>
+      <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+    </button>
+  </div>
+</div>
+
+<div class="tab-loading" *ngIf="isLoading">
+  <div class="spinner"></div>
+  <p>Loading...</p>
+</div>

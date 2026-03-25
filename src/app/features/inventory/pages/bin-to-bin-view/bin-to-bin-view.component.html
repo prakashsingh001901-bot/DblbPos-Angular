@@ -1,0 +1,120 @@
+<!-- Bin To Bin View — matches Blazor BinToBinViewPage.razor -->
+<div class="view-page" *ngIf="!isLoading && master; else loadingTpl">
+
+  <!-- ── Page Header (outside card) ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i></button>
+      <div class="page-header-title">
+        <h2>Bin To Bin Transfer Details : {{ master.voucherNo }}</h2>
+      </div>
+    </div>
+
+    <!-- Actions dropdown -->
+    <div class="dropdown-wrapper">
+      <button class="btn-actions" (click)="toggleActions()">
+        <i class="bi bi-list"></i> Actions
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      <div class="action-backdrop" *ngIf="showActionsDropdown" (click)="closeActions()"></div>
+      <div class="actions-menu" *ngIf="showActionsDropdown">
+        <a class="menu-item" (click)="onPrint()"><i class="bi bi-printer"></i> Print</a>
+        <a class="menu-item" (click)="onPrintPdf()"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+        <a class="menu-item" (click)="onAddNew()"
+           *ngIf="permissions.canAdd('Bin To Bin')">
+          <i class="bi bi-plus-lg"></i> Add New
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Single Card Container ═══ -->
+  <div class="view-card" id="printable-form">
+
+    <!-- ── Info Row: Company / Transfer Info ── -->
+    <div class="info-row">
+      <div class="info-col">
+        <h4 class="info-title">Company Info</h4>
+        <p class="info-line name">{{ company.companyName }}</p>
+        <p class="info-line" *ngIf="company.email">{{ company.email }}</p>
+        <p class="info-line" *ngIf="company.phoneNo">{{ company.phoneNo }}</p>
+        <p class="info-line" *ngIf="company.address">{{ company.address }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Transfer Info</h4>
+        <p class="info-line"><strong>Voucher No:</strong> {{ master.voucherNo }}</p>
+        <p class="info-line"><strong>Warehouse:</strong> {{ master.warehouseName }}</p>
+        <p class="info-line"><strong>From Bin:</strong> {{ master.fromBin }}</p>
+        <p class="info-line"><strong>To Bin:</strong> {{ master.toBin }}</p>
+        <p class="info-line"><strong>Date:</strong> {{ formatDate(master.date) }}</p>
+      </div>
+    </div>
+
+    <!-- ── Line Items Table ── -->
+    <div class="table-wrap">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th>Product</th>
+            <th>Barcode</th>
+            <th>Unit</th>
+            <th class="text-right">Qty</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of details; let i = index">
+            <td class="row-num">{{ i + 1 }}</td>
+            <td>{{ item.productName }}</td>
+            <td>{{ item.barCode }}</td>
+            <td>{{ item.unitName }}</td>
+            <td class="text-right num">{{ item.quantity }}</td>
+          </tr>
+          <tr *ngIf="details.length === 0">
+            <td colspan="5" class="empty-row">
+              No line items found
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Bottom: Narration + Audit ── -->
+    <div class="bottom-section">
+      <div class="bottom-left">
+        <div class="notes-block" *ngIf="master.narration">
+          <h5>Narration</h5>
+          <p>{{ master.narration }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Audit Footer ── -->
+    <div class="audit-footer">
+      <div class="audit-col">
+        <strong>Created by:</strong><br>
+        <span>{{ master.addedBy }}</span>
+      </div>
+    </div>
+
+  </div><!-- /view-card -->
+</div>
+
+<!-- Loading / Not Found -->
+<ng-template #loadingTpl>
+  <div class="view-page" *ngIf="isLoading">
+    <div class="skeleton-bar h48 mb24"></div>
+    <div class="view-card">
+      <div class="skeleton-block" style="height: 200px; margin: 24px;"></div>
+      <div class="skeleton-block" style="height: 160px; margin: 0 24px 24px;"></div>
+    </div>
+  </div>
+  <div class="view-page" *ngIf="!isLoading && !master">
+    <div class="view-card" style="padding: 48px; text-align: center;">
+      <i class="bi bi-exclamation-triangle" style="font-size: 48px; color: #ccc;"></i>
+      <h4 style="margin-top: 16px; color: #666;">Transfer Not Found</h4>
+      <p style="color: #999;">The bin to bin transfer you're looking for doesn't exist or has been deleted.</p>
+      <button class="btn btn-submit" routerLink="/app/bintobin">Back to List</button>
+    </div>
+  </div>
+</ng-template>

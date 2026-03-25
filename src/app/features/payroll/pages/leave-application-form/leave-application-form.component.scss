@@ -1,0 +1,131 @@
+@import 'form-card';
+@import 'master-list';
+@import 'design-tokens';
+
+/* ── Form consistency ── */
+.form-group {
+  app-searchable-select {
+    display: block;
+    width: 100%;
+    ::ng-deep .ss-trigger {
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: $font-size-secondary;
+      border: 1px solid $border-strong;
+      border-radius: $radius-sm;
+    }
+  }
+  .form-control { min-height: 38px; }
+  textarea.form-control { min-height: auto; }
+}
+
+.section-divider {
+  margin: $space-2 0 $space-4;
+  border-color: $border-light;
+}
+
+/* ── Half Day Toggle ── */
+.half-day-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding-top: 6px;
+  user-select: none;
+
+  &.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+.toggle-track {
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+  background: $border-default;
+  position: relative;
+  transition: background 0.25s ease;
+}
+
+.half-day-toggle.active .toggle-track {
+  background: $accent;
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+  transition: transform 0.25s ease;
+}
+
+.half-day-toggle.active .toggle-thumb {
+  transform: translateX(20px);
+}
+
+.toggle-label {
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+}
+
+/* ── Unpaid Badge ── */
+.unpaid-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(255, 193, 7, 0.1);
+  color: #b38600;
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  border-radius: $radius-sm;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  margin-bottom: $space-2;
+}
+
+/* ── Approve / Reject Buttons ── */
+.btn-approve {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 22px;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  color: #fff;
+  background: #28a745;
+  border: none;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: background 0.2s;
+  &:hover { background: darken(#28a745, 8%); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.btn-reject {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 22px;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  color: #fff;
+  background: #dc3545;
+  border: none;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: background 0.2s;
+  &:hover { background: darken(#dc3545, 8%); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+/* ── Reject modal btn-save override (red) ── */
+.btn-reject-modal {
+  background: $color-danger;
+  &:hover { background: darken($color-danger, 8%); }
+}

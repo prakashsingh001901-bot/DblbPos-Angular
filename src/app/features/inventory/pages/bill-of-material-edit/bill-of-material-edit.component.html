@@ -1,0 +1,222 @@
+<!-- Bill Of Material Edit — matches Blazor BillmaterialEdit.razor -->
+<div class="content" *ngIf="!isLoadingPage && !notFound; else statusTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Bill Of Material Edit</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/bill-material">Bill Of Materials</a></li>
+        <li class="breadcrumb-item active">Edit</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <!-- ═══ Header Fields ═══ -->
+    <div class="row">
+      <div class="col-lg-5 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Warehouse <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="warehouseOptions"
+            [(ngModel)]="master.warehouseId"
+            (ngModelChange)="onWarehouseChange()"
+            placeholder="Select Warehouse">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-5 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Assembled Item <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="assembledItemOptions"
+            [columns]="assembledItemColumns"
+            valueField="value"
+            labelField="label"
+            [(ngModel)]="master.productId"
+            placeholder="Select Assembled Item">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-2 col-sm-2 col-12">
+        <div class="form-group">
+          <label>Active</label>
+          <div class="form-check mt-1">
+            <input type="checkbox" class="form-check-input" id="isActiveCheckbox" [(ngModel)]="master.isActive" />
+            <label class="form-check-label" for="isActiveCheckbox">Is Active</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-lg-2 col-sm-3 col-12">
+        <div class="form-group">
+          <label>Preparation Days</label>
+          <input type="number" class="form-control" [(ngModel)]="master.preparationInDays" min="0" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-4 col-12" *ngIf="isAdvancedWarehouse">
+        <div class="form-group">
+          <label>Bin</label>
+          <app-searchable-select
+            [options]="binOptions"
+            [columns]="binColumns"
+            [(ngModel)]="master.binId"
+            placeholder="Choose Bin">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-5 col-12">
+        <div class="form-group">
+          <label>Remarks</label>
+          <textarea class="form-control" [(ngModel)]="master.remarks" rows="2" placeholder="Enter remarks..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Product Lines ═══ -->
+    <div class="section-divider"></div>
+    <div class="row">
+      <div class="col-12">
+        <div class="table-responsive">
+          <table class="table line-items-table">
+            <thead>
+              <tr class="text-center">
+                <th class="text-start" style="min-width:200px">Type</th>
+                <th class="text-start" style="min-width:260px">Product</th>
+                <th *ngIf="isAdvancedWarehouse" style="min-width:180px">From Issue Bin</th>
+                <th *ngIf="isAdvancedWarehouse" style="min-width:180px">Bin</th>
+                <th style="min-width:110px">Qty</th>
+                <th style="min-width:120px">Unit</th>
+                <th style="min-width:120px">Rate</th>
+                <th style="min-width:120px">Total</th>
+                <th style="width:50px">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let line of lineItems; let i = index" class="text-center">
+                <!-- Type -->
+                <td class="text-start">
+                  <app-searchable-select
+                    [options]="bomTypeOptions"
+                    [(ngModel)]="line.bomType"
+                    (ngModelChange)="onBomTypeChange(line)"
+                    placeholder="Select Type">
+                  </app-searchable-select>
+                </td>
+
+                <!-- Procedure row -->
+                <ng-container *ngIf="line.bomType === 'Procedure'">
+                  <td [attr.colspan]="isAdvancedWarehouse ? 7 : 5">
+                    <textarea class="form-control form-control-sm" [(ngModel)]="line.bomComments"
+                              rows="2" placeholder="Enter Comments" style="width:100%;"></textarea>
+                  </td>
+                </ng-container>
+
+                <!-- Product/Scrap row -->
+                <ng-container *ngIf="line.bomType !== 'Procedure'">
+                  <td class="text-start">
+                    <app-searchable-select
+                      [options]="productOptions"
+                      [columns]="productColumns"
+                      [(ngModel)]="line.productId"
+                      (ngModelChange)="onProductChange(line)"
+                      placeholder="Select product">
+                    </app-searchable-select>
+                  </td>
+                  <td *ngIf="isAdvancedWarehouse">
+                    <app-searchable-select
+                      [options]="assemblyBinOptions"
+                      [columns]="binColumns"
+                      [(ngModel)]="line.issueBinId"
+                      placeholder="From Issue Bin">
+                    </app-searchable-select>
+                  </td>
+                  <td *ngIf="isAdvancedWarehouse">
+                    <app-searchable-select
+                      [options]="binOptions"
+                      [columns]="binColumns"
+                      [(ngModel)]="line.binId"
+                      placeholder="Choose Bin">
+                    </app-searchable-select>
+                  </td>
+                  <td>
+                    <input type="number" class="form-control form-control-sm text-center"
+                           [(ngModel)]="line.qty" (ngModelChange)="onQtyChange(line)" min="0" />
+                  </td>
+                  <td>
+                    <app-searchable-select
+                      [options]="unitOptions"
+                      [(ngModel)]="line.unitId"
+                      placeholder="Unit">
+                    </app-searchable-select>
+                  </td>
+                  <td>
+                    <input type="number" class="form-control form-control-sm text-end"
+                           [(ngModel)]="line.purchaseRate" (ngModelChange)="onRateChange(line)" min="0" step="0.01" />
+                  </td>
+                  <td class="text-end fw-semibold">{{ line.amount | number:'1.2-2' }}</td>
+                </ng-container>
+
+                <!-- Action -->
+                <td>
+                  <button type="button" class="btn btn-sm btn-link text-danger p-0" title="Remove" (click)="removeLine(i)">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>
+                  <a class="text-primary" style="cursor:pointer" (click)="addEmptyLine()"><i class="bi bi-plus"></i>&nbsp;Add</a>
+                </td>
+                <td [attr.colspan]="isAdvancedWarehouse ? 7 : 5"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Total ═══ -->
+    <div class="row">
+      <div class="col-lg-6"></div>
+      <div class="col-lg-6">
+        <div class="total-section">
+          <div class="total-row">
+            <span class="total-label">Price Per Unit</span>
+            <span class="total-value">{{ master.grandTotal | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Attributes ═══ -->
+    <app-attribute-accordion *ngIf="attributes.length > 0"
+      [attributes]="attributes">
+    </app-attribute-accordion>
+
+    <!-- ═══ Action Buttons ═══ -->
+    <div class="form-actions">
+      <button type="button" class="btn btn-cancel" routerLink="/app/bill-material">Cancel</button>
+      <button type="button" class="btn btn-submit" (click)="save()" [disabled]="isProcessing">
+        <span *ngIf="isProcessing" class="spinner-border spinner-border-sm me-1"></span>
+        <span *ngIf="!isProcessing"><i class="bi bi-check-lg"></i></span> Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<ng-template #statusTpl>
+  <div *ngIf="isLoadingPage" class="d-flex justify-content-center align-items-center" style="min-height: 400px;">
+    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+  </div>
+  <div *ngIf="!isLoadingPage && notFound" class="d-flex justify-content-center align-items-center" style="min-height: 400px;">
+    <div class="text-center">
+      <i class="bi bi-exclamation-triangle" style="font-size: 3rem; color: #999;"></i>
+      <p class="mt-3 text-muted">Bill Of Material not found.</p>
+      <a routerLink="/app/bill-material" class="btn btn-primary btn-sm mt-2">Back to List</a>
+    </div>
+  </div>
+</ng-template>

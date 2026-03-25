@@ -1,0 +1,721 @@
+@import 'master-list';
+
+/* ── Filter button ── */
+.btn-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover {
+    border-color: $border-strong;
+    color: $text-primary;
+    background: $bg-hover;
+  }
+
+  .filter-close-icon {
+    font-size: 14px;
+    color: $color-danger;
+    margin-left: 2px;
+  }
+}
+
+/* ── Filter Panel ── */
+.filter-panel {
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  margin-bottom: $space-3;
+  box-shadow: $shadow-xs;
+  overflow: hidden;
+  flex-shrink: 0;
+  animation: filterSlideIn 0.15s ease forwards;
+}
+
+@keyframes filterSlideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.filter-panel-header {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2 $space-4;
+  background: $bg-muted;
+  border-bottom: 1px solid $border-default;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  i { font-size: 13px; color: $text-faint; }
+}
+
+.filter-panel-body {
+  padding: $space-4;
+}
+
+.filter-row {
+  display: flex;
+  gap: $space-4;
+  margin-bottom: $space-3;
+
+  &:last-child { margin-bottom: 0; }
+}
+
+.filter-group {
+  flex: 1;
+  min-width: 0;
+
+  label {
+    display: block;
+    font-size: $font-size-micro;
+    font-weight: $font-weight-medium;
+    color: $text-secondary;
+    margin-bottom: $space-1;
+  }
+
+  &.filter-actions {
+    display: flex;
+    align-items: flex-end;
+    gap: $space-2;
+    flex: 0 0 auto;
+  }
+}
+
+.btn-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+  white-space: nowrap;
+
+  &:hover {
+    background: $bg-hover;
+    border-color: $border-strong;
+  }
+}
+
+.btn-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px $space-5;
+  background: $accent;
+  color: $text-on-dark;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+  white-space: nowrap;
+
+  &:hover { background: $accent-hover; }
+  &:active { transform: scale(0.98); }
+}
+
+/* ── Skeleton Loading ── */
+.skeleton-wrapper {
+  padding: $space-4;
+}
+
+.skeleton-row {
+  display: flex;
+  gap: $space-3;
+  margin-bottom: $space-3;
+
+  &:last-child { margin-bottom: 0; }
+}
+
+.skeleton-cell {
+  flex: 1;
+  height: 14px;
+  background: linear-gradient(90deg, $bg-muted 25%, $bg-hover 50%, $bg-muted 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: $radius-sm;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Data Table ── */
+.table-responsive {
+  overflow-x: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-micro;
+  font-family: $font-family;
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    tr {
+      background: $bg-muted;
+      border-bottom: 1px solid $border-default;
+    }
+
+    th {
+      padding: $space-2 $space-3;
+      font-size: $font-size-nano;
+      font-weight: $font-weight-bold;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: $text-secondary;
+      white-space: nowrap;
+      text-align: left;
+      border-bottom: 1px solid $border-default;
+    }
+  }
+
+  tbody {
+    .data-row {
+      border-bottom: 1px solid $border-light;
+      transition: background $transition-fast;
+
+      &:hover { background: $bg-hover; }
+      &:last-child { border-bottom: none; }
+    }
+
+    td {
+      padding: $space-2 $space-3;
+      color: $text-primary;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+  }
+}
+
+/* Column widths */
+.col-indent-no { min-width: 110px; }
+.col-product   { min-width: 160px; max-width: 220px; }
+.col-category  { min-width: 100px; }
+.col-type      { min-width: 80px; }
+.col-bin       { min-width: 90px; }
+.col-qty       { min-width: 70px; text-align: right; }
+.col-input     { min-width: 100px; }
+.col-comments  { min-width: 140px; }
+.col-actions   { min-width: 120px; text-align: center; }
+
+.text-end { text-align: right; }
+
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200px;
+}
+
+/* ── Cell Link ── */
+.cell-link {
+  color: $accent;
+  cursor: pointer;
+  font-weight: $font-weight-medium;
+  text-decoration: none;
+  &:hover { color: $accent-hover; text-decoration: underline; }
+}
+
+/* ── Type Badge ── */
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px $space-2;
+  border-radius: $radius-full;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  background: $bg-muted;
+  color: $text-muted;
+  border: 1px solid $border-default;
+
+  &.service {
+    background: $color-info-bg;
+    color: $color-info-strong;
+    border-color: $color-info-border;
+  }
+
+  &.non-inv {
+    background: $color-warning-bg;
+    color: $color-warning-strong;
+    border-color: $color-warning-border;
+  }
+}
+
+/* ── Editable Inputs ── */
+.input-qty {
+  width: 80px;
+  padding: 4px $space-2;
+  border: 1px solid $border-default;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-family: $font-family;
+  color: $text-primary;
+  background: $bg-surface;
+  text-align: right;
+  transition: border-color $transition-fast;
+
+  &:focus {
+    border-color: $accent;
+    box-shadow: 0 0 0 2px $accent-subtle;
+    outline: none;
+  }
+
+  &:disabled {
+    background: $bg-muted;
+    color: $text-muted;
+    cursor: not-allowed;
+  }
+}
+
+.input-comments {
+  width: 100%;
+  min-width: 120px;
+  padding: 4px $space-2;
+  border: 1px solid $border-default;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-family: $font-family;
+  color: $text-primary;
+  background: $bg-surface;
+  transition: border-color $transition-fast;
+
+  &::placeholder { color: $text-disabled; }
+
+  &:focus {
+    border-color: $accent;
+    box-shadow: 0 0 0 2px $accent-subtle;
+    outline: none;
+  }
+}
+
+/* ── Action Cell Buttons ── */
+.action-cell {
+  display: flex;
+  gap: $space-1 + 2;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: $radius-md;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all $transition-fast;
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  &.batch {
+    color: $color-info;
+    background: $color-info-bg;
+    border: 1px solid $color-info-border;
+
+    &:hover {
+      background: darken($color-info-bg, 3%);
+      border-color: $color-info;
+      box-shadow: 0 1px 4px rgba(59, 130, 246, 0.15);
+    }
+  }
+
+  &.approve {
+    color: $color-success;
+    background: $color-success-bg;
+    border: 1px solid $color-success-border;
+
+    &:hover {
+      background: darken($color-success-bg, 3%);
+      border-color: $color-success;
+      box-shadow: 0 1px 4px rgba(16, 185, 129, 0.15);
+    }
+  }
+
+  &.reject {
+    color: $color-danger;
+    background: $color-danger-bg;
+    border: 1px solid $color-danger-border;
+
+    &:hover {
+      background: darken($color-danger-bg, 3%);
+      border-color: $color-danger;
+      box-shadow: 0 1px 4px rgba(239, 68, 68, 0.15);
+    }
+  }
+}
+
+/* ── Empty State ── */
+.empty-row {
+  text-align: center;
+  padding: $space-12 $space-5 !important;
+  color: $text-muted;
+
+  .empty-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-lg;
+    background: $bg-muted;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: $space-3;
+
+    i { font-size: 18px; color: $text-faint; }
+  }
+
+  p {
+    margin: 0;
+    font-size: $font-size-secondary;
+    color: $text-muted;
+  }
+}
+
+/* ── Fixed Bottom Bar ── */
+.bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space-3;
+  padding: $space-3 $space-5;
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  margin-top: $space-3;
+  box-shadow: $shadow-sm;
+  flex-shrink: 0;
+}
+
+.btn-assign {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover {
+    border-color: $accent;
+    color: $accent;
+    background: $accent-light;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-approve-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px $space-5;
+  background: $color-success;
+  color: $text-on-dark;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover { background: darken($color-success, 8%); }
+  &:active { transform: scale(0.98); }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+}
+
+.btn-reject-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px $space-5;
+  background: $bg-surface;
+  color: $color-danger;
+  border: 1px solid $color-danger-border;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover {
+    background: $color-danger-bg;
+    border-color: $color-danger;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* ── Modal — matches batch-details-modal pattern ── */
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: $z-modal;
+}
+
+.modal-dialog-wrapper {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: $z-modal + 1;
+  width: 92%;
+  max-width: 600px;
+
+  &.modal-xl {
+    max-width: 900px;
+  }
+}
+
+.modal-content-custom {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-overlay;
+  overflow: hidden;
+
+  .modal-header {
+    background: $bg-muted;
+    padding: $space-3 + 2 $space-4;
+    border-bottom: 1px solid $border-default;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .modal-title {
+      font-size: $font-size-secondary;
+      font-weight: $font-weight-bold;
+      color: $text-primary;
+    }
+
+    .btn-close {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: $radius-sm;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: $text-faint;
+      font-size: 13px;
+      transition: all $transition-fast;
+      &:hover { background: $bg-hover; color: $text-primary; }
+    }
+  }
+
+  .modal-body {
+    padding: $space-4;
+
+    table {
+      font-size: $font-size-micro;
+      width: 100%;
+      border-collapse: collapse;
+
+      th {
+        font-size: $font-size-nano;
+        font-weight: $font-weight-bold;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: $text-secondary;
+        background: $bg-muted;
+        padding: $space-2 $space-3;
+        border-bottom: 1px solid $border-default;
+      }
+
+      td {
+        padding: $space-2 $space-3;
+        vertical-align: middle;
+        border-bottom: 1px solid $border-light;
+      }
+    }
+  }
+
+  .modal-footer {
+    padding: $space-3 $space-4;
+    border-top: 1px solid $border-default;
+    display: flex;
+    justify-content: flex-end;
+    gap: $space-2;
+  }
+}
+
+/* ── Modal Buttons ── */
+.btn-secondary {
+  padding: 7px $space-4;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  background: $bg-surface;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+  cursor: pointer;
+  font-family: $font-family;
+  transition: all $transition-fast;
+  &:hover { background: $bg-hover; border-color: $border-strong; }
+}
+
+.btn-submit {
+  padding: 7px $space-5;
+  background: $accent;
+  color: $text-on-dark;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  font-family: $font-family;
+  transition: all $transition-fast;
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  text-decoration: none;
+  &:hover { background: $accent-hover; }
+  &:active { transform: scale(0.98); }
+}
+
+/* ── Indent View Modal — Info Grid ── */
+.view-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-8;
+  color: $text-muted;
+  font-size: $font-size-secondary;
+}
+
+.view-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: $space-4;
+  padding-bottom: $space-4;
+  border-bottom: 1px solid $border-light;
+}
+
+.view-info-item {
+  label {
+    display: block;
+    font-size: $font-size-nano;
+    font-weight: $font-weight-semibold;
+    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: $space-1;
+  }
+
+  span {
+    font-size: $font-size-secondary;
+    font-weight: $font-weight-medium;
+    color: $text-primary;
+  }
+}
+
+/* ── Status badge variants for view modal ── */
+.status-badge {
+  &.approved, &.complete {
+    background: $color-success-bg;
+    color: $color-success-strong;
+    border: 1px solid $color-success-border;
+  }
+  &.pending, &.submitted {
+    background: $color-warning-bg;
+    color: $color-warning-strong;
+    border: 1px solid $color-warning-border;
+  }
+  &.draft, &.open {
+    background: $bg-muted;
+    color: $text-muted;
+    border: 1px solid $border-default;
+  }
+  &.rejected {
+    background: $color-danger-bg;
+    color: $color-danger-strong;
+    border: 1px solid $color-danger-border;
+  }
+}
+
+/* ── Spin Animation ── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin .7s linear infinite; display: inline-block; }
+
+/* ── Responsive ── */
+@media (max-width: $bp-mobile) {
+  .filter-row {
+    flex-direction: column;
+    gap: $space-3;
+  }
+
+  .filter-group.filter-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .page-header-right {
+    flex-wrap: wrap;
+  }
+
+  .bottom-bar {
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+
+  .view-info-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

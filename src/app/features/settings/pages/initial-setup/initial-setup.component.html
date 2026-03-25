@@ -1,0 +1,117 @@
+<!-- Initial Setup — matches Blazor InitialSetup.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Initial Setup</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Initial Setup</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ─── Progress Summary Bar ─── -->
+@if (!isLoading && setupItems.length > 0) {
+<div class="is-summary-bar" [class.all-done]="overallComplete">
+  <div class="is-summary-stats">
+    <div class="is-stat">
+      <span class="is-stat-num done">{{ completedCount }}</span>
+      <span class="is-stat-label">Completed</span>
+    </div>
+    <div class="is-stat-divider"></div>
+    <div class="is-stat">
+      <span class="is-stat-num pend">{{ pendingCount }}</span>
+      <span class="is-stat-label">Pending</span>
+    </div>
+    <div class="is-stat-divider"></div>
+    <div class="is-stat">
+      <span class="is-stat-num total">{{ setupItems.length }}</span>
+      <span class="is-stat-label">Total Steps</span>
+    </div>
+  </div>
+
+  <div class="is-progress-group">
+    <div class="is-progress-track">
+      <div class="is-progress-fill" [style.width.%]="progressPercent"></div>
+    </div>
+    <span class="is-progress-label">{{ progressPercent }}% Complete</span>
+  </div>
+
+  @if (overallComplete) {
+  <div class="is-all-done-badge">
+    <i class="bi bi-check-circle-fill"></i>
+    Setup Complete
+  </div>
+  }
+</div>
+}
+
+<!-- ─── Setup Table Card ─── -->
+<div class="is-card">
+
+  @if (isLoading) {
+  <div class="is-loader">
+    <div class="is-spinner"></div>
+    <span>Loading setup items…</span>
+  </div>
+
+  } @else if (!setupItems.length) {
+  <div class="is-empty">
+    <div class="is-empty-icon"><i class="bi bi-clipboard-check"></i></div>
+    <p>No setup items found for this account.</p>
+  </div>
+
+  } @else {
+  <div class="is-table-wrap">
+    <table class="is-table">
+      <thead>
+        <tr>
+          <th class="th-seq">#</th>
+          <th class="th-name">Setup Item</th>
+          <th class="th-desc">Description</th>
+          <th class="th-status">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of setupItems; track item.id) {
+        <tr [class.row-done]="item.status" [class.row-pend]="!item.status">
+
+          <td class="td-seq">{{ item.sequenceId }}</td>
+
+          <td class="td-name">
+            @if (item.pageUrl) {
+            <a class="item-link" [class.link-done]="item.status" [class.link-pend]="!item.status"
+              [routerLink]="item.pageUrl">
+              <i class="bi item-icon"
+                [class.bi-check-circle-fill]="item.status"
+                [class.bi-arrow-right-circle]="!item.status"></i>
+              {{ item.setupName }}
+            </a>
+            } @else {
+            <span class="item-plain" [class.plain-pend]="!item.status">
+              {{ item.setupName }}
+            </span>
+            }
+          </td>
+
+          <td class="td-desc">{{ item.setupDescription }}</td>
+
+          <td class="td-status">
+            @if (item.status) {
+            <span class="status-badge badge-done">
+              <i class="bi bi-check-circle-fill"></i> Completed
+            </span>
+            } @else {
+            <span class="status-badge badge-pend">
+              <i class="bi bi-clock-history"></i> Pending
+            </span>
+            }
+          </td>
+
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+
+</div>

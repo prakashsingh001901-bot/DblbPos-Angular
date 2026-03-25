@@ -1,0 +1,80 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>User Warehouse Mapping</h4>
+  </div>
+</div>
+
+<div class="uwm-card">
+  <!-- Email dropdown (searchable) -->
+  <div class="uwm-filter-row">
+    <div class="uwm-field">
+      <label class="uwm-label">Email List</label>
+      <app-searchable-select
+        [options]="users"
+        valueField="email"
+        labelField="email"
+        placeholder="Select Email"
+        [(ngModel)]="selectedEmail"
+        (ngModelChange)="onEmailChange()">
+      </app-searchable-select>
+    </div>
+  </div>
+
+  <!-- Loading indicator -->
+  <div *ngIf="isLoading" class="uwm-loading">
+    <div class="spinner-border text-primary spinner-border-sm" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Two-panel layout when user is selected -->
+  <div class="uwm-panels" *ngIf="selectedEmail && !isLoading">
+    <!-- Left panel: All Warehouses (available) -->
+    <div class="uwm-panel">
+      <h6 class="uwm-panel-title">All Warehouses</h6>
+      <ul class="uwm-list">
+        <li class="uwm-list-item" *ngFor="let wh of allWarehouses">
+          <span class="uwm-wh-name">{{ wh.name }}</span>
+          <button class="uwm-btn uwm-btn-add"
+                  [disabled]="isSaving"
+                  (click)="addWarehouse(wh)">
+            Add
+          </button>
+        </li>
+        <li class="uwm-list-empty" *ngIf="allWarehouses.length === 0">
+          No available warehouses
+        </li>
+      </ul>
+    </div>
+
+    <!-- Right panel: Selected Warehouses (assigned) -->
+    <div class="uwm-panel">
+      <h6 class="uwm-panel-title">Selected Warehouses</h6>
+      <ul class="uwm-list">
+        <li class="uwm-list-item" *ngFor="let wh of selectedWarehouses"
+            [class.default-warehouse]="wh.isDefault">
+          <div class="uwm-wh-info">
+            <span class="uwm-wh-name">{{ wh.name }}</span>
+            <span class="uwm-badge-default" *ngIf="wh.isDefault">Default</span>
+          </div>
+          <div class="uwm-actions">
+            <button class="uwm-btn uwm-btn-default"
+                    *ngIf="!wh.isDefault"
+                    [disabled]="isSaving"
+                    (click)="setAsDefault(wh)">
+              Make Default
+            </button>
+            <button class="uwm-btn uwm-btn-remove"
+                    [disabled]="isSaving"
+                    (click)="removeWarehouse(wh)">
+              Remove
+            </button>
+          </div>
+        </li>
+        <li class="uwm-list-empty" *ngIf="selectedWarehouses.length === 0">
+          No warehouses assigned
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,54 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Employee Missed Attendance</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Employee Missed Attendance</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add</button>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tab-strip">
+  <button class="tab-btn" [class.active]="activeTab === 'requested'" (click)="switchTab('requested')">
+    <i class="bi bi-send"></i> Requested
+  </button>
+  <button class="tab-btn" [class.active]="activeTab === 'assigned'" (click)="switchTab('assigned')">
+    <i class="bi bi-person-check"></i> Assigned
+  </button>
+</div>
+
+<!-- Requested Grid -->
+<div class="grid-card" *ngIf="activeTab === 'requested'">
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width:100%;height:100%;"
+      [rowData]="requestedData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReadyRequested($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Assigned Grid -->
+<div class="grid-card" *ngIf="activeTab === 'assigned'">
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width:100%;height:100%;"
+      [rowData]="assignedData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReadyAssigned($event)">
+    </ag-grid-angular>
+  </div>
+</div>

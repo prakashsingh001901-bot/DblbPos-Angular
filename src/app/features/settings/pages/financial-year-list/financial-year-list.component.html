@@ -1,0 +1,96 @@
+<!-- Financial Year List — matches Blazor FinancialYearList.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Financial Year</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Financial Year</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add</button>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- ─── Add / Edit Modal ─── -->
+@if (showModal) {
+<div class="modal-backdrop-overlay" (click)="closeModal()">
+  <div class="modal-dialog wide" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>{{ modalTitle }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <!-- Row 1: From / To -->
+      <div class="form-row">
+        <div class="form-group half">
+          <label>From Date <span class="required">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="model.fromDate" (ngModelChange)="onFromDateChange()" />
+        </div>
+        <div class="form-group half">
+          <label>To Date <span class="required">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="model.toDate" (ngModelChange)="onToDateChange()" />
+        </div>
+      </div>
+
+      <!-- Row 2: Q1 / Q2 -->
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Q1 Start Date <span class="required">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="model.q1StartDate" />
+        </div>
+        <div class="form-group half">
+          <label>Q2 Start Date <span class="required">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="model.q2StartDate" />
+        </div>
+      </div>
+
+      <!-- Row 3: Q3 / Q4 -->
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Q3 Start Date <span class="required">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="model.q3StartDate" />
+        </div>
+        <div class="form-group half">
+          <label>Q4 Start Date <span class="required">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="model.q4StartDate" />
+        </div>
+      </div>
+
+      <!-- Row 4: Half Year Start -->
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Half Year Start Date <span class="required">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="model.halfYearStartDate" />
+        </div>
+        <div class="form-group half">
+          <label>Fiscal Year <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.fiscalYear" placeholder="e.g. 2025-26" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        @if (!isSaving) { <span>Save</span> }
+        @if (isSaving) { <span><i class="bi bi-arrow-repeat spin"></i> Saving...</span> }
+      </button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+}

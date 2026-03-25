@@ -1,0 +1,166 @@
+<div class="content" *ngIf="!isLoading; else loadingTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>{{ pageTitle }}</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/payroll/employee-leaveApplicationList">Leave Application</a></li>
+        <li class="breadcrumb-item active">{{ pageTitle }}</li>
+      </ol>
+    </div>
+    <div class="page-header-right" *ngIf="!isNewMode && status">
+      <span class="status-badge" [class]="'status-badge ' + statusClass">{{ status }}</span>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <!-- ── Employee & Manager Info ── -->
+    <div class="row">
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Employee</label>
+          <input type="text" class="form-control" [value]="employee?.employeeWithEmpId || ''" readonly />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Manager</label>
+          <input type="text" class="form-control" [value]="employee?.managerWithEmpId || 'N/A'" readonly />
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider" />
+
+    <!-- ── Leave Details ── -->
+    <div class="row">
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Leave Type <span class="text-danger" *ngIf="isNewMode">*</span></label>
+          <app-searchable-select
+            *ngIf="isNewMode"
+            [options]="leaveTypeOptions"
+            [(ngModel)]="leaveTypeId"
+            placeholder="Select Leave Type"
+            (ngModelChange)="onLeaveTypeChange()">
+          </app-searchable-select>
+          <input *ngIf="!isNewMode" type="text" class="form-control"
+            [value]="leaveTypeName"
+            readonly />
+        </div>
+      </div>
+      <div class="col-lg-2 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Start Date <span class="text-danger" *ngIf="isNewMode">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="startDate"
+            (change)="onStartDateChange()" [disabled]="isReadOnly || isManagerMode" />
+        </div>
+      </div>
+      <div class="col-lg-2 col-sm-6 col-12">
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" class="form-control" [(ngModel)]="endDate"
+            (change)="onEndDateChange()" [disabled]="isReadOnly || isManagerMode || isHalfDay" />
+        </div>
+      </div>
+      <div class="col-lg-2 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Total Days</label>
+          <input type="text" class="form-control" [value]="totalDays" readonly />
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Half Day</label>
+          <div class="half-day-toggle" [class.active]="isHalfDay" [class.disabled]="isReadOnly || isManagerMode"
+            (click)="toggleHalfDay()">
+            <div class="toggle-track">
+              <div class="toggle-thumb"></div>
+            </div>
+            <span class="toggle-label">{{ isHalfDay ? 'Yes' : 'No' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Unpaid Leave Badge ── -->
+    <div class="row" *ngIf="isUnpaidLeave">
+      <div class="col-12">
+        <div class="unpaid-badge"><i class="bi bi-exclamation-triangle"></i> This is an unpaid leave type</div>
+      </div>
+    </div>
+
+    <hr class="section-divider" />
+
+    <!-- ── Reason ── -->
+    <div class="row">
+      <div class="col-lg-6 col-12">
+        <div class="form-group">
+          <label>Reason <span class="text-danger" *ngIf="isNewMode">*</span></label>
+          <textarea class="form-control" [(ngModel)]="reason" rows="3"
+            [disabled]="isReadOnly || isManagerMode"
+            placeholder="Enter reason for leave..."></textarea>
+        </div>
+      </div>
+      <div class="col-lg-6 col-12" *ngIf="!isNewMode">
+        <div class="form-group">
+          <label>Manager Reason</label>
+          <textarea class="form-control" [value]="managerReason" rows="3" readonly
+            placeholder="No manager comments yet"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Actions ── -->
+    <div class="form-actions">
+      <ng-container *ngIf="isNewMode">
+        <button class="btn-save" (click)="save()" [disabled]="isSaving">
+          <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
+          Submit Leave
+        </button>
+      </ng-container>
+      <ng-container *ngIf="isManagerMode && status === 'Pending'">
+        <button class="btn-approve" (click)="approveLeave()" [disabled]="isSaving">
+          <i class="bi bi-check-circle"></i> Approve
+        </button>
+        <button class="btn-reject" (click)="openRejectModal()" [disabled]="isSaving">
+          <i class="bi bi-x-circle"></i> Reject
+        </button>
+      </ng-container>
+      <a routerLink="/app/payroll/employee-leaveApplicationList" class="btn-cancel">
+        {{ isNewMode ? 'Cancel' : 'Back to List' }}
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ── Reject Modal ── -->
+<div class="modal-backdrop-overlay" [class.visible]="showRejectModal" *ngIf="showRejectModal">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Reject Leave</h5>
+      <button class="modal-close" (click)="cancelReject()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Rejection Reason <span class="required">*</span></label>
+        <textarea class="form-control" [(ngModel)]="rejectReason" rows="3"
+          placeholder="Enter reason for rejection..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save btn-reject-modal" (click)="confirmReject()" [disabled]="isSaving">
+        <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
+        Reject
+      </button>
+      <button class="btn-cancel" (click)="cancelReject()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="page-loader">
+    <div class="loader-spinner"></div>
+    <p>Loading...</p>
+  </div>
+</ng-template>

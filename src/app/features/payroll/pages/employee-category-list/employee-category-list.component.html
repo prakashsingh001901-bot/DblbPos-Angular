@@ -1,0 +1,135 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Employee Categories</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Category Master</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add</button>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width:100%;height:100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h5>{{ modalTitle }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Name <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.name" />
+        </div>
+        <div class="form-group half">
+          <label>Code <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.code" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="model.isActive" />
+          <span>Active</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="!isSaving">Save</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Confirm Delete</h5>
+      <button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete this category?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting">Yes, Delete</span>
+        <span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i></span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>
+
+<!-- Leave Rules Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showLeaveModal" *ngIf="showLeaveModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>{{ leaveModalTitle }}</h5>
+      <button class="modal-close" (click)="closeLeaveModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="isLoadingLeaveRules" class="leave-loading">
+        <div class="loader-spinner-sm"></div>
+        <span>Loading leave rules...</span>
+      </div>
+
+      <div *ngIf="!isLoadingLeaveRules && leaveRules.length === 0" class="leave-empty">
+        <i class="bi bi-inbox"></i>
+        <p>No leave rules found for this category.</p>
+      </div>
+
+      <div class="table-responsive" *ngIf="!isLoadingLeaveRules && leaveRules.length > 0">
+        <table class="leave-rules-table">
+          <thead>
+            <tr>
+              <th class="col-sr">#</th>
+              <th>Leave Type</th>
+              <th class="col-num">Entitlement Days</th>
+              <th class="col-num">Carry Forward Days</th>
+              <th class="col-num">Max Balance</th>
+              <th class="col-active">Active</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let rule of leaveRules; let i = index">
+              <td class="col-sr">{{ i + 1 }}</td>
+              <td>{{ rule.leaveTypeName }}</td>
+              <td class="col-num">{{ rule.entitlementDays }}</td>
+              <td class="col-num">{{ rule.carryForwardDays }}</td>
+              <td class="col-num">{{ rule.maxBalance }}</td>
+              <td class="col-active">
+                <span class="status-badge" [class.active]="rule.isActive" [class.inactive]="!rule.isActive">
+                  {{ rule.isActive ? 'Yes' : 'No' }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeLeaveModal()">Close</button>
+    </div>
+  </div>
+</div>

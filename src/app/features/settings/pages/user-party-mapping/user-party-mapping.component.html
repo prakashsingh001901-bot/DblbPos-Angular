@@ -1,0 +1,143 @@
+<!-- Page Header -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>User Party Mapping</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">User Party Mapping</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-filter" (click)="toggleFilters()">
+      <i class="bi bi-funnel"></i>
+      <span>Filters</span>
+      @if (showFilters) { <i class="bi bi-x filter-close-icon"></i> }
+    </button>
+    <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add Mapping</button>
+  </div>
+</div>
+
+<!-- Filter Panel -->
+@if (showFilters) {
+<div class="filter-panel">
+  <div class="filter-panel-header"><i class="bi bi-sliders2"></i><span>Filter Options</span></div>
+  <div class="filter-panel-body">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>From Date</label>
+        <input type="date" class="form-control" [(ngModel)]="filterFromDate" />
+      </div>
+      <div class="filter-group">
+        <label>To Date</label>
+        <input type="date" class="form-control" [(ngModel)]="filterToDate" />
+      </div>
+      <div class="filter-group">
+        <label>Party Type</label>
+        <app-searchable-select
+          [options]="partyTypeOptions"
+          [(ngModel)]="filterPartyType"
+          (ngModelChange)="onFilterPartyTypeChange($event)"
+          placeholder="Choose">
+        </app-searchable-select>
+      </div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>Party No</label>
+        <app-searchable-select
+          [options]="filterPartyOptions"
+          [(ngModel)]="filterPartyId"
+          placeholder="Choose">
+        </app-searchable-select>
+      </div>
+      <div class="filter-group">
+        <label>Email</label>
+        <app-searchable-select
+          [options]="userEmailOptions"
+          [(ngModel)]="filterEmail"
+          placeholder="Choose">
+        </app-searchable-select>
+      </div>
+      <div class="filter-group">
+        <label>Active</label>
+        <app-searchable-select
+          [options]="activeOptions"
+          [(ngModel)]="filterIsActive"
+          placeholder="Choose">
+        </app-searchable-select>
+      </div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-group filter-actions">
+        <button class="btn-reset" (click)="onReset()"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+        <button class="btn-search" (click)="onSearch()"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Grid -->
+<div class="grid-card"><div class="grid-wrapper">
+  <ag-grid-angular [loading]="isLoading" class="ag-theme-quartz" style="width:100%;height:100%;"
+    [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
+    [gridOptions]="gridOptions" (gridReady)="onGridReady($event)">
+  </ag-grid-angular>
+</div></div>
+
+<!-- Modal -->
+@if (showModal) {
+<div class="modal-backdrop-overlay" (click)="closeModal()">
+  <div class="modal-dialog wide" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>{{ modalTitle }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Email <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="userEmailOptions"
+            [(ngModel)]="model.userEmail"
+            placeholder="Select email">
+          </app-searchable-select>
+        </div>
+        <div class="form-group half">
+          <label>Party Type <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="partyTypeOptions"
+            [(ngModel)]="model.partyType"
+            (ngModelChange)="onModalPartyTypeChange($event)"
+            placeholder="Select Party Type">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Party <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="modalPartyOptions"
+            [(ngModel)]="model.partyId"
+            placeholder="Select Party">
+          </app-searchable-select>
+        </div>
+        <div class="form-group half">
+          <label>&nbsp;</label>
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.isActive" />
+            Is Active
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        @if (isSaving) { <span class="spinner-border spinner-border-sm me-1"></span> }
+        Save
+      </button>
+      <button class="btn-cancel" (click)="closeModal()" [disabled]="isSaving">Cancel</button>
+    </div>
+  </div>
+</div>
+}

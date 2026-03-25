@@ -1,0 +1,59 @@
+<!-- Import Barcodes — matches Blazor ImportBarcode.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Import Barcode</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Import Barcode</li>
+    </ol>
+  </div>
+</div>
+
+<div class="import-card">
+  <div class="import-body">
+    <div class="row-split">
+      <!-- Left: Instructions -->
+      <div class="col-info">
+        <div class="info-box">
+          <p>Import barcodes in bulk from an Excel file. Your file should match the template format. Download the sample sheet, fill in your barcode details, and upload. <strong>Barcode No</strong> and <strong>SKU No</strong> are mandatory.</p>
+          <h5>Excel Sample</h5>
+          <button class="btn-action" (click)="downloadTemplate()"><i class="bi bi-download"></i> Download Template</button>
+        </div>
+      </div>
+      <!-- Right: Upload & Results -->
+      <div class="col-upload">
+        <label class="btn-action upload-label">
+          <i class="bi bi-file-earmark-arrow-up"></i> Choose Excel File
+          <input type="file" accept=".xlsx,.xls" (change)="onExcelUpload($event)" hidden />
+        </label>
+
+        <p class="status-msg" *ngIf="statusMessage">{{ statusMessage }}</p>
+        <ul class="error-list" *ngIf="errors.length > 0">
+          <li *ngFor="let err of errors">{{ err }}</li>
+        </ul>
+
+        <div class="table-wrapper" *ngIf="hasData">
+          <table class="import-table">
+            <thead><tr><th *ngFor="let col of columns">{{ col }}</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let row of rows">
+                <td *ngFor="let col of columns">{{ row[col] }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="action-bar" *ngIf="hasData && !invalidColumns">
+          <button class="btn-footer primary" (click)="save()" [disabled]="isProcessing">
+            <span *ngIf="!isProcessing">Save</span>
+            <span *ngIf="isProcessing"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+          </button>
+          <button class="btn-footer" (click)="clear()">Clear</button>
+        </div>
+        <div class="action-bar" *ngIf="invalidColumns">
+          <button class="btn-footer" (click)="clear()">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

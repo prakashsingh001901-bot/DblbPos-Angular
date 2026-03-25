@@ -1,0 +1,19 @@
+@import 'master-list';
+
+.form-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+
+  .half {
+    flex: 1;
+  }
+
+  .quarter {
+    flex: 1;
+  }
+
+  .quarter-small {
+    flex: 0 0 80px;
+  }
+}

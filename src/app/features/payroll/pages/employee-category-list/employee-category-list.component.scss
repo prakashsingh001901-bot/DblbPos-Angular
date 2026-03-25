@@ -1,0 +1,156 @@
+@import 'master-list';
+
+/* ── Checkbox toggle in grid ── */
+.toggle-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.toggle-checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: $accent;
+}
+
+/* ── Checkbox label in modal ── */
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  cursor: pointer;
+  font-size: $font-size-secondary;
+  color: $text-primary;
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: $accent;
+    cursor: pointer;
+  }
+}
+
+/* ── Info action button ── */
+.btn-icon.info {
+  color: $accent;
+  &:hover { color: darken($accent, 10%); }
+}
+
+/* ── Wide modal (for Leave Rules) ── */
+.modal-dialog.wide {
+  max-width: 700px;
+}
+
+/* ── Leave loading / empty ── */
+.leave-loading {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-4;
+  color: $text-muted;
+  font-size: $font-size-secondary;
+}
+
+.loader-spinner-sm {
+  width: 18px;
+  height: 18px;
+  border: 2px solid $border-default;
+  border-top-color: $accent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+.leave-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $space-6 $space-4;
+  color: $text-muted;
+  text-align: center;
+
+  i {
+    font-size: 32px;
+    margin-bottom: $space-2;
+    opacity: 0.4;
+  }
+
+  p {
+    font-size: $font-size-secondary;
+    margin: 0;
+  }
+}
+
+/* ── Leave Rules Table ── */
+.leave-rules-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  overflow: hidden;
+
+  thead tr {
+    background: #F3F2F7;
+  }
+
+  th {
+    font-size: $font-size-micro;
+    font-weight: $font-weight-semibold;
+    color: #5E5873;
+    padding: 8px 10px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid $border-default;
+  }
+
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid $border-light;
+    vertical-align: middle;
+    font-size: $font-size-micro;
+  }
+
+  tbody tr:hover {
+    background: $bg-hover;
+  }
+
+  .col-sr {
+    width: 40px;
+    text-align: center;
+    color: $text-muted;
+  }
+
+  .col-num {
+    width: 130px;
+    text-align: right;
+  }
+
+  .col-active {
+    width: 80px;
+    text-align: center;
+  }
+}
+
+/* ── Status Badge ── */
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: $radius-lg;
+  font-size: 11px;
+  font-weight: $font-weight-medium;
+
+  &.active {
+    background: #E8F5E9;
+    color: #2E7D32;
+  }
+
+  &.inactive {
+    background: #FFEBEE;
+    color: #C62828;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,252 @@
+@import 'master-list';
+
+/* ── Filter button ── */
+.btn-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover {
+    border-color: $border-strong;
+    color: $text-primary;
+    background: $bg-hover;
+  }
+
+  .filter-close-icon {
+    font-size: 14px;
+    color: $color-danger;
+    margin-left: 2px;
+  }
+}
+
+/* ── Export button ── */
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover {
+    border-color: $color-success;
+    color: $color-success;
+    background: $color-success-bg;
+  }
+}
+
+/* ── Filter Panel ── */
+.filter-panel {
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  margin-bottom: $space-3;
+  box-shadow: $shadow-xs;
+  overflow: hidden;
+  flex-shrink: 0;
+  animation: filterSlideIn 0.15s ease forwards;
+}
+
+@keyframes filterSlideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.filter-panel-header {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2 $space-4;
+  background: $bg-muted;
+  border-bottom: 1px solid $border-default;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  i { font-size: 13px; color: $text-faint; }
+}
+
+.filter-panel-body {
+  padding: $space-4;
+}
+
+.filter-row {
+  display: flex;
+  gap: $space-4;
+  margin-bottom: $space-3;
+
+  &:last-child { margin-bottom: 0; }
+}
+
+.filter-group {
+  flex: 1;
+  min-width: 0;
+
+  label {
+    display: block;
+    font-size: $font-size-micro;
+    font-weight: $font-weight-medium;
+    color: $text-secondary;
+    margin-bottom: $space-1;
+  }
+
+  app-searchable-select {
+    display: block;
+    width: 100%;
+    ::ng-deep .ss-trigger {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: $font-size-secondary;
+      border: 1px solid $border-strong;
+      border-radius: $radius-sm;
+    }
+  }
+
+  &.filter-actions {
+    display: flex;
+    align-items: flex-end;
+    gap: $space-2;
+    flex: 0 0 auto;
+  }
+}
+
+.btn-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+  white-space: nowrap;
+
+  &:hover {
+    background: $bg-hover;
+    border-color: $border-strong;
+  }
+}
+
+.btn-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px $space-5;
+  background: $accent;
+  color: $text-on-dark;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+  white-space: nowrap;
+
+  &:hover { background: $accent-hover; }
+  &:active { transform: scale(0.98); }
+}
+
+/* ── Status badges ── */
+.status-active {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: $radius-full;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  background: $color-success-bg;
+  color: $color-success;
+}
+
+.status-inactive {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: $radius-full;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  background: $color-danger-bg;
+  color: $color-danger;
+}
+
+/* ── Action Dropdown ── */
+.action-dropdown-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: $z-dropdown;
+  background: transparent;
+}
+
+.action-dropdown {
+  position: fixed;
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-lg;
+  min-width: 200px;
+  max-width: 260px;
+  padding: $space-1 0;
+  z-index: $z-dropdown + 1;
+  animation: dropdownFade 0.1s ease forwards;
+}
+
+@keyframes dropdownFade {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2 $space-4;
+  font-size: $font-size-secondary;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all $transition-fast;
+  text-decoration: none;
+  white-space: nowrap;
+
+  i { font-size: 14px; width: 16px; text-align: center; color: $text-faint; }
+
+  &:hover {
+    background: $bg-hover;
+    color: $text-primary;
+    i { color: $text-primary; }
+  }
+
+  &.text-danger {
+    color: $color-danger;
+    i { color: $color-danger; }
+    &:hover { background: $color-danger-bg; }
+  }
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: $border-light;
+  margin: $space-1 0;
+}

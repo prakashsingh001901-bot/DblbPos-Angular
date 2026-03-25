@@ -1,0 +1,684 @@
+<!-- Warehouse List -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Warehouse</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Warehouse</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-ghost" (click)="exportExcel()"><i class="bi bi-file-earmark-arrow-down"></i> Excel</button>
+    <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add</button>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- ═══ Add / Edit Modal ═══ -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog wh-modal">
+    <div class="modal-header">
+      <h5>{{ modalTitle }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+
+      <!-- ── 1. General ── -->
+      <div class="wh-accordion">
+        <button class="wh-accordion-toggle" (click)="toggleAccordion('general')" type="button">
+          <i class="bi" [ngClass]="accordionState['general'] ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+          <strong>General</strong>
+        </button>
+        <div class="wh-accordion-body" *ngIf="accordionState['general']">
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label>Name <span class="required">*</span></label>
+              <input type="text" class="form-control" [(ngModel)]="model.name" />
+            </div>
+            <div class="form-group quarter">
+              <label>Mobile</label>
+              <input type="text" class="form-control" [(ngModel)]="model.mobile" />
+            </div>
+            <div class="form-group quarter">
+              <label>Email</label>
+              <input type="text" class="form-control" [(ngModel)]="model.email" />
+            </div>
+            <div class="form-group quarter">
+              <label>Country</label>
+              <input type="text" class="form-control" [(ngModel)]="model.country" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Address</label>
+              <textarea class="form-control" [(ngModel)]="model.address" rows="3" placeholder="Enter your address"></textarea>
+            </div>
+            <div class="form-group quarter">
+              <label>City</label>
+              <input type="text" class="form-control" [(ngModel)]="model.city" />
+            </div>
+            <div class="form-group quarter">
+              <label>Parent Warehouse</label>
+              <select class="form-control" [(ngModel)]="model.parentWarehouseId">
+                <option [ngValue]="0">--Select--</option>
+                <option *ngFor="let w of rowData" [ngValue]="w.warehouseId">{{ w.name }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 2. Lat / Long Info ── -->
+      <div class="wh-accordion">
+        <button class="wh-accordion-toggle" (click)="toggleAccordion('latlong')" type="button">
+          <i class="bi" [ngClass]="accordionState['latlong'] ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+          <strong>Lat / Long Info</strong>
+        </button>
+        <div class="wh-accordion-body" *ngIf="accordionState['latlong']">
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label>Latitude</label>
+              <input type="text" class="form-control" [value]="model.latitude" readonly />
+            </div>
+            <div class="form-group quarter">
+              <label>Longitude</label>
+              <input type="text" class="form-control" [value]="model.longitude" readonly />
+            </div>
+            <div class="form-group half">
+              <label>Location Name</label>
+              <input type="text" class="form-control" [value]="model.latLongLocation" readonly />
+            </div>
+          </div>
+          <button type="button" class="btn-add" style="margin-top:4px;" (click)="fetchCurrentLocation()">
+            <i class="bi bi-geo-alt"></i> Fetch Current Location
+          </button>
+        </div>
+      </div>
+
+      <!-- ── 3. Finance ── -->
+      <div class="wh-accordion">
+        <button class="wh-accordion-toggle" (click)="toggleAccordion('finance')" type="button">
+          <i class="bi" [ngClass]="accordionState['finance'] ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+          <strong>Finance</strong>
+        </button>
+        <div class="wh-accordion-body" *ngIf="accordionState['finance']">
+          <!-- Row 1 -->
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label>Default Customer (POS) <span class="required">*</span></label>
+              <select class="form-control" [(ngModel)]="model.defaultCustomerLedgerId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of customerLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Default Cash Ledger <span class="required">*</span></label>
+              <select class="form-control" [(ngModel)]="model.defaultCashLedgerId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of cashLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Duties & Taxes <span class="required">*</span></label>
+              <select class="form-control" [(ngModel)]="model.dutiesTaxes">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of dutiesAndTaxesLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Advance Payment Account <span class="required">*</span></label>
+              <select class="form-control" [(ngModel)]="model.advancePaymentAccount">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of advancePaymentLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+          </div>
+          <!-- Row 2 -->
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label>Salary Account <span class="required">*</span></label>
+              <select class="form-control" [(ngModel)]="model.salaryAccount">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of salaryLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Sales Account <span class="required">*</span></label>
+              <select class="form-control" [(ngModel)]="model.salesAccount">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of salesAccountLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Purchase Account <span class="required">*</span></label>
+              <select class="form-control" [(ngModel)]="model.purchaseAccount">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of purchaseAccountLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Round Off Ledger</label>
+              <select class="form-control" [(ngModel)]="model.roundOffLedgerId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of roundOffLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+          </div>
+          <!-- Row 3 -->
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label>TDS Ledger</label>
+              <select class="form-control" [(ngModel)]="model.tdsLedgerId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of dutiesAndTaxesLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>TCS Ledger</label>
+              <select class="form-control" [(ngModel)]="model.tcsLedgerId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of dutiesAndTaxesLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Tax Area</label>
+              <select class="form-control" [(ngModel)]="selectedTaxAreaId" (ngModelChange)="onTaxAreaChanged()">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let t of taxAreaList" [ngValue]="t.id">{{ t.taxArea }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Tax Reg No</label>
+              <input type="text" class="form-control" [(ngModel)]="model.taxRegNo" />
+            </div>
+          </div>
+          <!-- Row 4 -->
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label>Reference No 1</label>
+              <input type="text" class="form-control" [(ngModel)]="model.referenceNo1" />
+            </div>
+            <div class="form-group quarter">
+              <label>Reference No 2</label>
+              <input type="text" class="form-control" [(ngModel)]="model.referenceNo2" />
+            </div>
+            <div class="form-group quarter">
+              <label>Tax Charge Ledger</label>
+              <select class="form-control" [(ngModel)]="model.taxChargeLedgerId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of dutiesAndTaxesLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>TDS Charge Ledger</label>
+              <select class="form-control" [(ngModel)]="model.tdsChargeLedgerId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of dutiesAndTaxesLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+          </div>
+          <!-- Row 5 -->
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label>TCS Charge Ledger</label>
+              <select class="form-control" [(ngModel)]="model.tcsChargeLedgerId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of dutiesAndTaxesLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Transfer Receive Ledger</label>
+              <select class="form-control" [(ngModel)]="model.transferReceiveLedgerId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of dutiesAndTaxesLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Transfer Ship Ledger</label>
+              <select class="form-control" [(ngModel)]="model.transferShipLedgerId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let l of dutiesAndTaxesLedgers" [ngValue]="l.ledgerId">{{ l.ledgerName }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.enableTransferLedger" /> Enable Transfer Ledger
+              </label>
+            </div>
+          </div>
+          <!-- Row 6: Checkboxes -->
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.isDirectPrint" /> Invoice Direct Print
+              </label>
+            </div>
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.isAdvanceTax" /> Advance Tax
+              </label>
+            </div>
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.isSalesAnnexurePrint" /> Sales Annexure Print
+              </label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.isPurchaseTolerance" /> Purchase Tolerance
+              </label>
+            </div>
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.isContractApplicable" /> Contract Applicable
+              </label>
+            </div>
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.enableFinancialProductPosting" /> Financial Product Posting
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 4. Warehouse Policy ── -->
+      <div class="wh-accordion">
+        <button class="wh-accordion-toggle" (click)="toggleAccordion('policy')" type="button">
+          <i class="bi" [ngClass]="accordionState['policy'] ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+          <strong>Warehouse Policy</strong>
+        </button>
+        <div class="wh-accordion-body" *ngIf="accordionState['policy']">
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label>Default Lead Flow</label>
+              <select class="form-control" [(ngModel)]="model.defaultLeadFlowId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let f of flowDetails" [ngValue]="f.id">{{ f.code }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Default Sales Team</label>
+              <select class="form-control" [(ngModel)]="model.defaultSalesTeamId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let t of activeSalesTeams" [ngValue]="t.id">{{ t.name }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Default Sale Person</label>
+              <select class="form-control" [(ngModel)]="model.defaultSalePersonId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let p of salePersons" [ngValue]="p.id">{{ p.name }}</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label>Default Purchase Person</label>
+              <select class="form-control" [(ngModel)]="model.defaultPurchasePersonId">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let p of purchasePersons" [ngValue]="p.id">{{ p.name }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.enableSalesBillShipAddress" /> Enable Sales Bill-Ship Address
+              </label>
+            </div>
+            <div class="form-group quarter">
+              <label>Sales Tax Calculation</label>
+              <select class="form-control" [(ngModel)]="model.salesTaxCalculation">
+                <option value="">--Select--</option>
+                <option value="Based On Billing">Based On Billing</option>
+                <option value="Based On Shipping">Based On Shipping</option>
+              </select>
+            </div>
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.enablePurchaseBillShipAddress" /> Enable Purchase Bill-Ship Address
+              </label>
+            </div>
+            <div class="form-group quarter">
+              <label>Purchase Tax Calculation</label>
+              <select class="form-control" [(ngModel)]="model.purchaseTaxCalculation">
+                <option value="">--Select--</option>
+                <option value="Based On Billing">Based On Billing</option>
+                <option value="Based On Shipping">Based On Shipping</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.showInventoryForServiceItem" /> Show Inventory For Service Item
+              </label>
+            </div>
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.approvalWorkflow" /> Approval Workflow
+              </label>
+            </div>
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.autoMergeMRS" /> Auto Merge MRS
+              </label>
+            </div>
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.enableTesterQty" /> Enable Tester Qty
+              </label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.enableFOCQty" /> Enable FOC Qty
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 5. Warehouse Operation (conditional) ── -->
+      <div class="wh-accordion" *ngIf="isWarehouseMethodRequired">
+        <button class="wh-accordion-toggle" (click)="toggleAccordion('operation')" type="button">
+          <i class="bi" [ngClass]="accordionState['operation'] ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+          <strong>Warehouse Operation</strong>
+        </button>
+        <div class="wh-accordion-body" *ngIf="accordionState['operation']">
+          <!-- Settings row -->
+          <div class="wh-settings-card">
+            <div class="form-row">
+              <div class="form-group quarter">
+                <label>Warehouse Method</label>
+                <select class="form-control" [(ngModel)]="model.warehouseMethod">
+                  <option value="">--Select--</option>
+                  <option value="Basic">Basic</option>
+                  <option value="Advance">Advance</option>
+                  <option value="Advance With WMS">Advance With WMS</option>
+                </select>
+              </div>
+              <ng-container *ngIf="isAdvanceWarehouseMethod">
+                <div class="form-group quarter">
+                  <label>Gate Entry Required</label>
+                  <select class="form-control" [(ngModel)]="model.gateEntryRequired">
+                    <option value="">--Select--</option>
+                    <option value="Inward">Inward</option>
+                    <option value="Outward">Outward</option>
+                    <option value="Both">Both</option>
+                  </select>
+                </div>
+                <div class="form-group quarter">
+                  <label>QC Required</label>
+                  <select class="form-control" [(ngModel)]="model.qcRequired">
+                    <option value="">--Select--</option>
+                    <option value="Inward">Inward</option>
+                    <option value="Outward">Outward</option>
+                    <option value="Both">Both</option>
+                  </select>
+                </div>
+                <div class="form-group quarter">
+                  <label>QC Threshold Days</label>
+                  <input type="number" class="form-control" [(ngModel)]="model.qcThresholdDays" />
+                </div>
+              </ng-container>
+            </div>
+            <div class="form-row" *ngIf="isAdvanceWarehouseMethod">
+              <div class="form-group quarter">
+                <label>BIN Separator</label>
+                <input type="text" class="form-control" [(ngModel)]="model.separator" />
+              </div>
+              <div class="form-group quarter">
+                <label>Transit Bin</label>
+                <select class="form-control" [(ngModel)]="model.transitBinId">
+                  <option [ngValue]="0">Choose</option>
+                  <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bin Cards (4 columns) -->
+          <div class="wh-bin-cards" *ngIf="isAdvanceWarehouseMethod">
+            <!-- Purchase Bins -->
+            <div class="wh-bin-card purchase">
+              <div class="wh-bin-card-header">Purchase Bins</div>
+              <div class="wh-bin-card-body">
+                <div class="form-group">
+                  <label>Purchase Receipt Bin</label>
+                  <select class="form-control" [(ngModel)]="model.purchaseReceiptBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Purchase Receipt Fail Bin</label>
+                  <select class="form-control" [(ngModel)]="model.purchaseReceiptFailBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Purchase Ship Bin</label>
+                  <select class="form-control" [(ngModel)]="model.purchaseShipBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Purchase Receipt Bin QC</label>
+                  <select class="form-control" [(ngModel)]="model.purchaseReceiptBinQcId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Purchase Receipt Fail Bin QC</label>
+                  <select class="form-control" [(ngModel)]="model.purchaseReceiptFailBinQcId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sales Bins -->
+            <div class="wh-bin-card sales">
+              <div class="wh-bin-card-header">Sales Bins</div>
+              <div class="wh-bin-card-body">
+                <div class="form-group">
+                  <label>Sales Receipt Bin</label>
+                  <select class="form-control" [(ngModel)]="model.salesReceiptBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Sales Receipt Fail Bin</label>
+                  <select class="form-control" [(ngModel)]="model.salesReceiptFailBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Sales Ship Bin</label>
+                  <select class="form-control" [(ngModel)]="model.saleShipBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Sales Receipt Bin QC</label>
+                  <select class="form-control" [(ngModel)]="model.salesReceiptBinQcId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Sales Receipt Fail Bin QC</label>
+                  <select class="form-control" [(ngModel)]="model.salesReceiptFailBinQcId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- TO Bins -->
+            <div class="wh-bin-card to">
+              <div class="wh-bin-card-header">TO Bins</div>
+              <div class="wh-bin-card-body">
+                <div class="form-group">
+                  <label>TO Receipt Bin</label>
+                  <select class="form-control" [(ngModel)]="model.toReceiptBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>TO Receipt Fail Bin</label>
+                  <select class="form-control" [(ngModel)]="model.toReceiptFailBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>TO Ship Bin</label>
+                  <select class="form-control" [(ngModel)]="model.transferShipBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>TO Receipt Bin QC</label>
+                  <select class="form-control" [(ngModel)]="model.toReceiptBinQcId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>TO Receipt Fail Bin QC</label>
+                  <select class="form-control" [(ngModel)]="model.toReceiptFailBinQcId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of binList" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Assembly Bins -->
+            <div class="wh-bin-card assembly">
+              <div class="wh-bin-card-header">Assembly Bins</div>
+              <div class="wh-bin-card-body">
+                <div class="form-group">
+                  <label>Default Output Bin</label>
+                  <select class="form-control" [(ngModel)]="model.defaultOutputBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of assemblyBins" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Default Consumption Bin</label>
+                  <select class="form-control" [(ngModel)]="model.defaultConsumptionBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of assemblyBins" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Assembly Issue Bin</label>
+                  <select class="form-control" [(ngModel)]="model.defaultAssemblyIssueBinId">
+                    <option [ngValue]="0">Choose</option>
+                    <option *ngFor="let b of assemblyReceivePickBins" [ngValue]="b.binId">{{ b.code }}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 6. Dimension ── -->
+      <div class="wh-accordion">
+        <button class="wh-accordion-toggle" (click)="toggleAccordion('dimension')" type="button">
+          <i class="bi" [ngClass]="accordionState['dimension'] ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+          <strong>Dimension</strong>
+        </button>
+        <div class="wh-accordion-body" *ngIf="accordionState['dimension']">
+          <!-- Purchase Dimension -->
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.enablePurchaseDimension" /> Enable Purchase Dimension
+              </label>
+            </div>
+            <div class="form-group third">
+              <label>Purchase Dimension</label>
+              <select class="form-control" [(ngModel)]="model.purchaseDimensionCategoryNameId"
+                      [attr.disabled]="!model.enablePurchaseDimension ? '' : null">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let d of dimensionCategories" [ngValue]="d.attributeCategoryNameID">{{ d.attributeCategoryName }}</option>
+              </select>
+            </div>
+          </div>
+          <!-- Sales Dimension -->
+          <div class="form-row">
+            <div class="form-group quarter">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.enableSalesDimension" /> Enable Sales Dimension
+              </label>
+            </div>
+            <div class="form-group third">
+              <label>Sales Dimension</label>
+              <select class="form-control" [(ngModel)]="model.salesDimensionCategoryNameId"
+                      [attr.disabled]="!model.enableSalesDimension ? '' : null">
+                <option [ngValue]="0">Choose</option>
+                <option *ngFor="let d of dimensionCategories" [ngValue]="d.attributeCategoryNameID">{{ d.attributeCategoryName }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- modal-body -->
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="!isSaving"><i class="bi bi-check-lg"></i> Save</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Delete Confirmation ═══ -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Confirm Delete</h5>
+      <button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body"><p>Are you sure you want to delete this warehouse?</p></div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting"><i class="bi bi-trash3"></i> Yes, Delete</span>
+        <span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i> Deleting...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>

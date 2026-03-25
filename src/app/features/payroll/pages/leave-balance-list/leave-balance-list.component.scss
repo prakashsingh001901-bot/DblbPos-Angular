@@ -1,0 +1,22 @@
+@import 'master-list';
+
+/* ── Wide modal for leave balance ── */
+.modal-dialog.wide {
+  max-width: 620px;
+}
+
+/* ── Balance color indicators ── */
+.balance-positive {
+  color: $accent;
+  font-weight: 600;
+}
+
+.balance-negative {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+/* ── Right-aligned numeric cells ── */
+:host ::ng-deep .text-right {
+  text-align: right;
+}

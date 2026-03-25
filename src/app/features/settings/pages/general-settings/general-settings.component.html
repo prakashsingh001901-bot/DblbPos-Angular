@@ -1,0 +1,145 @@
+<div class="settings-scroll" *ngIf="!isLoading">
+  <div class="settings-content">
+
+    <!-- Display Settings -->
+    <div class="settings-section">
+      <div class="section-label"><i class="bi bi-eye"></i> Display Settings</div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Show Currency</label>
+          <app-searchable-select
+            [options]="yesNoOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="Choose..."
+            [(ngModel)]="model.showCurrency">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Discount</label>
+          <app-searchable-select
+            [options]="discountOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="Choose..."
+            [(ngModel)]="model.discount">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Show Batch</label>
+          <app-searchable-select
+            [options]="yesNoOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="Choose..."
+            [(ngModel)]="model.showBatch">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Batch Date</label>
+          <app-searchable-select
+            [options]="showHideOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="Choose..."
+            [(ngModel)]="model.batchDate">
+          </app-searchable-select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock & Cash Handling -->
+    <div class="settings-section">
+      <div class="section-label"><i class="bi bi-box-seam"></i> Stock &amp; Cash Handling</div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Negative Cash</label>
+          <app-searchable-select
+            [options]="actionOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="Choose..."
+            [(ngModel)]="model.negativeCash">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Negative Stock</label>
+          <app-searchable-select
+            [options]="actionOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="Choose..."
+            [(ngModel)]="model.negativeStock">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Stock Calculation Mode</label>
+          <app-searchable-select
+            [options]="stockModeOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="Choose..."
+            [(ngModel)]="model.stockCalculationMode">
+          </app-searchable-select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Credit & Overdue Settings -->
+    <div class="settings-section">
+      <div class="section-label"><i class="bi bi-shield-check"></i> Credit &amp; Overdue Settings</div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Credit Limit</label>
+          <app-searchable-select
+            [options]="actionOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="Choose..."
+            [(ngModel)]="model.creditLimit">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>On Overdue Sales Credit Period Exceed</label>
+          <app-searchable-select
+            [options]="actionOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="Choose..."
+            [(ngModel)]="model.onOverdueSales">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>On Overdue Purchase Credit Period Exceed</label>
+          <app-searchable-select
+            [options]="actionOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="Choose..."
+            [(ngModel)]="model.onOverduePurchase">
+          </app-searchable-select>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="form-action-bar">
+    <button class="btn-save" (click)="save()" [disabled]="isSaving">
+      <i class="bi bi-check-lg" *ngIf="!isSaving"></i>
+      <span *ngIf="!isSaving">Save Changes</span>
+      <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+    </button>
+  </div>
+</div>
+
+<div class="tab-loading" *ngIf="isLoading">
+  <div class="spinner"></div>
+  <p>Loading...</p>
+</div>

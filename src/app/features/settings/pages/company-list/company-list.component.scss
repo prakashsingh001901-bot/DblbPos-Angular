@@ -1,0 +1,361 @@
+@import 'master-list';
+@import 'design-tokens';
+
+/* ═══ Host layout for tabbed card ═══ */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - #{$header-height} - #{$space-5} - #{$space-5});
+  overflow: hidden;
+}
+
+/* ── Tab bar ── */
+.tab-bar {
+  display: flex;
+  gap: $space-1;
+  border-bottom: 1px solid $border-default;
+  padding: 0 $space-5;
+  flex-shrink: 0;
+  overflow-x: auto;
+  background: $bg-surface;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-3 $space-4;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  color: $text-muted;
+  cursor: pointer;
+  font-family: $font-family;
+  transition: all 0.2s ease;
+  position: relative;
+  bottom: -1px;
+  white-space: nowrap;
+  border-radius: $radius-sm $radius-sm 0 0;
+  outline: none;
+
+  i { font-size: 15px; opacity: 0.7; transition: opacity 0.2s; }
+
+  &:focus, &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:hover {
+    color: $text-primary;
+    background: $bg-hover;
+    i { opacity: 1; }
+  }
+
+  &.active {
+    color: $accent;
+    border-bottom-color: $accent;
+    font-weight: $font-weight-semibold;
+    background: $accent-subtle;
+    i { opacity: 1; color: $accent; }
+  }
+}
+
+/* ── Tab toolbar (Add button row inside Company tab) ── */
+.tab-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: $space-3 $space-5;
+  flex-shrink: 0;
+  border-bottom: 1px solid $border-light;
+}
+
+/* ── Grid wrapper inside tab ── */
+.grid-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+}
+
+.grid-wrapper > .ag-theme-quartz {
+  position: absolute;
+  inset: 0;
+}
+
+/* Override uppercase headers to title-case for this page */
+:host ::ng-deep .ag-header-cell-text {
+  text-transform: capitalize;
+}
+
+/* Enhanced action buttons for this page */
+:host ::ng-deep .action-btns {
+  gap: 6px;
+
+  .btn-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: $radius-md;
+    font-size: 15px;
+    transition: all 0.2s ease;
+
+    &.edit {
+      color: #3b82f6;
+      &:hover { background: #eff6ff; color: #2563eb; transform: scale(1.08); }
+    }
+    &.delete {
+      color: #8b5cf6;
+      &:hover { background: #f5f3ff; color: #7c3aed; transform: scale(1.08); }
+    }
+  }
+}
+
+/* Enhanced status badge */
+:host ::ng-deep .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+
+  &.active {
+    background: #dcfce7;
+    color: #16a34a;
+    i { font-size: 12px; }
+  }
+  &.inactive {
+    background: #fef2f2;
+    color: #ef4444;
+    i { font-size: 12px; }
+  }
+}
+
+/* ═══ Edit Scroll Wrapper ═══ */
+.edit-scroll-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.edit-card-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: $space-4 $space-5;
+
+  .row {
+    margin-bottom: 0;
+  }
+
+  .form-group {
+    margin-bottom: $space-3;
+
+    label {
+      display: block;
+      font-weight: $font-weight-medium;
+      font-size: $font-size-micro;
+      margin-bottom: $space-1;
+      color: $text-secondary;
+    }
+  }
+
+  .form-control {
+    height: 34px;
+    font-size: $font-size-micro;
+    border-radius: $radius-sm;
+    border: 1px solid $border-default;
+    padding: $space-1 + 2 $space-2;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &:focus {
+      border-color: $accent;
+      box-shadow: 0 0 0 2px $accent-subtle;
+      outline: none;
+    }
+  }
+
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    font-weight: $font-weight-medium;
+    font-size: $font-size-micro;
+    color: $text-secondary;
+    cursor: pointer;
+    padding-top: 22px;
+
+    input[type='checkbox'] {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      accent-color: $accent;
+    }
+  }
+
+  .logo-upload {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+
+    .logo-preview {
+      border-radius: $radius-sm;
+      object-fit: cover;
+      border: 1px solid $border-default;
+      width: 48px;
+      height: 48px;
+    }
+
+    .form-control {
+      flex: 1;
+    }
+  }
+
+  .required {
+    color: $color-danger;
+  }
+}
+
+.form-action-bar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: $space-3 $space-5;
+  border-top: 1px solid $border-light;
+  background: $bg-surface;
+}
+
+/* ═══ Modal Enhancements ═══ */
+.modal-dialog.wide {
+  max-width: 800px;
+}
+
+.modal-divider {
+  text-align: center;
+  margin: 16px 0;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #e5e7eb;
+  }
+
+  span {
+    position: relative;
+    background: var(--card-bg, #fff);
+    padding: 0 12px;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 500;
+  }
+}
+
+.info-box {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #0369a1;
+  margin: 16px 0;
+}
+
+.section-title {
+  font-weight: 600;
+  font-size: 14px;
+  margin: 16px 0 10px;
+}
+
+/* ═══ Master Grid (Checkbox Cards) ═══ */
+.master-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px 18px;
+  margin-top: 8px;
+}
+
+.master-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  transition: all 0.2s ease;
+  cursor: pointer;
+
+  &:hover {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+    transform: translateY(-1px);
+  }
+
+  .checkbox-label {
+    padding-top: 0;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+  }
+}
+
+/* ═══ Processing Overlay ═══ */
+.processing-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.processing-card {
+  background: #fff;
+  padding: 20px 28px;
+  border-radius: 12px;
+  width: 300px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.processing-text {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.processing-percent {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+.progress-bar-wrapper {
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}

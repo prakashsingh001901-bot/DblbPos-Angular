@@ -1,0 +1,94 @@
+@import 'master-list';
+@import 'design-tokens';
+
+:host ::ng-deep .cell-code {
+  font-size: 0.8rem;
+  background: rgba($accent, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* ── Premium Action Buttons ── */
+:host ::ng-deep .btn-action {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+  flex-shrink: 0;
+
+  i { pointer-events: none; }
+  .btn-spinner { pointer-events: none; }
+
+  &:active:not(:disabled) { transform: scale(0.93); }
+  &:disabled { cursor: not-allowed; }
+
+  // Copy — Blue
+  &.copy {
+    background: rgba(59, 130, 246, 0.12);
+    color: #3b82f6;
+    &:hover {
+      background: #3b82f6;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(59, 130, 246, 0.35);
+    }
+  }
+
+  // Edit — Amber
+  &.edit {
+    background: rgba(245, 158, 11, 0.12);
+    color: #d97706;
+    &:hover {
+      background: #f59e0b;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+    }
+  }
+
+  // Retry email — Teal
+  &.retry {
+    background: rgba(20, 184, 166, 0.12);
+    color: #0d9488;
+    &:hover:not(:disabled) {
+      background: #14b8a6;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(20, 184, 166, 0.35);
+    }
+    &.is-loading {
+      background: rgba(20, 184, 166, 0.1);
+      color: #0d9488;
+      opacity: 0.85;
+    }
+  }
+
+  // Delete — Red
+  &.delete {
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+    &:hover {
+      background: #ef4444;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(239, 68, 68, 0.32);
+    }
+  }
+}
+
+/* ── Inline spinner for retry loading ── */
+:host ::ng-deep .btn-spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(13, 148, 136, 0.25);
+  border-top-color: #0d9488;
+  border-radius: 50%;
+  animation: btn-spin 0.65s linear infinite;
+}
+
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}

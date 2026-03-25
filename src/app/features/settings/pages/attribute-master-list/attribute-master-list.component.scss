@@ -1,0 +1,63 @@
+@import 'master-list';
+
+.boolean-choices {
+  display: flex;
+  gap: 1.2rem;
+  align-items: center;
+  min-height: 38px;
+}
+
+.radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  input[type='radio'] {
+    accent-color: var(--primary, #4f46e5);
+    cursor: pointer;
+  }
+}
+
+.checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 38px;
+
+  input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary, #4f46e5);
+    cursor: pointer;
+  }
+}
+
+.checkbox-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary, #6b7280);
+  cursor: pointer;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2em 0.6em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.badge-yes {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+
+.badge-no {
+  background: rgba(239, 68, 68, 0.10);
+  color: #dc2626;
+}
+
+.modal-dialog.modal-lg {
+  max-width: 680px;
+}

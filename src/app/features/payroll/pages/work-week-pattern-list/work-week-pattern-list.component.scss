@@ -1,0 +1,129 @@
+@import 'master-list';
+
+/* ── Day badges in grid ── */
+.day-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: $radius-sm;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+
+  &.on {
+    background: rgba($accent, 0.12);
+    color: $accent;
+  }
+  &.off {
+    background: rgba($text-muted, 0.10);
+    color: $text-muted;
+  }
+}
+
+/* ── Total days badge in grid ── */
+.total-days-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 2px 10px;
+  border-radius: $radius-sm;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba($accent, 0.10);
+  color: $accent;
+}
+
+/* ── Status badges ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: $radius-sm;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+
+  &.active {
+    background: rgba($accent, 0.12);
+    color: $accent;
+  }
+  &.inactive {
+    background: rgba($text-muted, 0.10);
+    color: $text-muted;
+  }
+}
+
+/* ── Days grid in modal ── */
+.days-grid {
+  margin: $space-4 0;
+
+  .section-label {
+    display: block;
+    font-size: $font-size-secondary;
+    font-weight: 600;
+    color: $text-primary;
+    margin-bottom: $space-3;
+  }
+}
+
+.days-row {
+  display: flex;
+  gap: $space-2;
+  flex-wrap: wrap;
+}
+
+.day-check {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: $radius-md;
+  border: 1.5px solid $border-default;
+  background: $bg-surface;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-width: 52px;
+
+  &:hover {
+    border-color: $accent;
+    background: rgba($accent, 0.04);
+  }
+
+  &.checked {
+    border-color: $accent;
+    background: rgba($accent, 0.08);
+  }
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: $accent;
+    cursor: pointer;
+  }
+
+  .day-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-primary;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* ── Checkbox label in modal ── */
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  cursor: pointer;
+  font-size: $font-size-secondary;
+  color: $text-primary;
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: $accent;
+    cursor: pointer;
+  }
+}

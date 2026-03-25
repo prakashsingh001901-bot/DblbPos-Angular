@@ -1,0 +1,620 @@
+@import 'form-card';
+
+/* ── Form consistency — ensure dropdowns match input height ── */
+.form-group {
+  app-searchable-select {
+    display: block;
+    width: 100%;
+
+    ::ng-deep .ss-trigger {
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: $font-size-secondary;
+      border: 1px solid $border-strong;
+      border-radius: $radius-sm;
+    }
+  }
+
+  .form-control {
+    min-height: 38px;
+  }
+}
+
+/* ── Line items — searchable-select inside table ── */
+.line-items-table {
+  app-searchable-select ::ng-deep .ss-trigger {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: $font-size-micro;
+  }
+}
+
+/* ── Line items table — premium design ── */
+.line-items-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+
+  th {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $text-secondary;
+    background: $bg-muted;
+    border-bottom: 2px solid $border-default;
+    padding: 0.6rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  td {
+    vertical-align: middle;
+    padding: 0.4rem 0.35rem;
+    border-bottom: 1px solid $border-light;
+    font-size: $font-size-micro;
+  }
+
+  tbody tr {
+    transition: background $transition-fast;
+    &:hover { background: $bg-hover; }
+  }
+
+  .form-control-sm {
+    font-size: $font-size-micro;
+    padding: 4px 6px;
+    border-radius: $radius-xs;
+  }
+}
+
+.add-row-link {
+  cursor: pointer;
+  color: $accent;
+  font-weight: 600;
+  font-size: $font-size-micro;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  transition: color $transition-fast;
+
+  &:hover {
+    color: $accent-hover;
+    text-decoration: none;
+  }
+
+  i { font-size: 10px; }
+}
+
+/* ── Totals panel — matches Blazor total-order ── */
+.total-order {
+  background: $bg-muted;
+  border-radius: $radius-lg;
+  padding: $space-4;
+  border: 1px solid $border-light;
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid $border-light;
+
+      &:last-child { border-bottom: none; }
+
+      h4 {
+        font-size: $font-size-nano;
+        font-weight: 500;
+        margin: 0;
+        color: $text-muted;
+      }
+
+      h5 {
+        font-size: $font-size-micro;
+        font-weight: 600;
+        margin: 0;
+        color: $text-primary;
+      }
+
+      &.grand-total {
+        border-bottom: none;
+        border-top: 2px solid $accent;
+        padding-top: 0.65rem;
+        margin-top: 0.25rem;
+
+        h4, h5 {
+          font-size: $font-size-secondary;
+          font-weight: 700;
+          color: $accent;
+        }
+      }
+    }
+  }
+}
+
+/* ── Advance Tax Details popup ── */
+.tax-details-panel {
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  padding: $space-4;
+  margin-top: $space-2;
+  box-shadow: $shadow-md;
+
+  .tax-details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $space-3;
+
+    p {
+      font-size: $font-size-nano;
+      color: $text-muted;
+      margin: 0;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: $color-danger;
+      font-size: $font-size-micro;
+      cursor: pointer;
+      font-weight: 600;
+      &:hover { color: $color-danger-strong; }
+    }
+  }
+
+  table {
+    width: 100%;
+    font-size: $font-size-micro;
+    border-collapse: collapse;
+
+    th, td {
+      padding: 6px 8px;
+      border: 1px solid $border-light;
+      text-align: left;
+    }
+
+    th {
+      background: $bg-muted;
+      font-weight: 600;
+      font-size: $font-size-nano;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+  }
+}
+
+.show-details-link {
+  cursor: pointer;
+  color: $accent;
+  font-size: $font-size-nano;
+  font-weight: 600;
+  margin-left: $space-1;
+  &:hover { text-decoration: underline; }
+}
+
+/* ── Address preview ── */
+.address-preview {
+  background: $bg-muted;
+  border-radius: $radius-md;
+  padding: $space-3;
+  margin-top: $space-2;
+  border: 1px solid $border-light;
+
+  p {
+    margin: 2px 0;
+    font-size: $font-size-nano;
+    color: $text-secondary;
+
+    strong {
+      color: $text-primary;
+      font-weight: 600;
+    }
+  }
+}
+
+/* ── Accordion sections ── */
+.accordion {
+  margin-top: $space-3;
+
+  .accordion-item {
+    border: 1px solid $border-light;
+    border-radius: $radius-md;
+    overflow: hidden;
+
+    & + .accordion-item { margin-top: $space-2; }
+  }
+
+  .accordion-button {
+    font-size: $font-size-micro;
+    font-weight: 600;
+    color: $text-primary;
+    background: $bg-muted;
+    padding: $space-2 + 2 $space-3;
+    border: none;
+    box-shadow: none;
+
+    &:not(.collapsed) {
+      color: $accent;
+      background: $accent-light;
+    }
+
+    &:focus { box-shadow: none; }
+  }
+
+  .accordion-body {
+    padding: $space-3;
+    font-size: $font-size-micro;
+  }
+}
+
+/* ── Modal overlay — premium ── */
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: $z-modal;
+}
+
+.modal-dialog-wrapper {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: $z-modal + 1;
+  width: 92%;
+  max-width: 900px;
+}
+
+.modal-content-custom {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-overlay;
+  overflow: hidden;
+
+  .modal-header {
+    background: $bg-muted;
+    padding: $space-3 + 2 $space-4;
+    border-bottom: 1px solid $border-default;
+
+    .modal-title {
+      font-size: $font-size-secondary;
+      font-weight: 700;
+      color: $text-primary;
+
+      small {
+        font-weight: 400;
+        font-size: $font-size-nano;
+        color: $text-muted;
+        display: block;
+        margin-top: 2px;
+      }
+    }
+  }
+
+  .modal-body {
+    padding: $space-4;
+
+    table {
+      font-size: $font-size-micro;
+
+      th {
+        font-size: $font-size-nano;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: $text-secondary;
+        background: $bg-muted;
+      }
+
+      td {
+        vertical-align: middle;
+      }
+    }
+  }
+
+  .modal-footer {
+    padding: $space-3 $space-4;
+    border-top: 1px solid $border-default;
+    display: flex;
+    justify-content: flex-end;
+    gap: $space-2;
+  }
+}
+
+/* ── Action buttons — premium ── */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  justify-content: flex-end;
+  margin-top: $space-6;
+  padding-top: $space-4;
+  border-top: 1px solid $border-default;
+}
+
+.btn-cancel {
+  background: $bg-muted;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $bg-active;
+    color: $text-primary;
+  }
+}
+
+.btn-submit {
+  background: $accent;
+  color: #fff;
+  border: none;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  transition: background $transition-fast;
+
+  &:hover { background: $accent-hover; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+/* ── Dimension selector — matches Blazor DimensionSetSelectorComponent layout ── */
+.attribute-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem 2rem;
+  align-items: stretch;
+}
+.attribute-card {
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: 100%;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.1);
+}
+.attribute-label {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: #333;
+}
+.readonly-value {
+  font-size: 0.875rem;
+  color: #555;
+}
+
+/* ── Select Dimension Id button — matches Blazor orange full-width ── */
+.btn-dimension-select {
+  display: block;
+  width: 100%;
+  padding: 10px 20px;
+  background: $accent;
+  color: #fff;
+  font-weight: $font-weight-semibold;
+  font-size: $font-size-secondary;
+  border: none;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: background $transition-fast, box-shadow $transition-fast;
+  &:hover { background: $accent-hover; box-shadow: $shadow-sm; }
+  &:active { background: $accent-active; }
+}
+
+/* ── Dimension Selection Modal — premium overlay ── */
+.dim-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: $z-modal;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+
+  &.visible {
+    opacity: 1;
+    visibility: visible;
+
+    .dim-modal-dialog {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+}
+
+.dim-modal-dialog {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-overlay;
+  width: 90vw;
+  max-width: 900px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(12px) scale(0.98);
+  opacity: 0;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+}
+
+.dim-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-5 $space-6;
+  border-bottom: 1px solid $border-default;
+  background: $bg-surface;
+}
+
+.dim-modal-title {
+  margin: 0;
+  font-size: $font-size-section-title;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  letter-spacing: $letter-spacing-tight;
+}
+
+.dim-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: $bg-muted;
+  border-radius: $radius-full;
+  font-size: 20px;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: background $transition-fast, color $transition-fast;
+  &:hover { background: $border-strong; color: $text-primary; }
+}
+
+.dim-modal-body {
+  padding: $space-5 $space-6;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.dim-table-wrap {
+  overflow-x: auto;
+}
+
+.dim-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: $font-size-secondary;
+
+  thead tr {
+    background: $bg-muted;
+  }
+
+  th {
+    padding: $space-3 $space-4;
+    font-weight: $font-weight-semibold;
+    font-size: $font-size-micro;
+    color: $text-secondary;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    border-bottom: 1px solid $border-default;
+
+    &:first-child { border-radius: $radius-md 0 0 0; }
+    &:last-child  { border-radius: 0 $radius-md 0 0; }
+  }
+
+  td {
+    padding: $space-3 $space-4;
+    color: $text-primary;
+    border-bottom: 1px solid $border-light;
+    white-space: nowrap;
+  }
+}
+
+.dim-row {
+  cursor: pointer;
+  transition: background $transition-fast;
+  &:hover { background: $accent-subtle; }
+  &.selected {
+    background: $accent-light;
+    td { color: $accent-active; font-weight: $font-weight-medium; }
+  }
+}
+
+.fw-600 { font-weight: $font-weight-semibold; }
+
+.dim-radio {
+  width: 16px;
+  height: 16px;
+  accent-color: $accent;
+  cursor: pointer;
+}
+
+.dim-empty {
+  padding: $space-10 $space-6;
+  text-align: center;
+  color: $text-muted;
+  font-size: $font-size-secondary;
+}
+.btn-approve {
+  background: $color-success;
+  color: #fff;
+  border: none;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  transition: background $transition-fast;
+
+  &:hover { background: darken($color-success, 8%); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+/* ── Edit blocked error state ── */
+.edit-blocked {
+  text-align: center;
+  padding: $space-8 $space-4;
+
+  i {
+    font-size: 48px;
+    color: $color-warning;
+    margin-bottom: $space-3;
+    display: block;
+  }
+
+  h5 {
+    font-size: $font-size-body;
+    font-weight: 700;
+    color: $text-primary;
+    margin: 0 0 $space-2;
+  }
+
+  p {
+    font-size: $font-size-secondary;
+    color: $text-secondary;
+    margin: 0 0 $space-4;
+  }
+}
+
+/* ── Status badge in page header ── */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.page-header-right {
+  .badge {
+    font-size: $font-size-nano;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: $radius-full;
+  }
+}
+
+/* ── Utility ── */
+.text-accent { color: $accent; }
+
+.section-divider {
+  height: 1px;
+  background: $border-light;
+  margin: $space-4 0;
+}

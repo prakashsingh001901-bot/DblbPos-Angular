@@ -1,0 +1,113 @@
+@import 'design-tokens';
+@import 'master-list';
+
+/* ═══ Warehouse modal — wider for 4-column layouts ═══ */
+.wh-modal {
+  width: 80vw;
+  max-width: 1200px;
+}
+
+/* ═══ Quarter-width form group (4-column grid) ═══ */
+.form-group.quarter { flex: 1; min-width: 0; }
+
+/* ═══ Accordion sections ═══ */
+.wh-accordion {
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  margin-bottom: $space-3;
+  background: $bg-surface;
+  overflow: hidden;
+}
+
+.wh-accordion-toggle {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  width: 100%;
+  padding: $space-2 + 2 $space-4;
+  border: none;
+  background: $bg-muted;
+  cursor: pointer;
+  font-size: $font-size-secondary;
+  color: $text-primary;
+  text-align: left;
+  transition: background $transition-fast;
+
+  i { font-size: 11px; color: $text-faint; transition: transform 0.15s ease; }
+
+  &:hover { background: $bg-hover; }
+}
+
+.wh-accordion-body {
+  padding: $space-4 $space-4 $space-2;
+  animation: accFadeIn 0.15s ease;
+}
+
+@keyframes accFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══ Settings card inside Warehouse Operation ═══ */
+.wh-settings-card {
+  background: $bg-muted;
+  border: 1px solid $border-light;
+  border-radius: $radius-md;
+  padding: $space-4;
+  margin-bottom: $space-4;
+}
+
+/* ═══ Bin cards — 4-column layout with colored headers ═══ */
+.wh-bin-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $space-3;
+}
+
+.wh-bin-card {
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  overflow: hidden;
+  background: $bg-surface;
+}
+
+.wh-bin-card-header {
+  padding: $space-1 + 1 $space-3;
+  color: $text-on-dark;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+}
+
+.wh-bin-card-body {
+  padding: $space-3;
+
+  .form-group {
+    margin-bottom: $space-3;
+    &:last-child { margin-bottom: 0; }
+  }
+  .form-group > label {
+    font-size: $font-size-nano;
+  }
+  .form-control {
+    font-size: $font-size-micro;
+    padding: 5px $space-2;
+  }
+}
+
+/* Card header colors matching Blazor */
+.wh-bin-card.purchase .wh-bin-card-header { background: $color-info; }
+.wh-bin-card.sales    .wh-bin-card-header { background: $color-success; }
+.wh-bin-card.to       .wh-bin-card-header { background: $color-warning; color: $text-primary; }
+.wh-bin-card.assembly .wh-bin-card-header { background: $color-purple; }
+
+/* ═══ Responsive ═══ */
+@media (max-width: $bp-tablet) {
+  .wh-modal { width: 95vw; max-width: none; }
+  .wh-bin-cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: $bp-mobile) {
+  .wh-modal { width: 100vw; max-width: 100vw; border-radius: $radius-xl $radius-xl 0 0; }
+  .wh-bin-cards { grid-template-columns: 1fr; }
+  .form-group.quarter { flex: 1 1 100%; }
+}

@@ -1,0 +1,43 @@
+<div class="page-header">
+  <div class="page-block">
+    <div class="row align-items-center">
+      <div class="col-auto">
+        <div class="page-header-title"><h4>Customer Aging</h4></div>
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="fas fa-home me-1"></i>Home</a></li>
+          <li class="breadcrumb-item"><a routerLink="/app/reports">Reports</a></li>
+          <li class="breadcrumb-item active">Customer Aging</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="report-card">
+  <div class="filter-section">
+    <div class="filter-row">
+      <div class="filter-group"><label>To Date</label><input type="date" [(ngModel)]="toDate" /></div>
+      <div class="filter-group"><label>Aging Interval (days)</label><input type="number" [(ngModel)]="agingInterval" min="1" /></div>
+      <div class="filter-group"><label>Buckets</label><input type="number" [(ngModel)]="numberOfBuckets" min="1" max="12" /></div>
+      <div class="filter-group" style="max-width:220px">
+        <label>Customer</label>
+        <app-searchable-select [options]="ledgers" valueField="ledgerId" labelField="ledgerName" [(ngModel)]="ledgerId" name="ledgerId" placeholder="All"></app-searchable-select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn-report btn-search" (click)="search()"><i class="fas fa-search"></i>Search</button>
+        <button class="btn-report" (click)="printReport()"><i class="fas fa-print"></i>Print</button>
+      </div>
+    </div>
+  </div>
+  <div class="report-content" id="printable-form">
+    <div class="report-header-info" *ngIf="searched">
+      <div class="company-name">{{ company.companyName }}</div>
+      <div class="report-title">Customer Aging Report</div>
+    </div>
+    <div *ngIf="loading" class="loading-spinner"><div class="spinner"></div></div>
+    <table class="report-table" *ngIf="!loading && reportData.length > 0">
+      <thead><tr><th *ngFor="let col of columns">{{ col }}</th></tr></thead>
+      <tbody><tr *ngFor="let row of reportData"><td *ngFor="let col of columns">{{ row[col] }}</td></tr></tbody>
+    </table>
+    <div *ngIf="!loading && searched && reportData.length === 0" class="no-data"><i class="fas fa-inbox"></i>No records found</div>
+  </div>
+</div>

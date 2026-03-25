@@ -1,0 +1,135 @@
+<div class="register-page">
+  <div class="register-left">
+    <div class="brand-content">
+      <a class="brand-logo"><i class="bi bi-boxes"></i> {{ companyName || 'DblbPOS' }}</a>
+      <h2>Vendor Registration</h2>
+      <p>Complete the form to register as a vendor. Your submission will be reviewed by our team.</p>
+      <div class="features-list" *ngIf="inviteInfo">
+        <div class="feature-item"><i class="bi bi-check-circle-fill"></i> Secure vendor onboarding</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="register-right">
+    <div class="register-card">
+      <!-- Loading -->
+      <div *ngIf="isLoadingInvite" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">Validating invite link...</p>
+      </div>
+
+      <!-- Invalid invite -->
+      <div *ngIf="!isLoadingInvite && inviteError" class="text-center py-5">
+        <i class="bi bi-x-circle-fill text-danger" style="font-size: 3rem;"></i>
+        <h4 class="mt-3">Invalid Invite</h4>
+        <p class="text-muted">{{ inviteError }}</p>
+        <a routerLink="/" class="btn btn-primary btn-sm mt-2">Go to Homepage</a>
+      </div>
+
+      <!-- Success -->
+      <div *ngIf="!isLoadingInvite && !inviteError && isSubmitted" class="text-center py-5">
+        <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+        <h4 class="mt-3">Registration Submitted!</h4>
+        <p class="text-muted">{{ successMessage }}</p>
+        <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+          <a *ngIf="submittedTrackingToken" [routerLink]="['/vendor-track', submittedTrackingToken]" class="btn btn-primary btn-sm">
+            <i class="bi bi-search me-1"></i> Track Application Status
+          </a>
+          <a routerLink="/" class="btn btn-outline-secondary btn-sm">Go to Homepage</a>
+        </div>
+      </div>
+
+      <!-- Registration Form -->
+      <div *ngIf="!isLoadingInvite && !inviteError && !isSubmitted && inviteInfo">
+        <h4 class="register-title">Vendor Registration</h4>
+        <p class="register-subtitle">Fill the details:</p>
+
+        <div *ngIf="errorMessage" class="alert alert-danger alert-sm py-2 px-3">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ errorMessage }}
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-12">
+            <label class="form-label">Vendor / Company Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="vendorName" placeholder="Enter vendor name">
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-12">
+            <label class="form-label">Address <span class="text-danger">*</span></label>
+            <textarea class="form-control form-control-sm" rows="2" [(ngModel)]="address" placeholder="Enter complete address"></textarea>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Email <span class="text-danger">*</span></label>
+            <input type="email" class="form-control form-control-sm" [(ngModel)]="email" placeholder="vendor@example.com" (input)="onMainEmailChange()">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="phone" placeholder="Phone number">
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">PAN</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="pan" placeholder="PAN number" maxlength="10" style="text-transform: uppercase;">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">GST</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="gst" placeholder="GST number" maxlength="15" style="text-transform: uppercase;">
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Password <span class="text-danger">*</span></label>
+            <input type="password" class="form-control form-control-sm" [(ngModel)]="password" placeholder="Min 6 characters">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+            <input type="password" class="form-control form-control-sm" [(ngModel)]="confirmPassword" placeholder="Confirm password">
+          </div>
+        </div>
+
+        <div class="related-emails-section mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label mb-0">Related Email Addresses</label>
+            <button type="button" class="btn btn-outline-primary btn-sm"
+              (click)="addRelatedEmail()"
+              [disabled]="!relatedEmails[relatedEmails.length - 1]?.trim()">
+              <i class="bi bi-plus-lg"></i> Add
+            </button>
+          </div>
+          <div *ngFor="let re of relatedEmails; let i = index; trackBy: trackByIndex" class="mb-2">
+            <div class="input-group input-group-sm">
+              <input type="email" class="form-control form-control-sm"
+                [class.is-invalid]="relatedEmailErrors[i]"
+                [(ngModel)]="relatedEmails[i]"
+                placeholder="related-email@example.com"
+                (blur)="validateRelatedEmail(i)"
+                (input)="validateRelatedEmail(i)">
+              <button class="btn btn-outline-danger btn-sm" type="button" (click)="removeRelatedEmail(i)">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <div *ngIf="relatedEmailErrors[i]" class="related-email-error">
+              <i class="bi bi-exclamation-circle-fill me-1"></i>{{ relatedEmailErrors[i] }}
+            </div>
+          </div>
+          <small class="text-muted">Optional: Add additional email addresses associated with this vendor.</small>
+        </div>
+
+        <button class="btn btn-primary w-100" (click)="submitRegistration()" [disabled]="isSaving">
+          <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
+          {{ isSaving ? 'Submitting...' : 'Submit Registration' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

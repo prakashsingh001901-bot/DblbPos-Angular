@@ -1,0 +1,82 @@
+@import 'form-card';
+
+/* ── Filter card consistency ── */
+.form-group {
+  margin-bottom: $space-4;
+
+  app-searchable-select {
+    display: block;
+    width: 100%;
+    ::ng-deep .ss-trigger {
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: $font-size-secondary;
+      border: 1px solid $border-strong;
+      border-radius: $radius-sm;
+    }
+  }
+}
+
+/* ── Grid card ── */
+.grid-card {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  border: 1px solid $border-default;
+  box-shadow: $shadow-sm;
+  padding: $space-4;
+}
+
+/* ── GRN editable table ── */
+.grn-table {
+  font-size: $font-size-secondary;
+  margin-bottom: 0;
+
+  thead th {
+    background: $bg-muted;
+    font-weight: $font-weight-bold;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $text-secondary;
+    white-space: nowrap;
+    padding: 0.6rem 0.5rem;
+    border-bottom: 2px solid $border-default;
+  }
+
+  tbody td {
+    vertical-align: middle;
+    padding: 0.4rem 0.5rem;
+  }
+
+  tbody tr:hover {
+    background: rgba($accent, 0.04);
+  }
+
+  input.form-control-sm,
+  select.form-select-sm {
+    font-size: $font-size-secondary;
+    padding: 0.25rem 0.5rem;
+    height: 32px;
+  }
+
+  select.form-select-sm {
+    min-width: 140px;
+  }
+}
+
+/* ── Action buttons bar ── */
+.action-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: $space-4 0;
+  border-top: 1px solid $border-light;
+}
+
+/* ── Loading state ── */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}

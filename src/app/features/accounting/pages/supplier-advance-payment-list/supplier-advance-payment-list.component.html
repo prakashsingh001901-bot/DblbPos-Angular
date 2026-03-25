@@ -1,0 +1,58 @@
+<!-- Supplier Advance Payment List — matches Blazor SupplierAdvancePaymentListPage.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Supplier Advance Payment</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item">Purchase</li>
+      <li class="breadcrumb-item active">Supplier Advance Payment</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" routerLink="/app/purchases/advance-payments-made/add"><i class="bi bi-plus-lg"></i> Add</button>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn" [class.active]="activeTab === 'all'" (click)="setTab('all')">
+    All <span class="tab-count">{{ tabCounts.all }}</span>
+  </button>
+  <button class="tab-btn" [class.active]="activeTab === 'approved'" (click)="setTab('approved')">
+    Approved <span class="tab-count approved">{{ tabCounts.approved }}</span>
+  </button>
+  <button class="tab-btn" [class.active]="activeTab === 'draft'" (click)="setTab('draft')">
+    Draft <span class="tab-count draft">{{ tabCounts.draft }}</span>
+  </button>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Delete Confirmation -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Confirm Delete</h5>
+      <button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body"><p>Are you sure you want to delete this advance payment record?</p></div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting"><i class="bi bi-trash3"></i> Yes, Delete</span>
+        <span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i> Deleting...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>

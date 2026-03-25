@@ -1,0 +1,76 @@
+<!-- Supplier ASN Status — matches Blazor SupplierASNStatusList.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Supplier ASN Status</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Supplier ASN Status List</li>
+    </ol>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Status Master ASN Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>Status Master ASN — {{ selectedLedgerName }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <table class="status-table">
+        <thead>
+          <tr>
+            <th>Status Name</th>
+            <th style="width: 140px;">Sequence No</th>
+            <th style="width: 120px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let status of statusList; let i = index">
+            <td>
+              <input type="text" class="form-control" [(ngModel)]="status.statusName" placeholder="Enter status name" />
+            </td>
+            <td>
+              <input type="number" class="form-control text-center" [(ngModel)]="status.sequenceNo" min="0" />
+            </td>
+            <td class="text-center">
+              <button class="status-toggle" [class.active]="status.isActive" [class.inactive]="!status.isActive"
+                (click)="toggleActive(status)">
+                {{ status.isActive ? 'Active' : 'Inactive' }}
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="statusList.length === 0">
+            <td colspan="3" class="empty-row">
+              <i class="bi bi-inbox"></i> No statuses configured. Click "Add New" to begin.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeModal()">Close</button>
+      <button class="btn-submit" (click)="saveStatus()" [disabled]="isSaving">
+        <span *ngIf="!isSaving"><i class="bi bi-save"></i> Save Changes</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-add-new" (click)="addNewRow()">
+        <i class="bi bi-plus-lg"></i> Add New
+      </button>
+    </div>
+  </div>
+</div>

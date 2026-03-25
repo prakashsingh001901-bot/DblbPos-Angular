@@ -1,0 +1,8 @@
+<div class="default-dash">
+  <div class="default-hero">
+    <i class="bi bi-box-seam-fill"></i>
+    <h2>{{ companyName || 'Welcome to ERP System' }}</h2>
+    <p *ngIf="warehouseName" class="wh-name"><i class="bi bi-geo-alt"></i> {{ warehouseName }}</p>
+    <p class="hint">Select a module from the sidebar to get started.</p>
+  </div>
+</div>

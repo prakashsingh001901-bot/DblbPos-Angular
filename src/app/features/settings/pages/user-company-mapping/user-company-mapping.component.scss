@@ -1,0 +1,219 @@
+@import 'design-tokens';
+@import 'master-list';
+
+/* ── Override master-list :host (this is NOT a grid page) ── */
+:host {
+  display: block;
+  height: auto;
+  overflow: auto;
+}
+
+/* ── Note banner ── */
+.ucm-note {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $font-size-secondary;
+  color: $text-muted;
+  background: $color-info-bg;
+  border: 1px solid $color-info-border;
+  border-radius: $radius-md;
+  padding: $space-2 $space-3;
+  margin: 0 0 $space-4 0;
+
+  i { color: $color-info; font-size: 14px; }
+}
+
+/* ── Card container ── */
+.ucm-card {
+  background: $bg-surface;
+  border-radius: $radius-lg;
+  border: 1px solid $border-default;
+  box-shadow: $shadow-xs;
+  padding: $space-5;
+}
+
+/* ── Filter row ── */
+.ucm-filter-row {
+  max-width: 400px;
+}
+
+.ucm-label {
+  display: block;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+  margin-bottom: $space-1;
+}
+
+.ucm-field {
+  margin-bottom: $space-3;
+}
+
+/* ── Loading ── */
+.ucm-loading {
+  text-align: center;
+  padding: $space-5 0;
+}
+
+/* ── Two-panel layout ── */
+.ucm-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-6;
+  margin-top: $space-4;
+
+  @media (max-width: $bp-mobile) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ucm-panel-title {
+  display: flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 $space-2 0;
+
+  i { font-size: 13px; }
+}
+
+.ucm-count {
+  font-weight: $font-weight-normal;
+  color: $text-muted;
+  font-size: $font-size-nano;
+}
+
+/* ── Company list ── */
+.ucm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  max-height: calc(100vh - 320px);
+  overflow-y: auto;
+}
+
+.ucm-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-2 $space-3;
+  border-bottom: 1px solid $border-light;
+  font-size: $font-size-micro;
+  color: $text-primary;
+  transition: background $transition-fast;
+
+  &:last-child { border-bottom: none; }
+  &:hover { background: $bg-hover; }
+
+  &.default-company {
+    background: $color-success-bg;
+    border-left: 3px solid $color-success;
+  }
+}
+
+.ucm-list-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-1;
+  padding: $space-5 $space-3;
+  font-size: $font-size-micro;
+  color: $text-muted;
+  text-align: center;
+  list-style: none;
+
+  i { font-size: 20px; opacity: 0.4; }
+}
+
+/* ── Company info ── */
+.ucm-co-info {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.ucm-co-name {
+  font-size: $font-size-micro;
+  color: $text-primary;
+}
+
+.ucm-badge-default {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px $space-2;
+  border-radius: $radius-full;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  background: $color-success;
+  color: $text-on-dark;
+  line-height: 1.5;
+}
+
+/* ── Actions ── */
+.ucm-actions {
+  display: flex;
+  gap: $space-2;
+}
+
+/* ── Buttons ── */
+.ucm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px $space-2;
+  border-radius: $radius-sm;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-medium;
+  font-family: $font-family;
+  cursor: pointer;
+  transition: all $transition-fast;
+  border: 1px solid transparent;
+  white-space: nowrap;
+
+  i { font-size: 11px; }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.ucm-btn-add {
+  background: transparent;
+  color: $color-info;
+  border-color: $color-info-border;
+
+  &:hover:not(:disabled) {
+    background: $color-info-bg;
+    border-color: $color-info;
+  }
+}
+
+.ucm-btn-default {
+  background: transparent;
+  color: $color-info;
+  border-color: $color-info-border;
+
+  &:hover:not(:disabled) {
+    background: $color-info-bg;
+    border-color: $color-info;
+  }
+}
+
+.ucm-btn-remove {
+  background: transparent;
+  color: $color-danger;
+  border-color: $color-danger-border;
+
+  &:hover:not(:disabled) {
+    background: $color-danger-bg;
+    border-color: $color-danger;
+  }
+}

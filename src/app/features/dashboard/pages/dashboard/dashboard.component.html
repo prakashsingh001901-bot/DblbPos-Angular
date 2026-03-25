@@ -1,0 +1,25 @@
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-state">
+  <div class="spinner"></div>
+  <p class="loading-text">Loading dashboard...</p>
+</div>
+
+<!-- Error -->
+<div *ngIf="loadError && !isLoading" class="error-state">
+  <i class="bi bi-exclamation-triangle"></i>
+  <p>Unable to load dashboard data. Please check your connection and try again.</p>
+</div>
+
+<div class="dashboard" *ngIf="!isLoading && !loadError">
+
+  <!-- Dynamic Dashboard Component based on user's assigned dashboard type -->
+  <ng-container [ngSwitch]="dashboardType">
+    <app-admin-dashboard *ngSwitchCase="'AdminDashboard'"></app-admin-dashboard>
+    <app-sales-dashboard *ngSwitchCase="'SalesDashboard'"></app-sales-dashboard>
+    <app-purchase-dashboard *ngSwitchCase="'PurchaseDashboard'" [setupPending]="!isSetupCompleted"></app-purchase-dashboard>
+    <app-warehouse-dashboard *ngSwitchCase="'WarehouseDashboard'"></app-warehouse-dashboard>
+    <app-finance-dashboard *ngSwitchCase="'FinanceDashboard'"></app-finance-dashboard>
+    <app-vendor-portal-dashboard *ngSwitchCase="'VendorPortalDashboard'"></app-vendor-portal-dashboard>
+    <app-default-dashboard *ngSwitchDefault></app-default-dashboard>
+  </ng-container>
+</div>

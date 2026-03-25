@@ -1,0 +1,134 @@
+<!-- Print Barcode — matches Blazor BarcodeList.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Print Barcode</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item">Product</li>
+      <li class="breadcrumb-item active">Print Barcode</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-print" (click)="onPrint()" [disabled]="todoList.length === 0">
+      <i class="bi bi-printer"></i> Print
+    </button>
+  </div>
+</div>
+
+<!-- Loader -->
+<div class="loader-overlay" *ngIf="isLoading">
+  <div class="loader-spinner"></div>
+</div>
+
+<!-- Selection Card -->
+<div class="selection-card">
+  <div class="selection-row">
+    <!-- Warehouse -->
+    <div class="selection-group">
+      <label>Warehouse</label>
+      <app-searchable-select
+        [(ngModel)]="selectedWarehouseId"
+        [options]="warehouses"
+        valueField="warehouseId"
+        labelField="name"
+        [columns]="warehouseColumns"
+        placeholder="Select Warehouse"
+        (selectionChange)="onWarehouseChange($event)">
+      </app-searchable-select>
+    </div>
+
+    <!-- Product -->
+    <div class="selection-group">
+      <label>Product Name</label>
+      <app-searchable-select
+        [(ngModel)]="selectedProductId"
+        [options]="products"
+        valueField="productId"
+        labelField="productName"
+        [columns]="productColumns"
+        placeholder="Select Product"
+        [allowClear]="true"
+        (selectionChange)="onProductChange($event)">
+      </app-searchable-select>
+    </div>
+
+    <!-- Barcode -->
+    <div class="selection-group">
+      <label>Barcode No</label>
+      <app-searchable-select
+        [(ngModel)]="selectedBarcodeNo"
+        [options]="barcodeOptions"
+        valueField="barcodeNo"
+        labelField="barcodeNo"
+        [columns]="barcodeColumns"
+        placeholder="Select Barcode"
+        [allowClear]="true"
+        (selectionChange)="onBarcodeChange($event)">
+      </app-searchable-select>
+    </div>
+  </div>
+
+  <!-- Todo List Table -->
+  <div class="todo-table-wrapper">
+    <table class="todo-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th style="width: 120px;">Qty</th>
+          <th style="width: 60px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="todoList.length === 0">
+          <td colspan="3" class="no-data-cell">
+            <div class="no-data">
+              <i class="bi bi-upc-scan"></i>
+              <span>Add products to generate barcodes</span>
+            </div>
+          </td>
+        </tr>
+        <tr *ngFor="let item of todoList">
+          <td>{{ item.productName }}</td>
+          <td>
+            <input type="number" class="form-control qty-input" [(ngModel)]="item.qty" min="1"
+                   (ngModelChange)="onQtyChange(item)" />
+          </td>
+          <td class="action-cell">
+            <button class="btn-delete" (click)="deleteItem(item.id)" title="Remove">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Print Options -->
+  <div class="print-options">
+    <label class="check-option">
+      <input type="checkbox" [checked]="isProduct" (change)="onToggleProduct()" />
+      <span>Product Name</span>
+    </label>
+    <label class="check-option">
+      <input type="checkbox" [checked]="isRate" (change)="onToggleRate()" />
+      <span>Product Rate</span>
+    </label>
+  </div>
+</div>
+
+<!-- Barcode Preview (Printable Area) -->
+<div class="barcode-preview-card" *ngIf="todoList.length > 0">
+  <div class="barcode-preview-header">
+    <i class="bi bi-upc"></i>
+    <span>Barcode Preview</span>
+  </div>
+  <div id="printable-form" class="barcode-grid">
+    <ng-container *ngFor="let item of todoList">
+      <div class="barcode-item" *ngFor="let i of qtyArray(item.qty)">
+        <div class="barcode-product-name" *ngIf="isProduct">{{ item.productName }}</div>
+        <svg class="jsbarcode-render" [attr.data-barcode]="item.barcode"></svg>
+        <div class="barcode-rate" *ngIf="isRate">Price: {{ item.salesRate | number:'1.2-2' }}</div>
+      </div>
+    </ng-container>
+  </div>
+</div>

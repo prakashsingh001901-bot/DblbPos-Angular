@@ -1,0 +1,78 @@
+<!-- Page Header — No Add button (issues come from Material Requisition) -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Material Issue</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item">Stock Management</li>
+      <li class="breadcrumb-item active">Material Issue</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-filter" (click)="toggleFilters()">
+      <i class="bi bi-funnel"></i>
+      <span>Filters</span>
+      <i *ngIf="showFilters" class="bi bi-x filter-close-icon"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Filter Panel -->
+<div class="filter-panel" *ngIf="showFilters">
+  <div class="filter-panel-header">
+    <i class="bi bi-sliders2"></i>
+    <span>Filter Options</span>
+  </div>
+  <div class="filter-panel-body">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>From Date</label>
+        <input type="date" class="form-control" [(ngModel)]="filterFromDate" />
+      </div>
+      <div class="filter-group">
+        <label>To Date</label>
+        <input type="date" class="form-control" [(ngModel)]="filterToDate" />
+      </div>
+      <div class="filter-group">
+        <label>Voucher No</label>
+        <input type="text" class="form-control" [(ngModel)]="filterVoucherNo" placeholder="Search voucher no..." />
+      </div>
+      <div class="filter-group">
+        <label>Warehouse</label>
+        <select class="form-select" [(ngModel)]="filterWarehouseId">
+          <option [ngValue]="0">All Warehouses</option>
+          <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }}</option>
+        </select>
+      </div>
+      <div class="filter-group filter-actions">
+        <button class="btn-reset" (click)="resetFilters()"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+        <button class="btn-search" (click)="searchIssues()"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Grid -->
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoadingPage"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Action Dropdown -->
+<ng-container *ngIf="activeRowId !== null">
+  <div class="action-dropdown-backdrop" (click)="closeDropdown()"></div>
+  <div class="action-dropdown" [ngStyle]="dropdownStyle">
+    <a class="dropdown-item" [routerLink]="'/app/MaterialIssue/action/' + activeRowId" (click)="closeDropdown()">
+      <i class="bi bi-eye"></i> View
+    </a>
+  </div>
+</ng-container>

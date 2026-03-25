@@ -1,0 +1,52 @@
+<!-- FAQ Page — matches Blazor /faq -->
+<app-public-nav></app-public-nav>
+
+<div class="page-wrapper">
+
+  <header class="page-header">
+    <div class="page-header-content">
+      <h1>{{ faqPage?.title || 'FAQ' }}</h1>
+      <nav class="breadcrumbs">
+        <a routerLink="/">Home</a> <span>/</span> <span>FAQ</span>
+      </nav>
+    </div>
+  </header>
+
+  <div *ngIf="isLoading" class="loading-state"><div class="spinner"></div></div>
+
+  <ng-container *ngIf="!isLoading">
+    <section class="faq-section">
+      <div class="section-container">
+
+        <div class="section-header" *ngIf="faqPage">
+          <h2>{{ faqPage.heading }}</h2>
+          <p>{{ faqPage.subHeading }}</p>
+        </div>
+
+        <div class="faq-list" *ngIf="faqItems.length > 0">
+          <div class="faq-item" *ngFor="let faq of faqItems"
+               [class.expanded]="expandedFaq === faq.faqId">
+            <button class="faq-question" (click)="toggleFaq(faq.faqId)">
+              <i class="bi bi-question-circle"></i>
+              <span>{{ faq.question }}</span>
+              <i class="bi chevron" [class.bi-chevron-down]="expandedFaq === faq.faqId"
+                 [class.bi-chevron-right]="expandedFaq !== faq.faqId"></i>
+            </button>
+            <div class="faq-answer" *ngIf="expandedFaq === faq.faqId">
+              {{ faq.answer }}
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="faqItems.length === 0 && !loadError">
+          <i class="bi bi-question-circle"></i>
+          <h3>No FAQs Available</h3>
+          <p>Check back soon for frequently asked questions.</p>
+        </div>
+
+      </div>
+    </section>
+  </ng-container>
+</div>
+
+<app-public-footer *ngIf="!isLoading"></app-public-footer>

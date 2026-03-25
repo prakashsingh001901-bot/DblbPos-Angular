@@ -1,0 +1,45 @@
+<div class="page-header">
+  <div class="page-header-left"><h4>Common Master</h4><ol class="breadcrumb"><li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li><li class="breadcrumb-item active">Common Master</li></ol></div>
+  <div class="page-header-right"><button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add</button></div>
+</div>
+<div class="grid-card"><div class="grid-wrapper">
+  <ag-grid-angular [loading]="isLoading" class="ag-theme-quartz" style="width:100%;height:100%;" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" (gridReady)="onGridReady($event)"></ag-grid-angular>
+</div></div>
+
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog">
+    <div class="modal-header"><h5>{{ modalTitle }}</h5><button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Master <span class="required">*</span></label>
+        <app-searchable-select [(ngModel)]="model.master" [options]="masterSelectOptions" valueField="value" labelField="label" placeholder="Select Master" (selectionChange)="onMasterChange()"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Sub Master (Optional)</label>
+        <app-searchable-select [(ngModel)]="model.subMasterName" [options]="subMasterSelectOptions" valueField="value" labelField="label" placeholder="Select Sub Master" (selectionChange)="onSubMasterChange()"></app-searchable-select>
+      </div>
+      <div class="form-group" *ngIf="subMasterValueSelectOptions.length > 0">
+        <label>Sub Master Value (Optional)</label>
+        <app-searchable-select [(ngModel)]="model.subMasterId" [options]="subMasterValueSelectOptions" valueField="id" labelField="value" placeholder="Select Sub Master Value" (selectionChange)="onSubMasterValueChange()"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Value <span class="required">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="model.value" placeholder="Enter value" />
+      </div>
+      <div class="form-group">
+        <label>Duties & Taxes</label>
+        <app-searchable-select [(ngModel)]="model.ledgerId" [options]="dutiesAndTaxesLedgers" valueField="ledgerId" labelField="ledgerName" placeholder="Select Duties & Taxes"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.active" /> Active</label>
+      </div>
+      <div class="form-group" *ngIf="isEditMode">
+        <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.inUse" disabled /> In Use</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving"><span *ngIf="!isSaving">Save</span><span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span></button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>

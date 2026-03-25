@@ -1,0 +1,223 @@
+/* ═══════════════════════════════════════════════════════════
+   Warehouse Dashboard — Blazor-matching colored card layout
+   das2 = blue (warehouse/inventory)
+   ═══════════════════════════════════════════════════════════ */
+@import 'design-tokens';
+
+.warehouse-dashboard { display: block; }
+
+/* ── Filters ── */
+.wd-filters {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+  margin-bottom: $space-4;
+  flex-wrap: wrap;
+}
+
+.filter-input {
+  padding: $space-1 + 2 $space-3;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-family: $font-family;
+  color: $text-primary;
+  background: $bg-surface;
+  outline: none;
+  transition: border-color $transition-fast;
+  max-width: 160px;
+  height: 34px;
+  &:focus { border-color: $accent; }
+}
+
+.filter-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: $radius-md;
+  background: $accent;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all $transition-fast;
+  &:hover { background: $accent-hover; box-shadow: $shadow-sm; }
+}
+
+/* ── Loading & Error ── */
+.wd-loading {
+  display: flex;
+  align-items: center;
+  gap: $space-2 + 2;
+  padding: $space-5 0;
+  color: $text-muted;
+  font-size: $font-size-secondary;
+}
+.wd-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid $border-default;
+  border-top-color: $accent;
+  border-radius: 50%;
+  animation: wd-spin 0.7s linear infinite;
+}
+@keyframes wd-spin { to { transform: rotate(360deg); } }
+
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $space-8;
+  color: $text-muted;
+  i { font-size: 24px; color: $color-warning; margin-bottom: $space-2; }
+}
+
+/* ── Colored stat cards ── */
+.dash-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $space-2;
+  margin-bottom: $space-3;
+  max-width: 480px;
+}
+
+.dash-card {
+  border-radius: $radius-md;
+  padding: $space-3 $space-4;
+  min-width: 0;
+  transition: box-shadow $transition-fast, transform $transition-fast;
+
+  h5 {
+    font-size: $font-size-body;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    margin: 0 0 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+
+  h6 {
+    font-size: $font-size-nano;
+    font-weight: $font-weight-medium;
+    color: $text-secondary;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    box-shadow: $shadow-sm;
+    transform: translateY(-1px);
+  }
+}
+
+.dash-card.das2 {
+  background: #d6ecff;
+  border: 1px solid #b8dbff;
+}
+
+/* ── Stock Table ── */
+.wd-tbl-card {
+  background: $bg-surface;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-xs;
+  border: 1px solid $border-light;
+  overflow: hidden;
+  margin-top: $space-3;
+}
+
+.wd-tbl-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid $border-light;
+}
+
+.wd-tbl-title {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-bold;
+  margin: 0;
+  color: $text-primary;
+  i { font-size: 14px; color: $text-faint; }
+}
+
+.wd-tbl-badge {
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  padding: 2px $space-2 + 2;
+  border-radius: $radius-full;
+  white-space: nowrap;
+
+  &.blue {
+    background: $color-info-bg;
+    color: $color-info-strong;
+    border: 1px solid $color-info-border;
+  }
+}
+
+.wd-tbl-scroll {
+  max-height: 400px;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: $border-default; border-radius: 4px; }
+}
+
+.wd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-secondary;
+
+  thead tr {
+    background: $bg-sidebar;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  thead th {
+    padding: $space-2 $space-3;
+    text-align: left;
+    font-size: $font-size-nano;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $text-faint;
+    border-bottom: 1px solid $border-light;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid $bg-app;
+    transition: background $transition-fast;
+  }
+  tbody tr:hover { background: $bg-sidebar; }
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody td {
+    padding: $space-2 $space-3;
+    color: $text-secondary;
+    vertical-align: middle;
+  }
+}
+
+.clickable-row { cursor: pointer; }
+.td-num { color: $text-faint; font-size: $font-size-nano; width: 36px; }
+.td-amt { font-weight: $font-weight-semibold; color: $text-primary; font-variant-numeric: tabular-nums; }
+.td-empty { text-align: center; color: $text-faint; padding: 28px $space-3 !important; font-size: $font-size-secondary; }
+.text-right { text-align: right; }
+
+/* ── Responsive ── */
+@media (max-width: $bp-mobile) {
+  .dash-row { grid-template-columns: 1fr; max-width: none; gap: $space-1 + 2; }
+  .dash-card { padding: $space-2; }
+  .wd-filters { gap: $space-1 + 2; }
+}

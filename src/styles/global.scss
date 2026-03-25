@@ -1,0 +1,828 @@
+/* ═══════════════════════════════════════════════════════════
+   DBLB POS — Design System (2030)
+   Premium SaaS: Linear · Stripe · Vercel · Notion · Supabase
+   Font: Inter · 4px scale · Neutral + amber palette
+   ═══════════════════════════════════════════════════════════ */
+@import 'design-tokens';
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+html {
+  font-size: $font-size-body;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+body {
+  font-family: $font-family;
+  font-size: $font-size-body;
+  color: $text-primary;
+  background: $bg-app;
+  line-height: $line-height-normal;
+  letter-spacing: $letter-spacing-normal;
+  margin: 0;
+  padding: 0;
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; height: auto; display: block; }
+button { font-family: $font-family; }
+
+/* ── Scrollbar (macOS native feel) ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 100px;
+  &:hover { background: rgba(0, 0, 0, 0.18); }
+}
+* { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.1) transparent; }
+
+/* ── Print: hide app chrome, show only page content ── */
+@page { margin: 0; }
+@media print {
+  .app-header, .sidebar, .app-sidebar, .sidebar-overlay, .sidebar-backdrop { display: none !important; }
+  .main-wrapper { display: block !important; margin: 0 !important; padding: 0 !important; }
+  .main-content, .app-content { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; min-height: auto !important; overflow: visible !important; }
+  body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   AG GRID — 2030 Premium Data Table
+   Compact density · zebra rows · modern headers · refined pagination
+   Optimised for 1366px laptop readability
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── CSS Custom Properties (AG Grid theming API) ── */
+.ag-theme-quartz {
+  --ag-font-family: #{$font-family};
+  --ag-font-size: #{$font-size-secondary};
+  --ag-foreground-color: #{$text-secondary};
+  --ag-background-color: #{$bg-surface};
+  --ag-border-color: #{$border-default};
+  --ag-secondary-border-color: #{$border-light};
+
+  /* Header */
+  --ag-header-background-color: #{$bg-sidebar};
+  --ag-header-foreground-color: #{$text-muted};
+  --ag-header-height: #{$grid-header-height};
+  --ag-header-column-separator-display: none;
+  --ag-header-column-resize-handle-display: block;
+  --ag-header-column-resize-handle-color: #{$border-default};
+  --ag-header-column-resize-handle-width: 1px;
+  --ag-header-column-resize-handle-height: 50%;
+
+  /* Rows */
+  --ag-row-height: #{$grid-row-height};
+  --ag-odd-row-background-color: #{$bg-surface};
+  --ag-row-hover-color: #{$accent-light};
+  --ag-selected-row-background-color: #{$accent-subtle};
+  --ag-row-border-color: #{$border-light};
+
+  /* Accent */
+  --ag-active-color: #{$accent};
+  --ag-checkbox-checked-color: #{$accent};
+  --ag-input-focus-border-color: #{$accent};
+  --ag-range-selection-border-color: #{$accent};
+  --ag-input-focus-box-shadow: 0 0 0 2px #{$accent-subtle};
+
+  /* Density */
+  --ag-cell-horizontal-padding: 12px;
+  --ag-grid-size: 3px;
+  --ag-wrapper-border-radius: #{$radius-lg};
+  --ag-border-radius: #{$radius-sm};
+  --ag-card-shadow: none;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Header — compact, uppercase, neutral
+   ══════════════════════════════════════════════════════════ */
+.ag-theme-quartz .ag-header {
+  background: $bg-sidebar;
+  border-bottom: 1px solid $border-default;
+  font-size: $font-size-nano;
+}
+.ag-theme-quartz .ag-header-cell-text {
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  color: $text-muted;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ag-theme-quartz .ag-header-cell {
+  border-right: none;
+  transition: background $transition-fast;
+  &:hover { background: $bg-hover; }
+}
+.ag-theme-quartz .ag-header-cell:last-child { border-right: none; }
+
+/* ══════════════════════════════════════════════════════════
+   Icons — sort & filter
+   ══════════════════════════════════════════════════════════ */
+.ag-theme-quartz .ag-icon {
+  font-size: 12px;
+  opacity: 0.45;
+}
+.ag-theme-quartz .ag-icon-filter {
+  color: $accent !important;
+  opacity: 0.7;
+}
+.ag-theme-quartz .ag-sort-ascending-icon,
+.ag-theme-quartz .ag-sort-descending-icon {
+  color: $accent !important;
+  opacity: 1;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Floating Filters — all types (text, number, date)
+   ══════════════════════════════════════════════════════════ */
+.ag-theme-quartz .ag-floating-filter {
+  display: flex;
+  align-items: center;
+  height: $grid-filter-height;
+  background: $bg-surface;
+  border-bottom: 1px solid $border-light;
+}
+
+.ag-theme-quartz .ag-floating-filter-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ag-theme-quartz .ag-floating-filter-button {
+  flex: 0 0 auto;
+  margin-left: 3px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Text & number filter inputs */
+.ag-theme-quartz .ag-floating-filter-input input,
+.ag-theme-quartz .ag-text-field-input {
+  border: 1px solid $border-default !important;
+  border-radius: $radius-sm !important;
+  padding: 2px 8px !important;
+  background: $bg-surface !important;
+  font-size: $font-size-micro !important;
+  height: 24px !important;
+  transition: border-color $transition-fast, box-shadow $transition-fast;
+}
+.ag-theme-quartz .ag-floating-filter-input input:focus,
+.ag-theme-quartz .ag-text-field-input:focus {
+  border-color: $accent !important;
+  box-shadow: 0 0 0 2px $accent-subtle !important;
+}
+
+/* Date floating filter — fix icon overlap */
+.ag-theme-quartz .ag-floating-filter-body .ag-date-filter {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+.ag-theme-quartz .ag-floating-filter-body .ag-input-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.ag-theme-quartz .ag-floating-filter-body .ag-input-wrapper .ag-icon {
+  display: none !important;
+}
+.ag-theme-quartz .ag-floating-filter-body input[type="date"],
+.ag-theme-quartz .ag-floating-filter-body input[type="datetime-local"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 24px !important;
+  padding: 2px 22px 2px 20px !important;
+  font-size: $font-size-micro !important;
+  border: 1px solid $border-default !important;
+  border-radius: $radius-sm !important;
+  background: $bg-surface !important;
+  color: $text-secondary;
+}
+.ag-theme-quartz .ag-floating-filter-body input[type="date"]:focus,
+.ag-theme-quartz .ag-floating-filter-body input[type="datetime-local"]:focus {
+  border-color: $accent !important;
+  box-shadow: 0 0 0 2px $accent-subtle !important;
+}
+.ag-theme-quartz .ag-floating-filter-body input::-webkit-calendar-picker-indicator {
+  font-size: 10px;
+  opacity: 0.4;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 2px;
+}
+
+/* Date filter popup */
+.ag-theme-quartz .ag-filter-body .ag-input-wrapper input[type="date"],
+.ag-theme-quartz .ag-filter-body .ag-input-wrapper input[type="datetime-local"] {
+  width: 100% !important;
+  padding: 4px 20px !important;
+  font-size: $font-size-micro !important;
+  border: 1px solid $border-default !important;
+  border-radius: $radius-sm !important;
+  background: $bg-surface !important;
+  height: 28px;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Rows — zebra striping + hover highlight
+   ══════════════════════════════════════════════════════════ */
+.ag-theme-quartz .ag-row {
+  transition: background-color $transition-fast;
+  border-bottom: 1px solid $border-light;
+}
+.ag-theme-quartz .ag-row-odd {
+  background-color: $bg-app;
+}
+.ag-theme-quartz .ag-row-even {
+  background-color: $bg-surface;
+}
+.ag-theme-quartz .ag-row:hover {
+  background-color: $accent-light !important;
+}
+.ag-theme-quartz .ag-row-selected {
+  background-color: $accent-subtle !important;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Cells
+   ══════════════════════════════════════════════════════════ */
+.ag-theme-quartz .ag-cell {
+  font-size: $font-size-secondary;
+  color: $text-secondary;
+  letter-spacing: -0.006em;
+  line-height: $grid-row-height;
+  display: flex;
+  align-items: center;
+}
+.ag-theme-quartz .ag-cell-focus,
+.ag-theme-quartz .ag-cell-range-selected:not(.ag-cell-range-single-cell) {
+  outline: none !important;
+  border-color: transparent !important;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Root wrapper
+   ══════════════════════════════════════════════════════════ */
+.ag-theme-quartz .ag-root-wrapper {
+  border-radius: $radius-lg;
+  border: 1px solid $border-default;
+  overflow: hidden;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Pinned action column
+   ══════════════════════════════════════════════════════════ */
+.ag-theme-quartz .ag-pinned-right-cols-container {
+  border-left: 1px solid $border-default;
+  background: $bg-sidebar;
+}
+.ag-theme-quartz .ag-pinned-right-header {
+  border-left: 1px solid $border-default;
+  background: $bg-sidebar;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Pagination — modern pill-style controls
+   ══════════════════════════════════════════════════════════ */
+.ag-theme-quartz .ag-paging-panel {
+  border-top: 1px solid $border-default;
+  background: $bg-sidebar;
+  height: $grid-paging-height;
+  color: $text-muted;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-medium;
+  padding: 0 $space-3;
+  gap: $space-1;
+}
+
+.ag-theme-quartz .ag-paging-row-summary-panel {
+  font-size: $font-size-nano;
+  color: $text-faint;
+  font-weight: $font-weight-normal;
+}
+
+.ag-theme-quartz .ag-paging-page-summary-panel {
+  gap: 2px;
+}
+
+.ag-theme-quartz .ag-paging-button {
+  min-width: 28px;
+  height: 28px;
+  border-radius: $radius-sm;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all $transition-fast;
+}
+.ag-theme-quartz .ag-paging-button:hover:not([disabled]) {
+  background-color: $bg-hover;
+  color: $text-primary;
+}
+.ag-theme-quartz .ag-paging-button[disabled] {
+  opacity: 0.35;
+}
+.ag-theme-quartz .ag-paging-button-wrapper .ag-icon {
+  color: $text-muted;
+  font-size: 13px;
+}
+
+.ag-theme-quartz .ag-paging-number {
+  font-weight: $font-weight-semibold;
+  color: $text-primary;
+}
+
+/* Page size selector */
+.ag-theme-quartz .ag-page-size .ag-picker-field-wrapper {
+  min-height: 26px;
+  border-radius: $radius-sm;
+  border: 1px solid $border-default;
+  font-size: $font-size-micro;
+  background: $bg-surface;
+  padding: 0 $space-2;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Loading & Empty overlays
+   ══════════════════════════════════════════════════════════ */
+.ag-theme-quartz .ag-overlay-loading-wrapper,
+.ag-theme-quartz .ag-overlay-no-rows-wrapper {
+  background: rgba($bg-surface, 0.88);
+  backdrop-filter: blur(2px);
+}
+
+.grid-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-8 $space-4;
+  color: $text-faint;
+}
+.grid-loading-spinner {
+  width: 22px;
+  height: 22px;
+  border: 2px solid $border-default;
+  border-top-color: $accent;
+  border-radius: 50%;
+  animation: grid-spin 0.7s linear infinite;
+}
+@keyframes grid-spin { to { transform: rotate(360deg); } }
+.grid-loading p {
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  color: $text-faint;
+  margin: 0;
+}
+
+.grid-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-8 $space-4;
+  color: $text-disabled;
+}
+.grid-empty .empty-icon {
+  font-size: 24px;
+  line-height: 1;
+  color: $border-default;
+}
+.grid-empty p {
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  color: $text-faint;
+  margin: 0;
+}
+
+/* ══════════════════════════════════════════════════════════
+   Laptop density — compact at ≤1366px
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: $bp-laptop-sm) {
+  .ag-theme-quartz {
+    --ag-row-height: #{$grid-row-height-compact};
+    --ag-header-height: #{$grid-header-height-compact};
+    --ag-cell-horizontal-padding: 10px;
+    --ag-grid-size: 2px;
+  }
+  .ag-theme-quartz .ag-floating-filter { height: $grid-filter-height-compact; }
+  .ag-theme-quartz .ag-cell { line-height: $grid-row-height-compact; }
+  .ag-theme-quartz .ag-paging-panel { height: 34px; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   Tablet ≤1024px — tighter grid, unpin action columns
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: $bp-tablet) {
+  .ag-theme-quartz {
+    --ag-cell-horizontal-padding: 8px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   Mobile ≤768px — no horizontal scroll strategy
+   • Disable floating filters (save 34px vertical)
+   • Tighter rows
+   • Smaller font
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: $bp-mobile) {
+  .ag-theme-quartz {
+    --ag-row-height: 42px;
+    --ag-header-height: 34px;
+    --ag-cell-horizontal-padding: 8px;
+    --ag-grid-size: 2px;
+    --ag-font-size: #{$font-size-micro};
+  }
+
+  /* Hide floating filter row on mobile */
+  .ag-theme-quartz .ag-floating-filter { display: none; }
+
+  /* Compact header text */
+  .ag-theme-quartz .ag-header-cell-text {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Cell text tighter */
+  .ag-theme-quartz .ag-cell {
+    font-size: $font-size-micro;
+    line-height: 42px;
+  }
+
+  /* Compact pagination */
+  .ag-theme-quartz .ag-paging-panel {
+    height: 34px;
+    font-size: $font-size-nano;
+    padding: 0 $space-2;
+  }
+  .ag-theme-quartz .ag-paging-row-summary-panel { display: none; }
+  .ag-theme-quartz .ag-paging-button { min-width: 24px; height: 24px; }
+
+  /* Smaller action buttons in grid */
+  .btn-icon, .act-btn { width: 30px; height: 30px; font-size: 14px; }
+  .action-btns { gap: 0; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   Small phone ≤480px — ultra compact grid
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: $bp-mobile-sm) {
+  .ag-theme-quartz {
+    --ag-row-height: 44px;
+    --ag-header-height: 32px;
+    --ag-cell-horizontal-padding: 6px;
+  }
+  .ag-theme-quartz .ag-cell {
+    line-height: 44px;
+    font-size: $font-size-nano;
+  }
+  .ag-theme-quartz .ag-header-cell-text { font-size: 9px; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Cell renderers (innerHTML — global)
+   ═══════════════════════════════════════════════════════════ */
+.cell-link {
+  color: $accent;
+  cursor: pointer;
+  font-weight: $font-weight-semibold;
+  text-decoration: none;
+  transition: color $transition-fast;
+  &:hover { color: $accent-hover; text-decoration: underline; }
+}
+
+.cell-image {
+  width: 28px;
+  height: 28px;
+  border-radius: $radius-sm;
+  object-fit: cover;
+  border: 1px solid $border-default;
+  vertical-align: middle;
+}
+
+/* ── Status badges — pill style ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: 2px $space-2;
+  border-radius: $radius-full;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+
+  &::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  &.active {
+    background: $color-success-bg;
+    color: $color-success;
+    border-color: $color-success-border;
+  }
+  &.inactive {
+    background: $color-danger-bg;
+    color: $color-danger;
+    border-color: $color-danger-border;
+  }
+  &.pending {
+    background: $color-warning-bg;
+    color: $color-warning;
+    border-color: $color-warning-border;
+  }
+  &.blocked {
+    background: $bg-muted;
+    color: $text-muted;
+    border-color: $border-default;
+  }
+}
+
+/* ── Action buttons (shown on hover) ── */
+.action-btns {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  height: 100%;
+}
+
+.btn-icon {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all $transition-fast;
+  font-family: inherit;
+  border: none;
+  background: transparent;
+  color: $text-faint;
+
+  &:hover {
+    background: $bg-hover;
+    color: $text-primary;
+  }
+  &.edit:hover {
+    background: $color-info-bg;
+    color: $color-info;
+  }
+  &.delete:hover {
+    background: $color-danger-bg;
+    color: $color-danger;
+  }
+  &.view:hover {
+    background: $accent-subtle;
+    color: $accent;
+  }
+}
+
+/* ── SVG Action Buttons (Lucide inline SVGs — ag-grid cells) ── */
+.product-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: nowrap;
+  height: 100%;
+}
+
+.act-sep {
+  display: inline-block;
+  width: 1px;
+  height: 16px;
+  background: $border-default;
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+
+.act-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: $radius-sm;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+
+  &:hover { transform: scale(1.08); }
+  &:active { transform: scale(0.92); }
+}
+
+.act-info {
+  color: $color-info;
+  &:hover { color: $color-info-strong; background: $color-info-bg; }
+}
+
+.act-secondary {
+  color: $color-teal;
+  &:hover { color: $color-teal-hover; background: $color-teal-bg; }
+}
+
+.act-contract {
+  color: $color-purple;
+  &:hover { color: darken($color-purple, 10%); background: $color-purple-bg; }
+}
+
+.act-edit {
+  color: $color-warning;
+  &:hover { color: $color-warning-strong; background: $color-warning-bg; }
+}
+
+.act-delete {
+  color: $color-danger;
+  &:hover { color: $color-danger-strong; background: $color-danger-bg; }
+}
+
+/* ── Boolean badge cells (ag-grid cell renderers) ── */
+.badge-yes {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: $radius-lg;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  background: $color-success-bg;
+  color: $color-success-strong;
+}
+.badge-no {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: $radius-lg;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  background: $bg-muted;
+  color: $text-muted;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MODAL — 2030 Premium overlay & dialog
+   ═══════════════════════════════════════════════════════════ */
+.modal-backdrop-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: $z-modal;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 0 $space-10;
+  overflow-y: auto;
+  animation: modalBgIn 0.15s ease;
+}
+
+@keyframes modalBgIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-dialog {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-overlay;
+  max-width: 560px;
+  width: 100%;
+  max-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  animation: modalIn 0.2s $transition-smooth;
+  border: 1px solid $border-light;
+
+  &.full-width {
+    max-width: 95vw;
+    width: 95%;
+  }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-3 $space-5;
+  border-bottom: 1px solid $border-light;
+  border-radius: $radius-xl $radius-xl 0 0;
+
+  h5 {
+    font-size: $font-size-body;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+    margin: 0;
+    letter-spacing: $letter-spacing-tight;
+  }
+}
+
+.modal-close {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: $radius-sm;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $text-faint;
+  font-size: 13px;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $bg-hover;
+    color: $text-primary;
+  }
+}
+
+.modal-body {
+  padding: $space-5;
+  overflow-y: auto;
+  flex: 1;
+  max-height: 65vh;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: $space-3 $space-5;
+  border-top: 1px solid $border-light;
+  border-radius: 0 0 $radius-xl $radius-xl;
+  gap: $space-2;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UTILITY CLASSES
+   ═══════════════════════════════════════════════════════════ */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 0.7s linear infinite; display: inline-block; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fadeIn 0.2s ease; }
+
+/* ── Focus ring ── */
+.focus-ring:focus-visible {
+  outline: 2px solid $accent;
+  outline-offset: 2px;
+}
+
+/* ── Responsive helpers ── */
+@media (max-width: $bp-mobile) {
+  .hide-mobile { display: none !important; }
+}
+@media (min-width: $bp-mobile + 1) and (max-width: $bp-tablet) {
+  .hide-tablet { display: none !important; }
+}
+@media (min-width: $bp-tablet + 1) {
+  .hide-desktop { display: none !important; }
+}
+
+/* ── Mobile global modal improvements ── */
+@media (max-width: $bp-mobile) {
+  .modal-backdrop-overlay {
+    padding: $space-2 0;
+    align-items: flex-end;
+  }
+  .modal-dialog {
+    max-width: 100vw;
+    width: 100%;
+    max-height: 92vh;
+    border-radius: $radius-xl $radius-xl 0 0;
+    margin: 0;
+    &.full-width { max-width: 100vw; width: 100%; }
+  }
+  .modal-header { padding: $space-3 $space-4; }
+  .modal-body { padding: $space-4; }
+  .modal-footer { padding: $space-3 $space-4; }
+}
+
+/* ── Laptop density — AG Grid compact ── */
+/* (Handled inline above in the AG Grid section) */

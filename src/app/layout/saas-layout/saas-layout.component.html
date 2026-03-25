@@ -1,0 +1,80 @@
+<!-- SaaS Layout — matches Blazor SaasmainLayout + SaasNav + SaasHeader -->
+<div class="main-wrapper" [class.sidebar-collapsed]="!isSidebarVisible">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <a (click)="navigateToDashboard()" class="header-brand">
+        <i class="bi bi-box-seam-fill"></i>
+        <span class="brand-text">DBLB Admin</span>
+      </a>
+      <button class="sidebar-toggle" (click)="toggleSidebar()">
+        <i class="bi bi-list"></i>
+      </button>
+      <span class="role-chip"><i class="bi bi-shield-check"></i> SuperAdmin</span>
+    </div>
+
+    <div class="header-right">
+      <!-- User -->
+      <div class="user-dropdown" (click)="userMenuOpen = !userMenuOpen">
+        <div class="user-avatar">
+          <i class="bi bi-person-fill"></i>
+        </div>
+        <div class="user-menu" *ngIf="userMenuOpen">
+          <div class="user-info">
+            <strong>{{ user?.email }}</strong>
+            <span>SuperAdmin</span>
+          </div>
+          <hr />
+          <a routerLink="/saas/profile" (click)="userMenuOpen = false"><i class="bi bi-person"></i> My Profile</a>
+          <a routerLink="/saas/change-password" (click)="userMenuOpen = false"><i class="bi bi-key"></i> Change Password</a>
+          <hr />
+          <a (click)="logout()" class="logout-btn"><i class="bi bi-box-arrow-right"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="app-sidebar" *ngIf="isSidebarVisible">
+    <nav class="sidebar-nav">
+      <ul>
+        <!-- Dashboard -->
+        <li>
+          <a routerLink="/saas/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+            <i class="bi bi-grid-1x2"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <!-- Grouped menus (Packages, Users, Payments, Website Management) -->
+        <li class="menu-group" *ngFor="let group of saasMenuGroups">
+          <a (click)="toggleMenu(group.label)" class="group-toggle">
+            <i [class]="group.icon"></i>
+            <span>{{ group.label }}</span>
+            <i class="bi chevron" [class.bi-chevron-down]="isMenuExpanded(group.label)"
+               [class.bi-chevron-right]="!isMenuExpanded(group.label)"></i>
+          </a>
+          <ul class="submenu" [class.open]="isMenuExpanded(group.label)">
+            <li *ngFor="let item of group.items">
+              <a [routerLink]="item.url" routerLinkActive="active">{{ item.name }}</a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Single-link menus -->
+        <li *ngFor="let item of saasMenuSingles">
+          <a [routerLink]="item.url" routerLinkActive="active">
+            <i [class]="item.icon"></i>
+            <span>{{ item.name }}</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Page Content -->
+  <main class="app-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

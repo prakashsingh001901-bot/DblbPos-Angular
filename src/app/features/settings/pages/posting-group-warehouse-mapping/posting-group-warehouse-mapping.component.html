@@ -1,0 +1,177 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Product Posting Group Warehouse Mapping</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Product Posting Group Warehouse Mapping</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Loading state -->
+<div *ngIf="isLoading" class="pgm-loading">
+  <div class="spinner-border text-primary spinner-border-sm" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+<div class="pgm-card" *ngIf="!isLoading">
+  <!-- Warehouse selector -->
+  <div class="pgm-filter-row">
+    <div class="pgm-field">
+      <label class="pgm-label">Choose Warehouse</label>
+      <app-searchable-select
+        [options]="warehouseOptions"
+        [(ngModel)]="selectedWarehouseId"
+        placeholder="Choose Warehouse"
+        [searchThreshold]="0"
+        (ngModelChange)="onWarehouseChange()">
+      </app-searchable-select>
+    </div>
+  </div>
+
+  <!-- Loading mapping rows -->
+  <div *ngIf="isLoadingRows" class="pgm-loading">
+    <div class="spinner-border text-primary spinner-border-sm" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Editable table -->
+  <div class="pgm-table-wrapper" *ngIf="selectedWarehouseId > 0 && !isLoadingRows">
+    <table class="pgm-table">
+      <thead>
+        <tr>
+          <th class="col-posting-group">Posting Group</th>
+          <th class="col-ledger">Sales Account</th>
+          <th class="col-ledger">Purchase Account</th>
+          <th class="col-ledger">Sales Return</th>
+          <th class="col-ledger">Purchase Return</th>
+          <th class="col-ledger">Direct Cost</th>
+          <th class="col-ledger">COGS</th>
+          <th class="col-ledger">Inventory Adjustment</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows; let i = index">
+          <!-- Posting Group -->
+          <td>
+            <app-searchable-select
+              [options]="postingGroupOptions"
+              [(ngModel)]="row.financialPostingGroupId"
+              placeholder="Select Posting Group"
+              [searchThreshold]="0">
+            </app-searchable-select>
+          </td>
+          <!-- Sales Account -->
+          <td>
+            <app-searchable-select
+              [options]="salesAccountOptions"
+              [(ngModel)]="row.salesAccountLedgerId"
+              placeholder="Select"
+              [searchThreshold]="0">
+            </app-searchable-select>
+          </td>
+          <!-- Purchase Account -->
+          <td>
+            <app-searchable-select
+              [options]="purchaseAccountOptions"
+              [(ngModel)]="row.purchaseAccountLedgerId"
+              placeholder="Select"
+              [searchThreshold]="0">
+            </app-searchable-select>
+          </td>
+          <!-- Sales Return -->
+          <td>
+            <app-searchable-select
+              [options]="salesReturnAccountOptions"
+              [(ngModel)]="row.salesReturnAccountLedgerId"
+              placeholder="Select"
+              [searchThreshold]="0">
+            </app-searchable-select>
+          </td>
+          <!-- Purchase Return -->
+          <td>
+            <app-searchable-select
+              [options]="purchaseAccountOptions"
+              [(ngModel)]="row.purchaseReturnAccountLedgerId"
+              placeholder="Select"
+              [searchThreshold]="0">
+            </app-searchable-select>
+          </td>
+          <!-- Direct Cost -->
+          <td>
+            <app-searchable-select
+              [options]="directCostAccountOptions"
+              [(ngModel)]="row.directCostAccountLedgerId"
+              placeholder="Select"
+              [searchThreshold]="0">
+            </app-searchable-select>
+          </td>
+          <!-- COGS -->
+          <td>
+            <app-searchable-select
+              [options]="cogsAccountOptions"
+              [(ngModel)]="row.cogsAccountLedgerId"
+              placeholder="Select"
+              [searchThreshold]="0">
+            </app-searchable-select>
+          </td>
+          <!-- Inventory Adjustment -->
+          <td>
+            <app-searchable-select
+              [options]="inventoryAdjustmentAccountOptions"
+              [(ngModel)]="row.inventoryAdjustmentAccountLedgerId"
+              placeholder="Select"
+              [searchThreshold]="0">
+            </app-searchable-select>
+          </td>
+          <!-- Actions -->
+          <td class="actions-cell">
+            <button class="btn-toggle-active" [class.active]="row.active" (click)="toggleActive(row)" title="Toggle Active/Inactive">
+              {{ row.active ? 'Active' : 'Inactive' }}
+            </button>
+            <button class="btn-row-delete" (click)="confirmDeleteRow(row)" title="Delete Row">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="rows.length === 0">
+          <td colspan="9" class="empty-row">No mapping rows. Click "Add Row" to begin.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer buttons -->
+  <div class="pgm-footer" *ngIf="selectedWarehouseId > 0 && !isLoadingRows">
+    <button class="btn-add-row" (click)="addRow()">
+      <i class="bi bi-plus-circle"></i> Add Row
+    </button>
+    <button class="btn-save-all" (click)="saveAll()" [disabled]="isSaving">
+      <span *ngIf="!isSaving"><i class="bi bi-check2-circle"></i> Save</span>
+      <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+    </button>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>Confirm Delete</h5>
+      <button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete this mapping row?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting">Yes, Delete</span>
+        <span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i> Deleting...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>

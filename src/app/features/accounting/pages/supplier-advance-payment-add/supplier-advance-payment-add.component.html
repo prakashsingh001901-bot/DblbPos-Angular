@@ -1,0 +1,173 @@
+<!-- Supplier Advance Payment Add — matches Blazor SupplierAdvancePaymentAddPage.razor -->
+<div class="form-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Supplier Advance Payment</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/purchases/advance-payments-made">Supplier Advance Payment</a></li>
+        <li class="breadcrumb-item active">Add</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="form-loading" *ngIf="isLoading">
+    <div class="form-loading-spinner"></div>
+    <p>Loading form data...</p>
+  </div>
+
+  <!-- Form Card -->
+  <div class="form-card" *ngIf="!isLoading">
+    <div class="form-card-body">
+      <!-- Row 1: Payment No, Paid To, Paid From, Date -->
+      <div class="row">
+        <div class="col-lg-3 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Payment No</label>
+            <input type="text" class="form-control" [value]="voucherNo" readonly />
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Paid To <span class="required">*</span></label>
+            <app-searchable-select
+              [options]="suppliers"
+              [(ngModel)]="ledgerId"
+              labelField="ledgerName"
+              valueField="ledgerId"
+              placeholder="Choose Supplier"
+              (selectionChange)="onSupplierChange($event)">
+            </app-searchable-select>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Paid From <span class="required">*</span></label>
+            <app-searchable-select
+              [options]="cashBankList"
+              [(ngModel)]="cashBankId"
+              labelField="ledgerName"
+              valueField="ledgerId"
+              placeholder="Choose Cash/Bank"
+              (selectionChange)="cashBankId = $event">
+            </app-searchable-select>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" class="form-control" [(ngModel)]="paymentDate" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Total Amount + TDS fields (conditional) + Amount -->
+      <div class="row">
+        <div class="col-lg-3 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Total Amount</label>
+            <input type="number" class="form-control"
+              [(ngModel)]="totalAmount"
+              (input)="onTotalAmountChange()"
+              min="0" />
+          </div>
+        </div>
+
+        <ng-container *ngIf="tdsLiable">
+          <div class="col-lg-3 col-sm-6 col-12">
+            <div class="form-group">
+              <label>Section</label>
+              <app-searchable-select
+                [(ngModel)]="tdsMasterId"
+                [options]="tdsMasters"
+                valueField="id"
+                labelField="name"
+                placeholder="Choose Section"
+                (selectionChange)="onSectionChanged()">
+              </app-searchable-select>
+            </div>
+          </div>
+
+          <div class="col-lg-2 col-sm-6 col-12">
+            <div class="form-group">
+              <label>TDS Percent</label>
+              <input type="number" class="form-control readonly-field" [value]="decTcsPercent" readonly />
+            </div>
+          </div>
+
+          <div class="col-lg-2 col-sm-6 col-12">
+            <div class="form-group">
+              <label>TDS Amount <span class="required">*</span></label>
+              <input type="number" class="form-control" [(ngModel)]="totalTdsAmount" />
+            </div>
+          </div>
+        </ng-container>
+
+        <div [ngClass]="tdsLiable ? 'col-lg-2 col-sm-6 col-12' : 'col-lg-3 col-sm-6 col-12'">
+          <div class="form-group">
+            <label>Amount <span class="required">*</span></label>
+            <input type="number" class="form-control" [(ngModel)]="amountWithoutTds" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Transaction Type, Transaction No, Transaction Date -->
+      <div class="row">
+        <div class="col-lg-4 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Transaction Type <span class="required">*</span></label>
+            <app-searchable-select
+              [(ngModel)]="paymentType"
+              [options]="paymentTypes"
+              valueField="value"
+              labelField="text"
+              placeholder="Choose Type">
+            </app-searchable-select>
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Transaction No <span class="required">*</span></label>
+            <input type="text" class="form-control" [(ngModel)]="paymentNo" placeholder="Enter Transaction No" />
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Transaction Date <span class="required">*</span></label>
+            <input type="date" class="form-control" [(ngModel)]="transactionDate" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes (full width) -->
+      <div class="row">
+        <div class="col-lg-12 col-sm-12 col-12">
+          <div class="form-group">
+            <label>Notes</label>
+            <input type="text" class="form-control" [(ngModel)]="narration" placeholder="Enter notes..." />
+          </div>
+        </div>
+      </div>
+
+      <hr class="section-divider" />
+
+      <!-- Action Buttons — Only Approved (no Draft for advance payment) -->
+      <div class="form-actions">
+        <a class="btn-cancel" routerLink="/app/purchases/advance-payments-made">Cancel</a>
+        <ng-container *ngIf="amountWithoutTds > 0">
+          <button class="btn-approve" (click)="saveApproved()" [disabled]="isApproving">
+            <span *ngIf="!isApproving"><i class="bi bi-check-circle"></i> Approved</span>
+            <span *ngIf="isApproving"><i class="bi bi-arrow-repeat spin"></i> Approving...</span>
+          </button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

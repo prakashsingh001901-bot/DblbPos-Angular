@@ -1,0 +1,85 @@
+<!-- Gate Out Entry Management — matches Blazor GateOutEntry.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Gate Out Entry</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item">Warehouse</li>
+      <li class="breadcrumb-item active">Gate Out Entry</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-filter" (click)="toggleFilters()">
+      <i class="bi bi-funnel"></i>
+      <span>Filters</span>
+      <i *ngIf="showFilters" class="bi bi-x filter-close-icon"></i>
+    </button>
+    <button class="btn-export" (click)="exportExcel()"><i class="bi bi-download"></i> Excel</button>
+  </div>
+</div>
+
+<!-- Filter Panel -->
+<div class="filter-panel" *ngIf="showFilters">
+  <div class="filter-panel-header">
+    <i class="bi bi-sliders2"></i>
+    <span>Filter Options</span>
+  </div>
+  <div class="filter-panel-body">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>From Date</label>
+        <input type="date" class="form-control" [(ngModel)]="filterFromDate" />
+      </div>
+      <div class="filter-group">
+        <label>To Date</label>
+        <input type="date" class="form-control" [(ngModel)]="filterToDate" />
+      </div>
+      <div class="filter-group">
+        <label>Invoice No</label>
+        <input type="text" class="form-control" [(ngModel)]="filterInvoiceNo" placeholder="Search invoice..." />
+      </div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>Warehouse</label>
+        <app-searchable-select
+          [(ngModel)]="filterWarehouseId"
+          [options]="warehouses"
+          valueField="warehouseId"
+          labelField="name"
+          placeholder="All Warehouses"
+          [allowClear]="true"
+          [disabled]="!isAdmin">
+        </app-searchable-select>
+      </div>
+      <div class="filter-group">
+        <label>Gate Out Done</label>
+        <select class="form-control" [(ngModel)]="filterGateOutDone">
+          <option value="">All</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="filter-group filter-actions">
+        <button class="btn-reset" (click)="onReset()"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+        <button class="btn-search" (click)="onSearch()"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Grid -->
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)"
+      (cellClicked)="onCellClicked($event)">
+    </ag-grid-angular>
+  </div>
+</div>

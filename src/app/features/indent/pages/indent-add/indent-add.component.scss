@@ -1,0 +1,280 @@
+@import 'form-card';
+
+/* ── Form consistency ── */
+.form-group {
+  app-searchable-select {
+    display: block;
+    width: 100%;
+    ::ng-deep .ss-trigger {
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: $font-size-secondary;
+      border: 1px solid $border-strong;
+      border-radius: $radius-sm;
+    }
+  }
+  .form-control { min-height: 38px; }
+}
+
+/* ── Line items ── */
+.line-items-table {
+  app-searchable-select ::ng-deep .ss-trigger {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: $font-size-micro;
+  }
+
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+
+  th {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $text-secondary;
+    background: $bg-muted;
+    border-bottom: 2px solid $border-default;
+    padding: 0.6rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  td {
+    vertical-align: middle;
+    padding: 0.4rem 0.35rem;
+    border-bottom: 1px solid $border-light;
+    font-size: $font-size-micro;
+  }
+
+  tbody tr {
+    transition: background $transition-fast;
+    &:hover { background: $bg-hover; }
+  }
+
+  .form-control-sm {
+    font-size: $font-size-micro;
+    padding: 4px 6px;
+    border-radius: $radius-xs;
+  }
+}
+
+/* ── Totals panel ── */
+.total-order {
+  background: $bg-muted;
+  border-radius: $radius-lg;
+  padding: $space-4;
+  border: 1px solid $border-light;
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid $border-light;
+      &:last-child { border-bottom: none; }
+      h4 { font-size: $font-size-nano; font-weight: 500; margin: 0; color: $text-muted; }
+      h5 { font-size: $font-size-micro; font-weight: 600; margin: 0; color: $text-primary; }
+      &.grand-total {
+        border-bottom: none;
+        border-top: 2px solid $accent;
+        padding-top: 0.65rem;
+        margin-top: 0.25rem;
+        h4, h5 { font-size: $font-size-secondary; font-weight: 700; color: $accent; }
+      }
+    }
+  }
+}
+
+/* ── Dimension selector ── */
+.attribute-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem 2rem;
+  align-items: stretch;
+}
+.attribute-card {
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: 100%;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.1);
+}
+.attribute-label {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: #333;
+}
+.readonly-value {
+  font-size: 0.875rem;
+  color: #555;
+}
+
+.btn-dimension-select {
+  display: block;
+  width: 100%;
+  padding: 10px 20px;
+  background: $accent;
+  color: #fff;
+  font-weight: 600;
+  font-size: $font-size-secondary;
+  border: none;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: background $transition-fast, box-shadow $transition-fast;
+  &:hover { background: $accent-hover; box-shadow: $shadow-sm; }
+  &:active { background: $accent-active; }
+}
+
+/* ── Dimension Selection Modal ── */
+.dim-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  &.visible {
+    opacity: 1;
+    visibility: visible;
+    .dim-modal-dialog { transform: translateY(0) scale(1); opacity: 1; }
+  }
+}
+.dim-modal-dialog {
+  background: $bg-surface;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-md;
+  width: 90vw;
+  max-width: 900px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(12px) scale(0.98);
+  opacity: 0;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+}
+.dim-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-4 $space-4;
+  border-bottom: 1px solid $border-default;
+}
+.dim-modal-title { margin: 0; font-size: $font-size-secondary; font-weight: 700; color: $text-primary; }
+.dim-modal-close {
+  width: 32px; height: 32px; border: none; background: $bg-muted; border-radius: 50%;
+  font-size: 20px; color: $text-secondary; cursor: pointer;
+  &:hover { background: $border-strong; color: $text-primary; }
+}
+.dim-modal-body { padding: $space-4; overflow-y: auto; flex: 1; }
+.dim-table-wrap { overflow-x: auto; }
+.dim-table {
+  width: 100%; border-collapse: separate; border-spacing: 0; font-size: $font-size-micro;
+  th {
+    padding: $space-2 $space-3; font-weight: 600; font-size: $font-size-nano; color: $text-secondary;
+    text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; border-bottom: 1px solid $border-default;
+    background: $bg-muted;
+  }
+  td { padding: $space-2 $space-3; color: $text-primary; border-bottom: 1px solid $border-light; white-space: nowrap; }
+}
+.dim-row {
+  cursor: pointer; transition: background $transition-fast;
+  &:hover { background: rgba($accent, 0.05); }
+  &.selected { background: rgba($accent, 0.1); td { color: $accent; font-weight: 600; } }
+}
+.dim-radio { width: 16px; height: 16px; accent-color: $accent; cursor: pointer; }
+.dim-empty { padding: $space-4; text-align: center; color: $text-muted; font-size: $font-size-micro; }
+
+/* ── Accordion ── */
+.accordion {
+  margin-top: $space-3;
+  .accordion-item {
+    border: 1px solid $border-light;
+    border-radius: $radius-md;
+    overflow: hidden;
+    & + .accordion-item { margin-top: $space-2; }
+  }
+  .accordion-button {
+    font-size: $font-size-micro;
+    font-weight: 600;
+    color: $text-primary;
+    background: $bg-muted;
+    padding: $space-2 + 2 $space-3;
+    border: none;
+    box-shadow: none;
+    &:not(.collapsed) { color: $accent; background: $accent-light; }
+    &:focus { box-shadow: none; }
+  }
+  .accordion-body { padding: $space-3; font-size: $font-size-micro; }
+}
+
+/* ── Action buttons ── */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  justify-content: flex-end;
+  margin-top: $space-6;
+  padding-top: $space-4;
+  border-top: 1px solid $border-default;
+}
+
+.btn-cancel {
+  background: $bg-muted;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  transition: all $transition-fast;
+  &:hover { background: $bg-active; color: $text-primary; }
+}
+
+.btn-submit {
+  background: $accent;
+  color: #fff;
+  border: none;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  transition: background $transition-fast;
+  &:hover { background: $accent-hover; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.btn-draft {
+  background: $color-teal;
+  &:hover { background: $color-teal-hover; }
+}
+
+/* ── Loading skeleton ── */
+.skeleton {
+  background: linear-gradient(90deg, $bg-muted 25%, lighten($bg-muted, 5%) 50%, $bg-muted 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: $radius-sm;
+}
+.skeleton-title { height: 28px; }
+.skeleton-label { height: 14px; width: 80px; margin-bottom: 6px; }
+.skeleton-input { height: 38px; width: 100%; }
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}

@@ -1,0 +1,101 @@
+@import 'master-list';
+
+/* ── Export button ── */
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1 + 2;
+  padding: $space-2 $space-4;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  border-radius: $radius-md;
+  border: 1px solid $text-primary;
+  background: transparent;
+  color: $text-primary;
+  cursor: pointer;
+  transition: all $transition-normal;
+
+  &:hover {
+    background: $text-primary;
+    color: $text-on-dark;
+  }
+}
+
+/* ── Wide modal ── */
+.modal-dialog.wide {
+  max-width: 900px;
+  width: 95vw;
+}
+
+.modal-dialog.extra-wide {
+  max-width: 1200px;
+  width: 95vw;
+}
+
+/* ── Barcode form grid ── */
+.barcode-form .form-grid {
+  display: grid;
+  gap: 14px 18px;
+
+  &.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 1024px) {
+    &.cols-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    &.cols-3 { grid-template-columns: 1fr; }
+  }
+}
+
+.barcode-form .form-group {
+  label {
+    display: block;
+    font-size: $font-size-micro;
+    font-weight: $font-weight-semibold;
+    color: $text-secondary;
+    margin-bottom: $space-1;
+  }
+}
+
+.barcode-form .form-check-inline {
+  display: flex;
+  align-items: center;
+  padding-top: 20px;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: $accent;
+  }
+}
+
+/* ── Empty state in variant modal ── */
+.empty-state {
+  text-align: center;
+  padding: $space-8 $space-4;
+  color: $text-faint;
+
+  i {
+    font-size: 36px;
+    display: block;
+    margin-bottom: 8px;
+  }
+  p {
+    font-size: 13px;
+    margin: 0;
+  }
+}
+
+.text-success { color: $color-success; }
+.text-muted { color: $text-disabled; }

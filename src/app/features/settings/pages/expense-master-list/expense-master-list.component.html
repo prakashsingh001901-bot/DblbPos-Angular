@@ -1,0 +1,66 @@
+<div class="page-header">
+  <div class="page-header-left"><h4>Expense Master</h4><ol class="breadcrumb"><li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li><li class="breadcrumb-item active">Expense Master</li></ol></div>
+  <div class="page-header-right"><button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add</button></div>
+</div>
+<div class="grid-card"><div class="grid-wrapper">
+  <ag-grid-angular [loading]="isLoading" class="ag-theme-quartz" style="width:100%;height:100%;" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" (gridReady)="onGridReady($event)"></ag-grid-angular>
+</div></div>
+
+<!-- Modal 1: Add / Edit Expense Type -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog">
+    <div class="modal-header"><h5>{{ modalTitle }}</h5><button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Expense Type <span class="required">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="model.expenseType" placeholder="Expense type name" />
+      </div>
+      <div class="form-group">
+        <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.active" /> Active</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving"><span *ngIf="!isSaving">Save</span><span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span></button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: SubType List (View) -->
+<div class="modal-backdrop-overlay" [class.visible]="showSubTypeListModal" *ngIf="showSubTypeListModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header"><h5>SubType List</h5><button class="modal-close" (click)="closeSubTypeListModal()"><i class="bi bi-x-lg"></i></button></div>
+    <div class="modal-body" style="min-height:300px;">
+      <div class="grid-wrapper" style="height:400px;">
+        <ag-grid-angular class="ag-theme-quartz" style="width:100%;height:100%;" [rowData]="subTypeListData" [columnDefs]="subTypeListColDefs" [defaultColDef]="defaultColDef" [gridOptions]="subTypeGridOptions"></ag-grid-angular>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeSubTypeListModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: Add / Edit SubType -->
+<div class="modal-backdrop-overlay" [class.visible]="showSubTypeModal" *ngIf="showSubTypeModal">
+  <div class="modal-dialog">
+    <div class="modal-header"><h5>{{ subTypeModalTitle }}</h5><button class="modal-close" (click)="closeSubTypeModal()"><i class="bi bi-x-lg"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Ledger</label>
+        <app-searchable-select [(ngModel)]="subTypeModel.ledgerId" [options]="ledgers" valueField="ledgerId" labelField="ledgerName" placeholder="Choose Account"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Expense SubType <span class="required">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="subTypeModel.expenseSubtype" placeholder="SubType name" />
+      </div>
+      <div class="form-group">
+        <label class="checkbox-label"><input type="checkbox" [(ngModel)]="subTypeModel.active" /> Active</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="saveSubType()" [disabled]="isSavingSubType"><span *ngIf="!isSavingSubType">Save</span><span *ngIf="isSavingSubType"><i class="bi bi-arrow-repeat spin"></i> Saving...</span></button>
+      <button class="btn-cancel" (click)="closeSubTypeModal()">Cancel</button>
+    </div>
+  </div>
+</div>

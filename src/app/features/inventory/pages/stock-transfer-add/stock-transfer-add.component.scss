@@ -1,0 +1,298 @@
+@import 'form-card';
+
+/* ── Form consistency ── */
+.form-group {
+  app-searchable-select {
+    display: block;
+    width: 100%;
+    ::ng-deep .ss-trigger {
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: $font-size-secondary;
+      border: 1px solid $border-strong;
+      border-radius: $radius-sm;
+    }
+  }
+  .form-control { min-height: 38px; }
+}
+
+/* ── Line items ── */
+.line-items-table {
+  app-searchable-select ::ng-deep .ss-trigger {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: $font-size-micro;
+  }
+
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+
+  th {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $text-secondary;
+    background: $bg-muted;
+    border-bottom: 2px solid $border-default;
+    padding: 0.6rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  td {
+    vertical-align: middle;
+    padding: 0.4rem 0.35rem;
+    border-bottom: 1px solid $border-light;
+    font-size: $font-size-micro;
+  }
+
+  tbody tr {
+    transition: background $transition-fast;
+    &:hover { background: $bg-hover; }
+  }
+
+  .form-control-sm {
+    font-size: $font-size-micro;
+    padding: 4px 6px;
+    border-radius: $radius-xs;
+    border: 1px solid $border-default;
+    width: 100%;
+    height: 32px;
+    outline: none;
+    transition: border-color $transition-fast;
+    &:focus { border-color: $accent; box-shadow: 0 0 0 2px $accent-subtle; }
+  }
+
+  .row-num {
+    color: $text-faint;
+    font-weight: $font-weight-medium;
+    text-align: center;
+  }
+
+  .amount-cell {
+    font-weight: $font-weight-semibold;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot {
+    .total-label {
+      text-align: right;
+      font-weight: $font-weight-bold;
+      font-size: $font-size-secondary;
+      color: $text-primary;
+      padding: 0.6rem 0.5rem;
+      border-top: 2px solid $border-default;
+    }
+    .total-value {
+      font-weight: $font-weight-bold;
+      font-size: $font-size-secondary;
+      color: $accent;
+      text-align: right;
+      padding: 0.6rem 0.5rem;
+      border-top: 2px solid $border-default;
+    }
+  }
+}
+
+.btn-remove {
+  background: none;
+  border: none;
+  color: $text-faint;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: $radius-xs;
+  transition: all $transition-fast;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    color: $color-danger;
+    background: $color-danger-bg;
+  }
+}
+
+/* ── Totals panel — matches Blazor total-order ── */
+.total-order {
+  background: $bg-muted;
+  border-radius: $radius-lg;
+  padding: $space-4;
+  border: 1px solid $border-light;
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid $border-light;
+
+      &:last-child { border-bottom: none; }
+
+      h4 {
+        font-size: $font-size-nano;
+        font-weight: 500;
+        margin: 0;
+        color: $text-muted;
+      }
+
+      h5 {
+        font-size: $font-size-micro;
+        font-weight: 600;
+        margin: 0;
+        color: $text-primary;
+      }
+
+      &.grand-total {
+        border-bottom: none;
+        border-top: 2px solid $accent;
+        padding-top: 0.65rem;
+        margin-top: 0.25rem;
+
+        h4, h5 {
+          font-size: $font-size-secondary;
+          font-weight: 700;
+          color: $accent;
+        }
+      }
+    }
+  }
+}
+
+/* ── Advance Tax Details popup ── */
+.tax-details-panel {
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  padding: $space-4;
+  margin-top: $space-2;
+  box-shadow: $shadow-md;
+
+  .tax-details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $space-3;
+
+    p {
+      font-size: $font-size-nano;
+      color: $text-muted;
+      margin: 0;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: $color-danger;
+      font-size: $font-size-micro;
+      cursor: pointer;
+      font-weight: 600;
+      &:hover { color: $color-danger-strong; }
+    }
+  }
+
+  table {
+    width: 100%;
+    font-size: $font-size-micro;
+    border-collapse: collapse;
+
+    th, td {
+      padding: 6px 8px;
+      border: 1px solid $border-light;
+      text-align: left;
+    }
+
+    th {
+      background: $bg-muted;
+      font-weight: 600;
+      font-size: $font-size-nano;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+  }
+}
+
+.show-details-link {
+  cursor: pointer;
+  color: $accent;
+  font-size: $font-size-nano;
+  font-weight: 600;
+  margin-left: $space-1;
+  &:hover { text-decoration: underline; }
+}
+
+.section-divider {
+  border-top: 1px solid $border-light;
+  margin: $space-4 0;
+}
+
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── Action buttons — consistent with purchase-invoice-add ── */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  justify-content: flex-end;
+  margin-top: $space-6;
+  padding-top: $space-4;
+  border-top: 1px solid $border-default;
+}
+
+.btn-cancel {
+  background: $bg-muted;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $bg-active;
+    color: $text-primary;
+  }
+}
+
+.btn-draft {
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-strong;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $bg-hover;
+    color: $text-primary;
+    border-color: $text-faint;
+  }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.btn-submit {
+  background: $accent;
+  color: #fff;
+  border: none;
+  padding: 7px 20px;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: 600;
+  transition: background $transition-fast;
+
+  &:hover { background: $accent-hover; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}

@@ -1,0 +1,53 @@
+@import 'master-list';
+
+/* ── Checkbox toggle in grid ── */
+.toggle-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.toggle-checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: $accent;
+}
+
+/* ── Checkbox label in modal ── */
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  cursor: pointer;
+  font-size: $font-size-secondary;
+  color: $text-primary;
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: $accent;
+    cursor: pointer;
+  }
+}
+
+/* ── Status badges (Night Shift) ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: $radius-sm;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+
+  &.active {
+    background: rgba($accent, 0.12);
+    color: $accent;
+  }
+  &.inactive {
+    background: rgba($text-muted, 0.10);
+    color: $text-muted;
+  }
+}

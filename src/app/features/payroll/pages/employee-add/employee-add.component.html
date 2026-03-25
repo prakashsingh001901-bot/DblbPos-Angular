@@ -1,0 +1,235 @@
+<!-- Employee Add — matches Blazor EmployeeAdd.razor -->
+<div class="content" *ngIf="!isLoadingPage; else loadingTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Add Employee</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/payroll/employee">Employee</a></li>
+        <li class="breadcrumb-item active">Add</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <!-- ═══ Basic Info ═══ -->
+    <div class="row">
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Employee Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.employeeName" (ngModelChange)="onNameChange()" placeholder="Enter employee name" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Employee Code <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.employeeCode" placeholder="Auto-generated from name" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Designation</label>
+          <app-searchable-select [options]="designationOptions" [(ngModel)]="model.designationId" placeholder="Select Designation"></app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Salary Package</label>
+          <app-searchable-select [options]="packageOptions" [(ngModel)]="model.defaultPackageId" placeholder="Select Package"></app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Warehouse <span class="text-danger">*</span></label>
+          <app-searchable-select [options]="warehouseOptions" [(ngModel)]="model.warehouseId" placeholder="Select Warehouse"></app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Manager <span class="text-danger">*</span></label>
+          <app-searchable-select [options]="managerOptions" [(ngModel)]="model.managerId" placeholder="Select Manager"></app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input type="date" class="form-control" [(ngModel)]="model.dob" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Marital Status</label>
+          <select class="form-control" [(ngModel)]="model.maritalStatus">
+            <option value="Married">Married</option>
+            <option value="UnMarried">UnMarried</option>
+          </select>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Employee Category <span class="text-danger">*</span></label>
+          <app-searchable-select [options]="categoryOptions" [columns]="categoryColumns" [(ngModel)]="model.employeeCategoryId" placeholder="Select Category"></app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Employee Shift <span class="text-danger">*</span></label>
+          <app-searchable-select [options]="shiftOptions" [(ngModel)]="model.employeeShiftId" placeholder="Select Shift"></app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Work Week Pattern <span class="text-danger">*</span></label>
+          <app-searchable-select [options]="workWeekOptions" [(ngModel)]="model.employeeWorkWeekPatternId" placeholder="Select Pattern"></app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Default Shift <span class="text-danger">*</span></label>
+          <app-searchable-select [options]="shiftOptions" [(ngModel)]="model.employeeDefaultShiftId" placeholder="Select Default Shift"></app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Department</label>
+          <app-searchable-select [options]="departmentOptions" [(ngModel)]="model.departmentId" placeholder="Select Department"></app-searchable-select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ═══ Personal Details ═══ -->
+    <div class="row">
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Gender</label>
+          <select class="form-control" [(ngModel)]="model.gender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Qualification</label>
+          <input type="text" class="form-control" [(ngModel)]="model.qualification" placeholder="Enter qualification" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" class="form-control" [(ngModel)]="model.address" placeholder="Enter address" />
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ═══ Additional Fields ═══ -->
+    <h6 class="section-subtitle">Additional Fields</h6>
+    <div class="row">
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" class="form-control" [(ngModel)]="model.phoneNumber" placeholder="Enter phone number" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="text" class="form-control" [(ngModel)]="model.mobileNumber" placeholder="Enter mobile number" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Email <span class="text-danger">*</span></label>
+          <input type="email" class="form-control" [(ngModel)]="model.email" placeholder="Enter email" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Joining Date</label>
+          <input type="date" class="form-control" [(ngModel)]="model.joiningDate" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Salary Type</label>
+          <select class="form-control" [(ngModel)]="model.salaryType">
+            <option value="Daily wage">Daily wage</option>
+            <option value="Monthly">Monthly</option>
+          </select>
+        </div>
+      </div>
+      <div class="col-lg-2 col-sm-4 col-12">
+        <div class="form-group">
+          <label>Daily Wage</label>
+          <input type="number" class="form-control" [(ngModel)]="model.dailyWage" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Notification Info Accordion ═══ -->
+    <div class="accordion-section">
+      <div class="accordion-header" (click)="toggleNotificationAccordion()" [class.open]="notificationAccordionOpen">
+        <span>Notification Info</span>
+        <i class="bi" [ngClass]="notificationAccordionOpen ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+      </div>
+      <div class="accordion-body" *ngIf="notificationAccordionOpen">
+        <div class="row">
+          <div class="col-lg-4 col-sm-6 col-12">
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.dailyAttendanceRequired" />
+                Daily Attendance Required
+              </label>
+            </div>
+          </div>
+          <div class="col-lg-4 col-sm-6 col-12">
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="model.enableUserActiveNotification" />
+                Enable User Active Notification
+              </label>
+            </div>
+          </div>
+          <div class="col-lg-4 col-sm-6 col-12">
+            <div class="form-group">
+              <label>Notification Interval <span class="text-muted">(in Minutes)</span></label>
+              <input type="number" class="form-control" [(ngModel)]="model.notificationInterval" min="0" />
+            </div>
+          </div>
+          <div class="col-lg-4 col-sm-6 col-12">
+            <div class="form-group">
+              <label>Popup Timeframe <span class="text-muted">(in Minutes)</span></label>
+              <input type="number" class="form-control" [(ngModel)]="model.popupTimeFrame" min="0" />
+            </div>
+          </div>
+          <div class="col-lg-4 col-sm-6 col-12">
+            <div class="form-group">
+              <label>Popup Message</label>
+              <input type="text" class="form-control" [(ngModel)]="model.popupMessage" (input)="onPopupMessageInput()" placeholder="Enter popup message" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Actions ═══ -->
+    <div class="form-actions">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="!isSaving">Save</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <a class="btn-cancel" routerLink="/app/payroll/employee">Cancel</a>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="page-loader">
+    <div class="loader-spinner"></div>
+    <p>Loading...</p>
+  </div>
+</ng-template>

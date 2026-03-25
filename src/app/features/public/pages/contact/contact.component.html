@@ -1,0 +1,77 @@
+<!-- Contact Page — matches Blazor /contact -->
+<app-public-nav></app-public-nav>
+
+<div class="page-wrapper">
+
+  <header class="page-header">
+    <div class="page-header-content">
+      <h1>{{ contactInfo?.title || 'Contact Us' }}</h1>
+      <nav class="breadcrumbs">
+        <a routerLink="/">Home</a> <span>/</span> <span>Contact</span>
+      </nav>
+    </div>
+  </header>
+
+  <div *ngIf="isLoading" class="loading-state"><div class="spinner"></div></div>
+
+  <ng-container *ngIf="!isLoading">
+    <section class="contact-section">
+      <div class="section-container contact-grid">
+
+        <!-- Contact Form -->
+        <div class="contact-form-card">
+          <h2>{{ contactInfo?.contactHeading || 'Get In Touch' }}</h2>
+          <form (ngSubmit)="submitForm()">
+            <div class="form-row">
+              <input type="text" [(ngModel)]="formName" name="name" placeholder="Your Name" required />
+              <input type="email" [(ngModel)]="formEmail" name="email" placeholder="Your Email" required />
+            </div>
+            <input type="text" [(ngModel)]="formSubject" name="subject" placeholder="Subject" />
+            <textarea [(ngModel)]="formMessage" name="message" placeholder="Your Message" rows="5"></textarea>
+            <button type="submit" [disabled]="formSubmitting">
+              <span *ngIf="!formSubmitting">Send Message <i class="bi bi-arrow-right"></i></span>
+              <span *ngIf="formSubmitting">Sending...</span>
+            </button>
+            <div *ngIf="formStatus" class="form-status" [class.error]="formError">
+              {{ formStatus }}
+            </div>
+          </form>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="contact-info-card">
+          <div class="info-block" *ngIf="contactInfo?.contactHeading">
+            <h4>{{ contactInfo.contactHeading }}</h4>
+            <div [innerHTML]="contactInfo.contents"></div>
+          </div>
+          <div class="info-block" *ngIf="contactInfo?.headinghours">
+            <h4>{{ contactInfo.headinghours }}</h4>
+            <div [innerHTML]="contactInfo.contents1"></div>
+          </div>
+          <div class="info-block" *ngIf="contactInfo?.contactSubHeading">
+            <h4>{{ contactInfo.contactSubHeading }}</h4>
+            <div [innerHTML]="contactInfo.contents2"></div>
+          </div>
+          <div class="social-links" *ngIf="contactInfo?.facebook || contactInfo?.linkedin || contactInfo?.twitter || contactInfo?.youtube">
+            <h4>Social Links</h4>
+            <div class="social-icons">
+              <a *ngIf="contactInfo.facebook" [href]="contactInfo.facebook" target="_blank"><i class="bi bi-facebook"></i></a>
+              <a *ngIf="contactInfo.linkedin" [href]="contactInfo.linkedin" target="_blank"><i class="bi bi-linkedin"></i></a>
+              <a *ngIf="contactInfo.twitter" [href]="contactInfo.twitter" target="_blank"><i class="bi bi-twitter-x"></i></a>
+              <a *ngIf="contactInfo.youtube" [href]="contactInfo.youtube" target="_blank"><i class="bi bi-youtube"></i></a>
+            </div>
+          </div>
+
+          <!-- Fallback when no contact info from API -->
+          <div *ngIf="!contactInfo" class="info-block">
+            <h4>Contact Us</h4>
+            <p>Reach out to us at support&#64;dblbtech.com</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </ng-container>
+</div>
+
+<app-public-footer *ngIf="!isLoading"></app-public-footer>

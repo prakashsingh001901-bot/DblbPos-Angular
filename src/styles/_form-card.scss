@@ -1,0 +1,497 @@
+/* ═══════════════════════════════════════════════════════════
+   Shared Form Card Styles — Design Token System
+   Used by: product-add/edit, supplier-add/edit, customer-add/edit
+   ═══════════════════════════════════════════════════════════ */
+@import 'design-tokens';
+
+:host {
+  display: block;
+  height: auto;
+  overflow: auto;
+}
+
+/* ── Form card container ── */
+.form-card {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  border: 1px solid $border-default;
+  box-shadow: $shadow-sm;
+  padding: $space-6;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, $accent, $accent-hover);
+    border-radius: $radius-xl $radius-xl 0 0;
+  }
+}
+
+/* ── Section title ── */
+.section-title,
+.section-heading {
+  font-size: $font-size-table-header;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  margin: $space-6 0 $space-3;
+  padding-bottom: $space-2;
+  border-bottom: 1px solid $border-light;
+  letter-spacing: $letter-spacing-normal;
+
+  &:first-child { margin-top: 0; }
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: $space-1 + 2;
+
+  &.collapsible {
+    cursor: pointer;
+    user-select: none;
+    &:hover { color: $accent; }
+  }
+
+  i { font-size: $font-size-micro; }
+}
+
+/* ── Form grid layouts ── */
+.form-grid {
+  display: grid;
+  gap: $space-3 + 2 $space-4 + 2;
+
+  &.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  &.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  &.cols-1 { grid-template-columns: 1fr; }
+
+  @media (max-width: $bp-tablet) { &.cols-3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: $bp-mobile) { &.cols-3, &.cols-2 { grid-template-columns: 1fr; } }
+}
+
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $space-2 $space-4;
+
+  .checkbox-label { margin-top: 0; }
+
+  @media (max-width: $bp-tablet) { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: $bp-mobile) { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── Form group (label + input) ── */
+.form-group {
+  margin-bottom: $space-3;
+
+  label {
+    display: block;
+    font-size: $font-size-nano;
+    font-weight: $font-weight-semibold;
+    color: $text-secondary;
+    margin-bottom: 5px;
+  }
+
+  .required { color: $color-danger; }
+
+  .form-control {
+    width: 100%;
+    padding: 7px $space-2 + 2;
+    border: 1px solid $border-strong;
+    border-radius: $radius-sm;
+    font-size: $font-size-secondary;
+    color: $text-primary;
+    background: $bg-surface;
+    transition: border-color $transition-normal, box-shadow $transition-normal;
+
+    &:focus {
+      outline: none;
+      border-color: $accent;
+      box-shadow: 0 0 0 3px $accent-subtle;
+    }
+
+    &:disabled, &[readonly] {
+      background: $bg-sidebar;
+      color: $text-faint;
+    }
+  }
+
+  select.form-control { appearance: auto; }
+  textarea.form-control { resize: vertical; min-height: 60px; }
+}
+
+/* ── Form row layout (flex-based) ── */
+.form-row {
+  display: flex;
+  gap: $space-3 + 2 $space-4 + 2;
+  margin-bottom: $space-1;
+  flex-wrap: wrap;
+
+  &.two-col .form-group { flex: 1; min-width: 240px; }
+  &.three-col .form-group { flex: 1; min-width: 200px; }
+  &.four-col .form-group { flex: 1; min-width: 160px; }
+}
+
+.form-row .form-group.col-8 { flex: 2; min-width: 300px; }
+.form-row .form-group.col-4 { flex: 1; min-width: 200px; }
+
+/* ── Form actions (footer) ── */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: $space-2 + 2;
+  margin-top: $space-6 + 4;
+  padding-top: $space-4 + 2;
+  border-top: 1px solid $border-default;
+}
+
+/* ── Checkbox label ── */
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  cursor: pointer;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+  margin-top: $space-6;
+
+  input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: $accent;
+  }
+}
+
+hr {
+  border: none;
+  border-top: 1px solid $border-light;
+  margin: $space-2 0 $space-3;
+}
+
+/* ── Rich text editor ── */
+.rich-editor-wrapper {
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  overflow: hidden;
+  margin-bottom: $space-4 + 2;
+}
+
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: $space-1 + 2 $space-2;
+  background: $bg-sidebar;
+  border-bottom: 1px solid $border-default;
+
+  button {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: $radius-xs;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: $font-size-table-header;
+    color: $text-secondary;
+    &:hover { background: $border-default; }
+  }
+}
+
+.toolbar-sep {
+  width: 1px;
+  height: 20px;
+  background: $border-strong;
+  margin: 0 $space-1;
+}
+
+.rich-editor-content {
+  min-height: 200px;
+  padding: $space-3 $space-3 + 2;
+  font-size: $font-size-table-header;
+  line-height: $line-height-relaxed;
+  color: $text-primary;
+  outline: none;
+  &:focus { box-shadow: inset 0 0 0 2px $accent-subtle; }
+}
+
+/* ── More dropdown ── */
+.more-dropdown {
+  position: relative;
+  margin-right: auto;
+}
+
+.btn-more {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1 + 2;
+  padding: 9px $space-5;
+  background: $color-teal;
+  color: $text-on-dark;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: background $transition-fast;
+  font-family: $font-family;
+  i { font-size: $font-size-nano; }
+  &:hover { background: $color-teal-hover; }
+}
+
+.more-menu {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: $space-1;
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  box-shadow: $shadow-lg;
+  min-width: 180px;
+  padding: $space-1 0;
+  z-index: $z-dropdown;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    padding: 9px $space-4;
+    font-size: $font-size-secondary;
+    color: $text-secondary;
+    cursor: pointer;
+    &:hover { background: $bg-hover; }
+    i { font-size: $font-size-body; color: $text-muted; }
+  }
+}
+
+/* ── Full-width modal override ── */
+.modal-dialog.full-width {
+  width: 95%;
+  max-width: 95vw;
+}
+
+/* ── Detail table ── */
+.detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-secondary;
+
+  th, td {
+    padding: $space-2 $space-2 + 2;
+    border: 1px solid $border-default;
+    vertical-align: middle;
+  }
+  th {
+    background: $bg-sidebar;
+    font-weight: $font-weight-semibold;
+    color: $text-secondary;
+    font-size: $font-size-nano;
+    white-space: nowrap;
+  }
+  td .form-control { padding: $space-1 + 2 $space-2; font-size: $font-size-micro; }
+  .text-center { text-align: center; }
+  .text-muted { color: $text-faint; font-style: italic; }
+}
+
+/* ── Data table (address/contract modals) ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    padding: $space-2 $space-2 + 2;
+    font-size: $font-size-nano;
+    font-weight: $font-weight-bold;
+    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid $border-default;
+    background: $bg-sidebar;
+    white-space: nowrap;
+  }
+  td {
+    padding: $space-2 $space-2 + 2;
+    font-size: $font-size-micro;
+    color: $text-secondary;
+    border-bottom: 1px solid $border-light;
+    word-break: break-word;
+  }
+}
+
+.table-responsive {
+  overflow-x: auto;
+  max-height: 60vh;
+}
+
+.d-flex { display: flex; }
+.gap-8 { gap: $space-2; }
+
+.totals {
+  font-size: $font-size-secondary;
+  color: $text-secondary;
+  strong { font-weight: $font-weight-semibold; }
+}
+
+.modal-footer {
+  justify-content: space-between;
+}
+
+/* ── Radio group ── */
+.radio-group {
+  display: flex;
+  gap: $space-4;
+  align-items: center;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: $space-1;
+    font-size: $font-size-micro;
+    cursor: pointer;
+  }
+}
+
+/* ── Shared form buttons ── */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1 + 2;
+  padding: $space-2 $space-4 + 2;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  border: 1px solid $border-strong;
+  background: $bg-sidebar;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all $transition-normal;
+  &:hover { background: $bg-hover; border-color: $text-faint; }
+}
+
+.btn-save {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1 + 2;
+  padding: $space-2 $space-5 + 2;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  border: none;
+  background: $accent;
+  color: $text-on-dark;
+  cursor: pointer;
+  transition: all $transition-normal;
+  &:hover { background: $accent-hover; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1 + 2;
+  padding: $space-2 $space-4 + 2;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  text-decoration: none;
+  border: 1px solid $border-strong;
+  background: $bg-surface;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all $transition-normal;
+  &:hover { background: $bg-hover; }
+}
+
+/* ── Loading state ── */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $space-12 + 12 $space-5;
+
+  .loader-ring {
+    width: 36px;
+    height: 36px;
+    border: 3px solid $border-default;
+    border-top: 3px solid $accent;
+    border-radius: 50%;
+    animation: formSpin 0.7s linear infinite;
+    margin-bottom: $space-3;
+  }
+
+  p { font-size: $font-size-table-header; color: $text-muted; margin: $space-3 0 0; }
+}
+
+@keyframes formSpin { to { transform: rotate(360deg); } }
+.spin { animation: formSpin 0.7s linear infinite; display: inline-block; }
+
+/* ── Status toggle ── */
+.status-toggle {
+  display: inline-block;
+  padding: 3px $space-3;
+  border-radius: $radius-xl;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  border: none;
+  cursor: pointer;
+  background: $color-danger-bg;
+  color: $color-danger;
+  &.active { background: $color-success-bg; color: $color-success; }
+}
+
+.action-cell { white-space: nowrap; display: flex; gap: $space-1; }
+.empty-msg { text-align: center; color: $text-faint; padding: $space-6; font-size: $font-size-micro; }
+
+/* ── UOM / inline table extras ── */
+.text-brand { color: $accent; font-weight: $font-weight-semibold; }
+
+/* ── Ensure modal headings are Title Case ── */
+::ng-deep .modal-header h5 {
+  text-transform: none;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Form Card Responsive — laptop / tablet / mobile
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Laptop 1366 — tighter form padding ── */
+@media (max-width: $bp-laptop-sm) {
+  .form-card { padding: $space-5; }
+  .form-grid { gap: $space-3 $space-3; }
+  .form-group { margin-bottom: $space-2; }
+  .form-actions { margin-top: $space-5; padding-top: $space-3; }
+}
+
+/* ── Tablet — 2-col forms max ── */
+@media (max-width: $bp-tablet) {
+  .form-card { padding: $space-4; }
+  .form-row {
+    &.three-col .form-group { min-width: 200px; }
+    &.four-col .form-group { min-width: 180px; }
+  }
+}
+
+/* ── Mobile — single-col, compact ── */
+@media (max-width: $bp-mobile) {
+  .form-card { padding: $space-3; }
+  .form-card::before { height: 2px; }
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+    &.two-col .form-group,
+    &.three-col .form-group,
+    &.four-col .form-group { min-width: 100%; flex: unset; }
+  }
+  .checkbox-label { margin-top: $space-4; }
+  .form-actions { flex-wrap: wrap; gap: $space-2; }
+}

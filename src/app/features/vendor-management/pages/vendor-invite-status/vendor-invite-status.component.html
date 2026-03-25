@@ -1,0 +1,162 @@
+<!-- Vendor Invite Status -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Vendor Invite Status</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Vendor Invite Status</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tab-bar">
+  <button class="tab-btn" [class.active]="activeTab === 'submissions'" (click)="switchTab('submissions')">
+    <i class="bi bi-inbox"></i> All Submissions
+  </button>
+  <button class="tab-btn" [class.active]="activeTab === 'approvals'" (click)="switchTab('approvals')">
+    <i class="bi bi-check2-square"></i> My Pending Approvals
+    <span *ngIf="apprRowData.length > 0" class="badge bg-danger ms-1">{{ apprRowData.length }}</span>
+  </button>
+</div>
+
+<!-- ═══════ Submissions Tab ═══════ -->
+<div class="tab-content" [style.display]="activeTab === 'submissions' ? 'flex' : 'none'">
+  <div class="filter-bar">
+    <div class="filter-item">
+      <label class="form-label mb-1">Status Filter</label>
+      <app-searchable-select
+        [options]="statusOptions"
+        labelField="name"
+        valueField="id"
+        [(ngModel)]="filterStatus"
+        placeholder="All Statuses"
+        (selectionChange)="onStatusFilterChange($event)">
+      </app-searchable-select>
+    </div>
+  </div>
+
+  <div class="grid-card">
+    <div class="grid-wrapper">
+      <ag-grid-angular [loading]="isLoadingSub"
+        class="ag-theme-quartz"
+        style="width: 100%; height: 100%;"
+        [rowData]="subRowData"
+        [columnDefs]="subColumnDefs"
+        [defaultColDef]="defaultColDef"
+        [gridOptions]="subGridOptions"
+        (gridReady)="onSubGridReady($event)">
+      </ag-grid-angular>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ Approvals Tab ═══════ -->
+<div class="tab-content" [style.display]="activeTab === 'approvals' ? 'flex' : 'none'">
+  <div class="grid-card">
+    <div class="grid-wrapper">
+      <ag-grid-angular [loading]="isLoadingAppr"
+        class="ag-theme-quartz"
+        style="width: 100%; height: 100%;"
+        [rowData]="apprRowData"
+        [columnDefs]="apprColumnDefs"
+        [defaultColDef]="defaultColDef"
+        [gridOptions]="apprGridOptions"
+        (gridReady)="onApprGridReady($event)">
+      </ag-grid-angular>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ Submission Detail Modal ═══════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showDetailModal" *ngIf="showDetailModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-header">
+      <h5>Submission Details — {{ selectedSubmission?.referenceNo }}</h5>
+      <button class="modal-close" (click)="closeDetailModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="selectedSubmission" class="detail-grid">
+        <div class="detail-row"><span class="detail-label">Vendor Name</span><span class="detail-value">{{ selectedSubmission.vendorName }}</span></div>
+        <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">{{ selectedSubmission.email }}</span></div>
+        <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value">{{ selectedSubmission.phone || '—' }}</span></div>
+        <div class="detail-row"><span class="detail-label">PAN</span><span class="detail-value">{{ selectedSubmission.pan || '—' }}</span></div>
+        <div class="detail-row"><span class="detail-label">GST</span><span class="detail-value">{{ selectedSubmission.gst || '—' }}</span></div>
+        <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value"><span class="badge" [ngClass]="getStatusBadgeClass(selectedSubmission.status)">{{ selectedSubmission.status }}</span></span></div>
+        <div class="detail-row detail-row-full"><span class="detail-label">Related Emails</span><span class="detail-value">{{ selectedSubmission.relatedEmails || '—' }}</span></div>
+      </div>
+
+      <!-- Workflow Timeline -->
+      <div class="mt-4" *ngIf="!isLoadingDetail && transactionDetails">
+        <h6 class="section-title">Approval Workflow Timeline</h6>
+        <div class="timeline">
+          <div class="timeline-item" *ngFor="let detail of transactionDetails.details">
+            <div class="timeline-marker" [ngClass]="{
+              'marker-approved': detail.status === 'Approved',
+              'marker-rejected': detail.status === 'Rejected',
+              'marker-pending': detail.status === 'Pending'
+            }"></div>
+            <div class="timeline-content">
+              <div class="timeline-header">
+                <strong>Level {{ detail.levelNo }}</strong>
+                <span class="badge ms-2" [ngClass]="getStatusBadgeClass(detail.status)">{{ detail.status }}</span>
+              </div>
+              <div class="timeline-info">
+                <span *ngIf="detail.approverEmail">{{ detail.approverEmail }}</span>
+                <span *ngIf="detail.actionDateTime"> — {{ detail.actionDateTime | date:'dd-MM-yyyy HH:mm' }}</span>
+              </div>
+              <div class="timeline-remarks" *ngIf="detail.remarks">
+                <i class="bi bi-chat-left-text me-1"></i> {{ detail.remarks }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="isLoadingDetail" class="text-center py-3">
+        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        <span class="ms-2 text-muted">Loading workflow details...</span>
+      </div>
+
+      <div *ngIf="!isLoadingDetail && !transactionDetails" class="text-center py-3 text-muted">
+        <i class="bi bi-info-circle me-1"></i> No workflow transaction found for this submission.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeDetailModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ Approve/Reject Action Modal ═══════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showActionModal" *ngIf="showActionModal">
+  <div class="modal-dialog small">
+    <div class="modal-header">
+      <h5>{{ actionType === 'approve' ? 'Approve' : 'Reject' }} Submission</h5>
+      <button class="modal-close" (click)="closeActionModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="selectedApproval" class="approval-summary mb-3">
+        <div class="detail-row"><span class="detail-label">Vendor</span><span class="detail-value">{{ selectedApproval.vendorName || '—' }}</span></div>
+        <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">{{ selectedApproval.vendorEmail || '—' }}</span></div>
+        <div class="detail-row"><span class="detail-label">Reference</span><span class="detail-value"><span class="cell-code">{{ selectedApproval.referenceNo }}</span></span></div>
+        <div class="detail-row"><span class="detail-label">Approval Level</span><span class="detail-value">Level {{ selectedApproval.currentLevel }} of {{ selectedApproval.totalLevels }}</span></div>
+      </div>
+      <div class="form-group">
+        <label>Remarks <span class="text-muted">(optional)</span></label>
+        <textarea class="form-control" rows="3" [(ngModel)]="actionRemarks"
+          placeholder="Enter any remarks..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" [class.btn-danger]="actionType === 'reject'" (click)="submitAction()" [disabled]="isActioning">
+        <span *ngIf="!isActioning">
+          <i class="bi" [class.bi-check-lg]="actionType === 'approve'" [class.bi-x-lg]="actionType === 'reject'"></i>
+          {{ actionType === 'approve' ? 'Approve' : 'Reject' }}
+        </span>
+        <span *ngIf="isActioning"><i class="bi bi-arrow-repeat spin"></i> Processing...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeActionModal()">Cancel</button>
+    </div>
+  </div>
+</div>

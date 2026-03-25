@@ -1,0 +1,219 @@
+<!-- Purchase ASN View — matches Blazor PurchaseASNViewPage.razor -->
+<div class="view-page" *ngIf="!isLoading && master; else loadingTpl">
+
+  <!-- ── Page Header (outside card) ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i></button>
+      <div class="page-header-title">
+        <h2>Purchase ASN Details : {{ master.voucherNo }}</h2>
+        <span class="status-badge" [class.draft]="isDraft" [class.approved]="!isDraft">
+          {{ master.status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Actions dropdown — matches Blazor conditional menu -->
+    <div class="dropdown-wrapper">
+      <button class="btn-actions" (click)="toggleActions()">
+        <i class="bi bi-list"></i> Actions
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      <div class="action-backdrop" *ngIf="showActionsDropdown" (click)="closeActions()"></div>
+      <div class="actions-menu" *ngIf="showActionsDropdown">
+        <a class="menu-item" *ngIf="isDraft" (click)="onEdit()"><i class="bi bi-pencil-square"></i> Edit</a>
+        <a class="menu-item" (click)="onAsnPrint()"><i class="bi bi-printer"></i> ASN Print</a>
+        <a class="menu-item" (click)="onPrintBarcode()"><i class="bi bi-upc-scan"></i> Print Barcode</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Single Card Container (matches Blazor card > card-body) ═══ -->
+  <div class="view-card" id="printable-form">
+
+    <!-- ── Info Row: Supplier / Company / Order ── -->
+    <div class="info-row">
+      <div class="info-col">
+        <h4 class="info-title">Supplier Info</h4>
+        <p class="info-line name">{{ supplier?.ledgerName }}</p>
+        <p class="info-line" *ngIf="supplier?.email">{{ supplier.email }}</p>
+        <p class="info-line" *ngIf="supplier?.phone">{{ supplier.phone }}</p>
+        <p class="info-line" *ngIf="supplier?.address">{{ supplier.address }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Company Info</h4>
+        <p class="info-line name">{{ company?.companyName }}</p>
+        <p class="info-line" *ngIf="company?.email">{{ company.email }}</p>
+        <p class="info-line" *ngIf="company?.phoneNo">{{ company.phoneNo }}</p>
+        <p class="info-line" *ngIf="company?.address">{{ company.address }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Order Info</h4>
+        <p class="info-line"><strong>ASN No:</strong> {{ master.voucherNo }}</p>
+        <p class="info-line"><strong>Date:</strong> {{ formatDate(master.date) }}</p>
+        <p class="info-line" *ngIf="master.purchaseOrderNo"><strong>Order No:</strong> {{ master.purchaseOrderNo }}</p>
+        <p class="info-line" *ngIf="master.reference"><strong>Reference:</strong> {{ master.reference }}</p>
+        <p class="info-line"><strong>Status:</strong> {{ master.status }}</p>
+      </div>
+    </div>
+
+    <!-- ── Line Items Table ── -->
+    <div class="table-wrap">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Product Name</th>
+            <th>Type</th>
+            <th>Non Inventory</th>
+            <th>Party Sku Detail</th>
+            <th class="text-center">Qty</th>
+            <th class="text-center">Tester Qty</th>
+            <th class="text-center">Foc Qty</th>
+            <th>Unit</th>
+            <th class="text-right">Price</th>
+            <th class="text-right">Discount</th>
+            <th class="text-right">Tax</th>
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of productList">
+            <td>{{ item.productName }}</td>
+            <td>{{ item.type }}</td>
+            <td>{{ item.nonInventory ? 'Yes' : 'No' }}</td>
+            <td>{{ item.partySkuDetail }}</td>
+            <td class="text-center">{{ item.qty }}</td>
+            <td class="text-center">{{ item.testerQty }}</td>
+            <td class="text-center">{{ item.focQty }}</td>
+            <td>{{ item.unitName }}</td>
+            <td class="text-right num">{{ item.purchaseRate | number:'1.2-2' }}</td>
+            <td class="text-right num">{{ item.discountAmount | number:'1.2-2' }}</td>
+            <td class="text-right num">{{ item.taxAmount | number:'1.2-2' }}</td>
+            <td class="text-right num">{{ item.totalAmount | number:'1.2-2' }}</td>
+          </tr>
+          <tr *ngIf="productList.length === 0">
+            <td colspan="12" class="empty-row">No line items found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Bottom: Amount in Words + Narration | Summary Totals ── -->
+    <div class="bottom-section">
+      <div class="bottom-left">
+        <div class="words-block">
+          <h5>Amount In Words</h5>
+          <p>{{ amountInWords }}</p>
+        </div>
+        <div class="notes-block" *ngIf="master.narration">
+          <h5>Narration</h5>
+          <p>{{ master.narration }}</p>
+        </div>
+      </div>
+
+      <div class="bottom-right">
+        <div class="total-row">
+          <span>Sub Total</span>
+          <span>{{ master.totalAmount | number:'1.2-2' }}</span>
+        </div>
+        <div class="total-row">
+          <span>Discount(%)</span>
+          <span>{{ master.disPer | number:'1.2-2' }}</span>
+        </div>
+        <div class="total-row">
+          <span>Taxable Total</span>
+          <span>{{ master.netAmounts | number:'1.2-2' }}</span>
+        </div>
+
+        <!-- Advance Tax breakdown — matches Blazor lines 221-240 -->
+        <ng-container *ngIf="master.isAdvanceTax && advanceTaxLedgerList.length > 0">
+          <div class="total-row" *ngFor="let tax of advanceTaxLedgerList">
+            <span>{{ tax.taxType }}-{{ tax.taxComponent }}</span>
+            <span>{{ tax.taxAmount | number:'1.2-2' }}</span>
+          </div>
+          <div class="total-row" *ngIf="roundOffAmount !== 0">
+            <span>Round Off Tax</span>
+            <span>{{ roundOffAmount | number:'1.2-2' }}</span>
+          </div>
+        </ng-container>
+
+        <div class="total-row">
+          <span>Tax Amount</span>
+          <span>{{ master.totalTax | number:'1.2-2' }}</span>
+        </div>
+        <div class="total-row">
+          <span>Net Amount</span>
+          <span>{{ master.netAmounts | number:'1.2-2' }}</span>
+        </div>
+        <div class="total-row">
+          <span>Round Off</span>
+          <span>{{ master.roundOff | number:'1.2-2' }}</span>
+        </div>
+        <div class="total-row grand">
+          <span>Grand Total</span>
+          <span>{{ master.currencySymbol }} {{ master.grandTotal | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Footer: Created by ── -->
+    <div class="audit-footer">
+      <div class="audit-col">
+        <strong>Created by:</strong><br>
+        <span class="sub" *ngIf="master.addedDate">{{ formatDateTime(master.addedDate) }}</span>
+      </div>
+    </div>
+
+  </div><!-- /view-card -->
+</div>
+
+<!-- ═══ Barcode Modal — matches Blazor barcode modal ═══ -->
+<div class="modal-overlay" *ngIf="showBarcodeModal" (click)="closeBarcodeModal()">
+  <div class="barcode-modal" (click)="$event.stopPropagation()">
+    <div class="barcode-modal-header">
+      <h5>Barcode - {{ master?.voucherNo }}</h5>
+      <button class="btn-close-modal" (click)="closeBarcodeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="barcode-modal-body" id="barcodePrintArea">
+      <img *ngIf="barcodeDataUrl" [src]="barcodeDataUrl" alt="Barcode" class="barcode-img" />
+    </div>
+    <div class="barcode-modal-footer">
+      <div class="copies-input">
+        <label>No. of Copies:</label>
+        <input type="number" min="1" [(ngModel)]="numberOfCopies" class="form-control-sm" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="closeBarcodeModal()">Close</button>
+        <button class="btn-save" (click)="printBarcode()">Print</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Confirmation Dialog — matches Blazor ConfirmAction ═══ -->
+<div class="confirm-overlay" *ngIf="showConfirmDialog" (click)="closeConfirmDialog()">
+  <div class="confirm-dialog" (click)="$event.stopPropagation()">
+    <h5>{{ confirmTitle }}</h5>
+    <p>{{ confirmMessage }}</p>
+    <div class="confirm-actions">
+      <button class="btn-cancel" (click)="closeConfirmDialog()">No</button>
+      <button class="btn-save" (click)="onConfirmYes()">Yes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Loading Skeleton ═══ -->
+<ng-template #loadingTpl>
+  <div class="view-page">
+    <div class="skeleton-bar h48 mb24"></div>
+    <div class="view-card">
+      <div class="skeleton-row3">
+        <div class="skeleton-block h120"></div>
+        <div class="skeleton-block h120"></div>
+        <div class="skeleton-block h120"></div>
+      </div>
+      <div class="skeleton-block h200 mt16" style="margin: 0 20px 20px;"></div>
+      <div class="skeleton-block h100 mt16" style="margin: 0 20px 20px;"></div>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,94 @@
+@import 'form-card';
+@import 'design-tokens';
+
+.page-wrapper {
+  padding: $space-5;
+}
+
+.page-header {
+  margin-bottom: $space-5;
+}
+
+.page-title-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.page-title {
+  font-size: $font-size-page-title;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+
+  i { font-size: $font-size-page-title; color: $accent; }
+}
+
+.page-subtitle {
+  font-size: $font-size-secondary;
+  color: $text-muted;
+  margin: 0;
+}
+
+/* Profile header inside card */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: $space-4;
+  margin-bottom: $space-3;
+}
+
+.avatar-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, $accent, $accent-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  span {
+    font-size: 22px;
+    font-weight: $font-weight-bold;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+}
+
+.profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profile-name {
+  font-size: $font-size-body + 2;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  margin: 0;
+}
+
+.profile-role {
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  color: $accent;
+  background: $accent-subtle;
+  padding: 2px $space-2;
+  border-radius: $radius-xl;
+  display: inline-block;
+  width: fit-content;
+}
+
+.profile-email {
+  font-size: $font-size-secondary;
+  color: $text-muted;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid $border-light;
+  margin: $space-4 0;
+}

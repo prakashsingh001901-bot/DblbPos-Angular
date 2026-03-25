@@ -1,0 +1,10 @@
+@import 'master-list';
+
+/* ─── Permission icon button in action column ─── */
+:host ::ng-deep .btn-icon.info {
+  color: var(--primary-color, #2563eb);
+
+  &:hover {
+    background: var(--primary-light, #eff6ff);
+  }
+}

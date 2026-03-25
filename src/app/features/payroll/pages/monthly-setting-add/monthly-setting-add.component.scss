@@ -1,0 +1,114 @@
+@import 'form-card';
+
+/* ── Form consistency ── */
+.form-group {
+  app-searchable-select {
+    display: block;
+    width: 100%;
+    ::ng-deep .ss-trigger {
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: $font-size-secondary;
+      border: 1px solid $border-strong;
+      border-radius: $radius-sm;
+    }
+  }
+  .form-control { min-height: 38px; }
+}
+
+/* ── Table loading ── */
+.table-loading {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-4;
+  color: $text-muted;
+  font-size: $font-size-secondary;
+}
+
+.loader-spinner-sm {
+  width: 18px;
+  height: 18px;
+  border: 2px solid $border-default;
+  border-top-color: $accent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* ── Line Items Table ── */
+.line-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  overflow: hidden;
+
+  thead tr {
+    background: #F3F2F7;
+  }
+
+  th {
+    font-size: $font-size-micro;
+    font-weight: $font-weight-semibold;
+    color: #5E5873;
+    padding: 8px 10px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid $border-default;
+  }
+
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid $border-light;
+    vertical-align: middle;
+    font-size: $font-size-micro;
+  }
+
+  tbody tr:hover {
+    background: $bg-hover;
+  }
+
+  .col-sr { width: 40px; text-align: center; color: $text-muted; }
+  .col-code { min-width: 130px; }
+  .col-name { min-width: 200px; }
+  .col-package { min-width: 220px; }
+}
+
+/* ── Package Select ── */
+.package-select {
+  min-height: 34px !important;
+  padding: 4px 8px !important;
+  font-size: $font-size-micro !important;
+  border: 1px solid $border-default;
+  border-radius: $radius-sm;
+  background: $bg-surface;
+  cursor: pointer;
+  width: 100%;
+  max-width: 260px;
+}
+
+/* ── Empty State ── */
+.empty-items-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $space-8 $space-4;
+  color: $text-muted;
+  text-align: center;
+
+  i {
+    font-size: 36px;
+    margin-bottom: $space-2;
+    opacity: 0.4;
+  }
+
+  p {
+    font-size: $font-size-secondary;
+    margin: 0;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,688 @@
+/* ═══════════════════════════════════════════════════════════
+   Master List Page — 2030 Premium SaaS Design System
+   Linear · Stripe · Vercel density & feel
+   ═══════════════════════════════════════════════════════════ */
+@import 'design-tokens';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - #{$header-height} - #{$space-5} - #{$space-5});
+  overflow: hidden;
+}
+
+/* ── Laptop-aware host height (tighter padding at ≤1440) ── */
+@media (max-width: $bp-laptop) {
+  :host { height: calc(100vh - #{$header-height} - #{$space-4} - #{$space-4}); }
+}
+@media (max-width: $bp-laptop-sm) {
+  :host { height: calc(100vh - #{$header-height} - #{$space-3} - #{$space-3}); }
+}
+
+/* ── Page header ── */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $space-3;
+  flex-wrap: wrap;
+  gap: $space-2;
+  flex-shrink: 0;
+}
+
+.page-header-left h4 {
+  font-size: $font-size-section-title;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  margin: 0 0 2px 0;
+  letter-spacing: $letter-spacing-tight;
+  line-height: $line-height-tight;
+}
+
+.page-header-left .breadcrumb {
+  display: flex;
+  flex-wrap: nowrap;
+  list-style: none;
+  font-size: $font-size-micro;
+  color: $text-faint;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.page-header-left .breadcrumb li { display: flex; align-items: center; }
+.page-header-left .breadcrumb li a {
+  color: $text-muted;
+  text-decoration: none;
+  font-weight: $font-weight-medium;
+  transition: color $transition-fast;
+}
+.page-header-left .breadcrumb li a:hover {
+  color: $accent;
+}
+.page-header-left .breadcrumb li.active { color: $text-primary; font-weight: $font-weight-medium; }
+.page-header-left .breadcrumb li:not(:last-child)::after {
+  content: '/';
+  margin: 0 $space-1;
+  color: $text-disabled;
+  font-size: $font-size-micro;
+}
+
+.page-header-right {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+}
+
+/* ── Add button — primary action ── */
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1 + 2;
+  padding: 7px $space-4;
+  background: $text-primary;
+  color: $text-on-dark;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+  letter-spacing: $letter-spacing-normal;
+  i { font-size: 13px; }
+}
+.btn-add:hover {
+  background: $text-primary-hover;
+}
+.btn-add:active {
+  transform: scale(0.98);
+}
+
+/* ── Grid card — clean surface with subtle shadow ── */
+.grid-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: $bg-surface;
+  border-radius: $radius-lg;
+  border: 1px solid $border-default;
+  box-shadow: $shadow-xs;
+  overflow: hidden;
+  position: relative;
+
+  /* Override ag-root-wrapper border since grid-card already has one */
+  .ag-root-wrapper {
+    border: none !important;
+    border-radius: 0 !important;
+  }
+}
+
+.grid-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+}
+
+/* AG Grid fills wrapper via absolute positioning — avoids height:100% chain failures */
+.grid-wrapper > .ag-theme-quartz {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── AG Grid cell link ── */
+.cell-link {
+  color: $accent;
+  cursor: pointer;
+  font-weight: $font-weight-medium;
+  text-decoration: none;
+  &:hover { color: $accent-hover; text-decoration: underline; }
+}
+
+/* ── Status badge — pill style ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: 2px $space-2;
+  border-radius: $radius-full;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  border: 1px solid transparent;
+
+  &::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  &.active {
+    background: $color-success-bg;
+    color: $color-success;
+    border-color: $color-success-border;
+  }
+  &.inactive {
+    background: $color-danger-bg;
+    color: $color-danger;
+    border-color: $color-danger-border;
+  }
+  &.pending {
+    background: $color-warning-bg;
+    color: $color-warning;
+    border-color: $color-warning-border;
+  }
+}
+
+/* ── Action buttons ── */
+.action-btns {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: 100%;
+}
+.btn-icon {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: $radius-sm;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all $transition-fast;
+
+  &.edit {
+    color: $color-info;
+    &:hover { background: $color-info-bg; color: $color-info-strong; }
+  }
+  &.delete {
+    color: $color-danger;
+    &:hover { background: $color-danger-bg; color: $color-danger-strong; }
+  }
+  &.key {
+    color: $color-warning;
+    &:hover { background: $color-warning-bg; color: $color-warning-strong; }
+  }
+  &.toggle {
+    color: $text-secondary;
+    &:hover { background: $bg-hover; color: $text-primary; }
+  }
+}
+
+/* ── Loading / empty ── */
+.grid-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $space-12 $space-5;
+}
+.loader-ring, .grid-loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 2px solid $border-default;
+  border-top: 2px solid $accent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  margin-bottom: $space-3;
+}
+.grid-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $space-12 $space-5;
+}
+.empty-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-lg;
+  background: $bg-muted;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: $space-3;
+}
+.empty-icon i { font-size: 18px; color: $text-faint; }
+
+/* ═══════════════════════════════════════════════════════════
+   MODAL — 2030 overlay + dialog
+   ═══════════════════════════════════════════════════════════ */
+.modal-backdrop-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 10vh;
+  z-index: $z-modal;
+  animation: modalFadeIn 0.15s ease forwards;
+
+  &.visible { opacity: 1; }
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes modalSlideIn {
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-dialog {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-overlay;
+  width: 480px;
+  max-width: 92vw;
+  max-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  animation: modalSlideIn 0.2s ease forwards;
+  overflow: hidden;
+  border: 1px solid $border-light;
+  pointer-events: auto;
+  position: relative;
+  margin: 0;
+
+  &.wide  { width: 640px; }
+  &.small { width: 400px; }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $space-4 $space-5;
+  border-bottom: 1px solid $border-light;
+  flex-shrink: 0;
+
+  h5 {
+    font-size: $font-size-body;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+    margin: 0;
+    letter-spacing: $letter-spacing-tight;
+  }
+}
+
+.modal-close {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: $radius-sm;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $text-faint;
+  font-size: 13px;
+  transition: all $transition-fast;
+  &:hover { background: $bg-hover; color: $text-primary; }
+}
+
+.modal-body {
+  padding: $space-5;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  position: static;
+
+  p {
+    font-size: $font-size-secondary;
+    color: $text-secondary;
+    line-height: $line-height-relaxed;
+    margin: 0;
+  }
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: $space-2;
+  padding: $space-3 $space-5;
+  border-top: 1px solid $border-light;
+  flex-shrink: 0;
+
+  > * { margin: 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FORM — Clean, compact field styling
+   ═══════════════════════════════════════════════════════════ */
+.form-group {
+  margin-bottom: $space-4;
+  &:last-child { margin-bottom: 0; }
+}
+
+.form-group > label {
+  display: block;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+  margin-bottom: $space-1;
+  letter-spacing: 0.01em;
+  padding: 0;
+}
+
+.required { color: $color-danger; font-weight: $font-weight-bold; }
+
+.form-control {
+  width: 100%;
+  padding: 7px $space-3;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-family: $font-family;
+  color: $text-primary;
+  background: $bg-surface;
+  background-clip: padding-box;
+  transition: border-color $transition-fast, box-shadow $transition-fast;
+  box-sizing: border-box;
+  line-height: 1.4;
+  height: auto;
+  appearance: none;
+  -webkit-appearance: none;
+
+  &::placeholder { color: $text-disabled; }
+  &:focus {
+    border-color: $accent;
+    box-shadow: 0 0 0 2px $accent-subtle;
+    outline: none;
+    background: $bg-surface;
+  }
+  &:disabled {
+    background: $bg-muted;
+    color: $text-muted;
+    cursor: not-allowed;
+    opacity: 1;
+  }
+}
+
+select.form-control {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11.5l-5-5h10l-5 5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right $space-3 center;
+  padding-right: $space-8;
+}
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 56px;
+}
+
+/* ── Form row layout ── */
+.form-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: $space-4;
+  margin: 0;
+  padding: 0;
+
+  .form-group { margin-bottom: $space-4; }
+  > * { margin: 0; padding: 0; }
+}
+
+.form-group.half  { flex: 1; min-width: 0; }
+.form-group.third { flex: 1; min-width: 0; }
+.form-group.full  { flex: 0 0 100%; min-width: 0; }
+
+/* ── Checkbox label ── */
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $font-size-micro;
+  color: $text-secondary;
+  cursor: pointer;
+  margin-top: $space-5;
+  user-select: none;
+
+  input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: $accent;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+}
+
+/* ── Toggle switch ── */
+.toggle-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  cursor: pointer;
+  margin-top: $space-1;
+  user-select: none;
+
+  input[type="checkbox"] {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .toggle-slider {
+    display: block;
+    width: 36px;
+    min-width: 36px;
+    height: 20px;
+    background: $text-disabled;
+    border-radius: 10px;
+    position: relative;
+    transition: background $transition-normal;
+    flex-shrink: 0;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      background: $bg-surface;
+      border-radius: 50%;
+      transition: transform $transition-normal;
+      box-shadow: $shadow-xs;
+    }
+  }
+
+  input:checked + .toggle-slider {
+    background: $accent;
+    &::after { transform: translateX(16px); }
+  }
+
+  .toggle-label {
+    font-size: $font-size-micro;
+    font-weight: $font-weight-medium;
+    color: $text-secondary;
+    white-space: nowrap;
+    line-height: 1;
+  }
+}
+
+/* ── Image preview ── */
+.image-preview {
+  margin-bottom: $space-2;
+  img {
+    border-radius: $radius-md;
+    border: 1px solid $border-default;
+    object-fit: cover;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BUTTONS — 2030 button system
+   ═══════════════════════════════════════════════════════════ */
+.btn-save, .btn-delete {
+  padding: 7px $space-5;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  border: none;
+  font-family: $font-family;
+  transition: all $transition-fast;
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+  &:active:not(:disabled) { transform: scale(0.98); }
+}
+.btn-save {
+  background: $text-primary;
+  color: $text-on-dark;
+  &:hover:not(:disabled) { background: $text-primary-hover; }
+}
+.btn-delete {
+  background: $color-danger;
+  color: $text-on-dark;
+  &:hover:not(:disabled) { background: $color-danger-strong; }
+}
+.btn-cancel {
+  padding: 7px $space-5;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  background: $bg-surface;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+  cursor: pointer;
+  font-family: $font-family;
+  transition: all $transition-fast;
+  display: inline-flex;
+  align-items: center;
+  &:hover { background: $bg-hover; border-color: $border-strong; }
+}
+
+/* Ghost button variant */
+.btn-ghost {
+  padding: 7px $space-4;
+  border: none;
+  border-radius: $radius-md;
+  background: transparent;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+  cursor: pointer;
+  font-family: $font-family;
+  transition: all $transition-fast;
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  &:hover { background: $bg-hover; color: $text-primary; }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin .7s linear infinite; display: inline-block; }
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE — Adaptive layouts
+   ═══════════════════════════════════════════════════════════ */
+
+/* Tablet */
+@media (max-width: $bp-tablet) {
+  :host { height: calc(100vh - #{$header-height} - #{$space-3} - #{$space-3}); }
+  .page-header-left h4 { font-size: 17px; }
+}
+
+/* Mobile ≤768px — stacked, touch-friendly */
+@media (max-width: $bp-mobile) {
+  :host {
+    height: auto;
+    overflow: auto;
+    min-height: calc(100vh - #{$header-height} - #{$space-3} - #{$space-3});
+  }
+
+  /* Page header: stack vertically, smaller title */
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: $space-2;
+    margin-bottom: $space-2;
+  }
+  .page-header-left h4 { font-size: 16px; }
+  .page-header-left .breadcrumb { font-size: 10px; }
+  .page-header-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .btn-add { padding: 6px $space-3; font-size: $font-size-micro; }
+
+  /* Grid card: explicit height on mobile since flex layout collapses */
+  .grid-card {
+    flex: none;
+    border-radius: $radius-md;
+    box-shadow: none;
+    border: 1px solid $border-light;
+  }
+  .grid-wrapper {
+    height: calc(100vh - #{$header-height} - 110px);
+    min-height: 300px;
+    max-height: 600px;
+  }
+
+  /* Modals: bottom-sheet style on mobile */
+  .modal-backdrop-overlay {
+    padding-top: 0;
+    align-items: flex-end;
+  }
+  .modal-dialog {
+    max-width: 100vw;
+    width: 100%;
+    max-height: 90vh;
+    border-radius: $radius-xl $radius-xl 0 0;
+    margin: 0;
+    animation: modalSlideUp 0.25s ease forwards;
+  }
+  .modal-dialog.wide { width: 100vw; max-width: 100vw; }
+  .modal-dialog.small { width: 100vw; }
+  .modal-header { padding: $space-3 $space-4; }
+  .modal-body { padding: $space-4; }
+  .modal-footer { padding: $space-3 $space-4; }
+
+  @keyframes modalSlideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Forms: single column */
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+  .checkbox-label { margin-top: 0; }
+}
+
+/* Small phones ≤480px */
+@media (max-width: $bp-mobile-sm) {
+  .page-header-left h4 { font-size: 15px; }
+  .page-header-left .breadcrumb { display: none; }
+  .page-header-right { gap: $space-1; }
+  .btn-add { padding: 5px $space-2; font-size: $font-size-nano; }
+  .grid-wrapper {
+    height: calc(100vh - #{$header-height} - 100px);
+    min-height: 280px;
+    max-height: 520px;
+  }
+}

@@ -1,0 +1,216 @@
+<!-- Gate Entry Manage — matches Blazor InboundGateEntry.razor -->
+<div class="content" *ngIf="!isLoadingPage; else loadingTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Gate Entry Management</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item active">Inbound Gate Entry</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="row">
+
+      <!-- ASN No — matches Blazor RadzenDropDownDataGrid with VoucherNo+SourceType columns -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>ASN No</label>
+          <app-searchable-select
+            [options]="asnList"
+            valueField="tempId"
+            labelField="voucherNo"
+            [columns]="asnColumns"
+            [allowClear]="true"
+            placeholder="Choose..."
+            [(ngModel)]="model.tempId"
+            (selectionChange)="onAsnChange($event)">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Source Type — disabled when ASN selected -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Source Type <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="sourceTypeOptions"
+            valueField="value"
+            labelField="text"
+            placeholder="Choose..."
+            [disabled]="isAsnSelected"
+            [(ngModel)]="model.sourceType"
+            (selectionChange)="onSourceTypeChange($event)">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Party Type — always disabled -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Party Type <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [value]="model.partyType" disabled />
+        </div>
+      </div>
+
+      <!-- Party Code — disabled when ASN selected or party is warehouse -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Party Code <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="partyCodeOptions"
+            valueField="valueInt"
+            labelField="text"
+            placeholder="Choose..."
+            [disabled]="isAsnSelected || isPartyWarehouse"
+            [(ngModel)]="model.partyCode"
+            (selectionChange)="onPartyCodeChange($event)">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Source No — disabled when ASN selected -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Source No <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="sourceNoOptions"
+            valueField="valueInt"
+            labelField="text"
+            placeholder="Choose..."
+            [disabled]="isAsnSelected"
+            [(ngModel)]="model.sourceMasterId">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Bill No -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Bill No <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.billNo" />
+        </div>
+      </div>
+
+      <!-- Bill Date -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Bill Date <span class="text-danger">*</span></label>
+          <input type="date" class="form-control" [(ngModel)]="model.billDate" />
+        </div>
+      </div>
+
+      <!-- LLRR No -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>LLRR No</label>
+          <input type="text" class="form-control" [(ngModel)]="model.llrrNo" />
+        </div>
+      </div>
+
+      <!-- LLRR Date -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>LLRR Date</label>
+          <input type="date" class="form-control" [(ngModel)]="model.llrrDate" />
+        </div>
+      </div>
+
+      <!-- Vehicle No -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Vehicle No <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.vehicleNo" />
+        </div>
+      </div>
+
+      <!-- Total Quantity -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Total Quantity <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" [(ngModel)]="model.totalQuantity" />
+        </div>
+      </div>
+
+      <!-- Total Value -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Total Value <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" [(ngModel)]="model.totalValue" />
+        </div>
+      </div>
+
+      <!-- Warehouse — always disabled -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Warehouse</label>
+          <app-searchable-select
+            [(ngModel)]="model.warehouseId"
+            [options]="warehouses"
+            valueField="warehouseId"
+            labelField="name"
+            placeholder="Choose..."
+            [disabled]="true">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Driver Name -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Driver Name</label>
+          <input type="text" class="form-control" [(ngModel)]="model.driverName" />
+        </div>
+      </div>
+
+      <!-- Driver Phone No -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Driver Phone No</label>
+          <input type="text" class="form-control" [(ngModel)]="model.driverPhoneNo" />
+        </div>
+      </div>
+
+      <!-- Name Of Transporter -->
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Name Of Transporter</label>
+          <input type="text" class="form-control" [(ngModel)]="model.nameOfTransporter" />
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Save Button — matches Blazor modal-footer -->
+    <div class="form-actions">
+      <button type="button" class="btn-save" (click)="onSave()" [disabled]="isProcessing">
+        <span *ngIf="isProcessing" class="spinner-border spinner-border-sm me-1"></span>
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading template -->
+<ng-template #loadingTpl>
+  <div class="content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h4>Gate Entry Management</h4>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+          <li class="breadcrumb-item active">Inbound Gate Entry</li>
+        </ol>
+      </div>
+    </div>
+    <div class="form-card">
+      <div class="loading-container">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="loading-text">Loading gate entry form...</p>
+      </div>
+    </div>
+  </div>
+</ng-template>

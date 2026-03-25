@@ -1,0 +1,137 @@
+<div class="content" *ngIf="!isLoading; else loadingTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Salary Package</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/payroll/salary-package">Salary Package</a></li>
+        <li class="breadcrumb-item active">Edit</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <!-- Header Fields -->
+    <div class="row">
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Package Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="packageName" placeholder="Enter package name" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Status</label>
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="isActive" /> Active
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Package Items -->
+    <h6 class="section-title">Package Items</h6>
+    <div class="row align-items-end">
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Pay Head <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="payHeadOptions"
+            [ngModel]="selectedPayHeadId"
+            placeholder="Select Pay Head"
+            (selectionChange)="onPayHeadChange($event)">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-2 col-sm-4 col-12">
+        <div class="form-group">
+          <label>Type</label>
+          <input type="text" class="form-control" [value]="selectedType" readonly />
+        </div>
+      </div>
+      <div class="col-lg-2 col-sm-4 col-12">
+        <div class="form-group">
+          <label>Amount <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" [(ngModel)]="selectedAmount" min="0" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+      <div class="col-lg-2 col-sm-4 col-12">
+        <div class="form-group">
+          <button class="btn-add-item" (click)="addLineItem()">
+            <i class="bi bi-plus-circle"></i> Add
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line Items Table -->
+    <div class="table-responsive mt-3" *ngIf="lineItems.length > 0">
+      <table class="line-items-table">
+        <thead>
+          <tr>
+            <th class="col-sr">#</th>
+            <th class="col-payhead">Pay Head</th>
+            <th class="col-type">Type</th>
+            <th class="col-amount">Amount</th>
+            <th class="col-action"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of lineItems; let i = index">
+            <td class="col-sr">{{ i + 1 }}</td>
+            <td class="col-payhead">{{ item.payHeadName }}</td>
+            <td class="col-type">
+              <span class="type-badge" [ngClass]="{'addition': item.type === 'Addition', 'deduction': item.type === 'Deduction'}">
+                {{ item.type }}
+              </span>
+            </td>
+            <td class="col-amount text-right">{{ fmtCurrency(item.amount) }}</td>
+            <td class="col-action">
+              <button class="btn-icon-remove" (click)="removeLineItem(item)" title="Remove">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="totals-row">
+            <td colspan="3" class="text-right"><strong>Total</strong></td>
+            <td class="text-right"><strong>{{ fmtCurrency(totalAmount) }}</strong></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="empty-items-msg" *ngIf="lineItems.length === 0">
+      <i class="bi bi-inbox"></i>
+      <p>No items added yet. Use the form above to add pay head items.</p>
+    </div>
+
+    <!-- Narration -->
+    <div class="row mt-3">
+      <div class="col-lg-6 col-12">
+        <div class="form-group">
+          <label>Narration</label>
+          <textarea class="form-control" rows="3" [(ngModel)]="narration" placeholder="Enter narration..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="form-actions">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="!isSaving">Update</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <a class="btn-cancel" routerLink="/app/payroll/salary-package">Cancel</a>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="page-loader">
+    <div class="loader-spinner"></div>
+    <p>Loading...</p>
+  </div>
+</ng-template>

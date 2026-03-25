@@ -1,0 +1,425 @@
+<!-- Product List — matches Blazor ProductList.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Product</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Product List</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-export" (click)="exportExcel()"><i class="bi bi-file-earmark-arrow-down"></i> Excel</button>
+    <button class="btn-export" (click)="showAllContracts()"><i class="bi bi-file-earmark-ruled"></i> Contracts</button>
+    <a class="btn-add" routerLink="/app/product/add"><i class="bi bi-plus-lg"></i> Add</a>
+  </div>
+</div>
+
+<!-- ── Main Product Grid ── -->
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  BARCODE LIST MODAL                                -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showBarcodeListModal" *ngIf="showBarcodeListModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>{{ barcodeListTitle }}</h5>
+      <button class="modal-close" (click)="closeBarcodeListModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body" style="max-height:60vh;overflow-y:auto;">
+      <ag-grid-angular [loading]="isLoading"
+        class="ag-theme-quartz"
+        style="width:100%;"
+        [rowData]="barcodeListData"
+        [columnDefs]="barcodeColumnDefs"
+        [gridOptions]="barcodeGridOptions"
+        [defaultColDef]="defaultColDef">
+      </ag-grid-angular>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeBarcodeListModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  ADD BARCODE MODAL                                 -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showAddBarcodeModal" *ngIf="showAddBarcodeModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>Add Barcode</h5>
+      <button class="modal-close" (click)="closeAddBarcodeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body barcode-form" style="max-height:65vh;overflow-y:auto;">
+      <div class="form-grid cols-3">
+        <div class="form-group">
+          <label>Barcode No <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="newBarcode.barcodeNo" />
+        </div>
+        <div class="form-group">
+          <label>Lot No</label>
+          <input type="text" class="form-control" [(ngModel)]="newBarcode.lotNo" />
+        </div>
+        <div class="form-group">
+          <label>Serial No</label>
+          <input type="text" class="form-control" [(ngModel)]="newBarcode.serialNo" />
+        </div>
+
+        <div class="form-group">
+          <label>Expiry Date</label>
+          <input type="date" class="form-control" [(ngModel)]="newBarcode.expiryDate" />
+        </div>
+        <div class="form-group">
+          <label>Unit Price</label>
+          <input type="number" class="form-control" [(ngModel)]="newBarcode.unitPrice" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>MRP</label>
+          <input type="number" class="form-control" [(ngModel)]="newBarcode.mrp" step="0.01" />
+        </div>
+
+        <div class="form-group">
+          <label>Unit of Measure</label>
+          <input type="text" class="form-control" [(ngModel)]="newBarcode.unitOfMeasureCode" disabled />
+        </div>
+        <div class="form-group">
+          <label>Discount</label>
+          <input type="number" class="form-control" [(ngModel)]="newBarcode.discount" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Mfg Date</label>
+          <input type="date" class="form-control" [(ngModel)]="newBarcode.mfgDate" />
+        </div>
+
+        <div class="form-group">
+          <label>Purchase Price</label>
+          <input type="number" class="form-control" [(ngModel)]="newBarcode.purchasePrice" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Gate Entry No</label>
+          <input type="text" class="form-control" [(ngModel)]="newBarcode.gateEntryNo" />
+        </div>
+        <div class="form-group">
+          <label>Average Cost</label>
+          <input type="number" class="form-control" [(ngModel)]="newBarcode.avgCost" step="0.01" />
+        </div>
+
+        <div class="form-group">
+          <label>Purchase Order No</label>
+          <input type="text" class="form-control" [(ngModel)]="newBarcode.purchaseOrderNo" />
+        </div>
+        <div class="form-group">
+          <label>Vendor No</label>
+          <input type="text" class="form-control" [(ngModel)]="newBarcode.vendorNo" />
+        </div>
+        <div class="form-group">
+          <label>Commission Amount</label>
+          <input type="number" class="form-control" [(ngModel)]="newBarcode.commissionAmount" step="0.01" />
+        </div>
+
+        <div class="form-group">
+          <label>Commission %</label>
+          <input type="number" class="form-control" [(ngModel)]="newBarcode.commissionPer" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Purchase Type</label>
+          <input type="number" class="form-control" [(ngModel)]="newBarcode.purchaseType" />
+        </div>
+        <div class="form-group">
+          <label>Consignment Inv Posting Group</label>
+          <input type="text" class="form-control" [(ngModel)]="newBarcode.consignmentInvPostingGroup" />
+        </div>
+
+        <div class="form-group">
+          <label>Variant Code</label>
+          <input type="text" class="form-control" [(ngModel)]="newBarcode.variantCode" />
+        </div>
+        <div class="form-group">
+          <label>SKU No</label>
+          <input type="text" class="form-control" [(ngModel)]="newBarcode.skuNo" disabled />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" class="form-control" [(ngModel)]="newBarcode.description" disabled />
+        </div>
+
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" class="form-control" [(ngModel)]="newBarcode.quantity" disabled />
+        </div>
+        <div class="form-group">
+          <label>Purchase Quantity</label>
+          <input type="number" class="form-control" [(ngModel)]="newBarcode.purchaseQuantity" disabled />
+        </div>
+        <div class="form-group form-check-inline">
+          <label>
+            <input type="checkbox" [(ngModel)]="newBarcode.defaultBarcode" [disabled]="isDefaultBarcodeDisabled" />
+            Default Barcode
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="saveNewBarcode()" [disabled]="isSavingBarcode">
+        <span *ngIf="!isSavingBarcode">Save</span><span *ngIf="isSavingBarcode"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeAddBarcodeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  BARCODE DETAIL MODAL (view/edit)                  -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showBarcodeDetailModal" *ngIf="showBarcodeDetailModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>Barcode Details</h5>
+      <button class="modal-close" (click)="closeBarcodeDetailModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body barcode-form" style="max-height:65vh;overflow-y:auto;" *ngIf="selectedBarcode">
+      <div class="form-grid cols-3">
+        <div class="form-group">
+          <label>Barcode No</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedBarcode.barcodeNo" disabled />
+        </div>
+        <div class="form-group">
+          <label>Lot No</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedBarcode.lotNo" [disabled]="!isBarcodeEditing" />
+        </div>
+        <div class="form-group">
+          <label>Serial No</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedBarcode.serialNo" [disabled]="!isBarcodeEditing" />
+        </div>
+
+        <div class="form-group">
+          <label>Expiry Date</label>
+          <input type="date" class="form-control" [(ngModel)]="selectedBarcode.expiryDate" [disabled]="!isBarcodeEditing" />
+        </div>
+        <div class="form-group">
+          <label>Unit Price</label>
+          <input type="number" class="form-control" [(ngModel)]="selectedBarcode.unitPrice" [disabled]="!isBarcodeEditing" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>MRP</label>
+          <input type="number" class="form-control" [(ngModel)]="selectedBarcode.mrp" [disabled]="!isBarcodeEditing" step="0.01" />
+        </div>
+
+        <div class="form-group">
+          <label>Unit of Measure</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedBarcode.unitOfMeasureCode" [disabled]="!isBarcodeEditing" />
+        </div>
+        <div class="form-group">
+          <label>Discount</label>
+          <input type="number" class="form-control" [(ngModel)]="selectedBarcode.discount" [disabled]="!isBarcodeEditing" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Mfg Date</label>
+          <input type="date" class="form-control" [(ngModel)]="selectedBarcode.mfgDate" disabled />
+        </div>
+
+        <div class="form-group">
+          <label>Purchase Price</label>
+          <input type="number" class="form-control" [(ngModel)]="selectedBarcode.purchasePrice" disabled />
+        </div>
+        <div class="form-group">
+          <label>Gate Entry No</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedBarcode.gateEntryNo" disabled />
+        </div>
+        <div class="form-group">
+          <label>Average Cost</label>
+          <input type="number" class="form-control" [(ngModel)]="selectedBarcode.avgCost" disabled />
+        </div>
+
+        <div class="form-group">
+          <label>Purchase Order No</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedBarcode.purchaseOrderNo" disabled />
+        </div>
+        <div class="form-group">
+          <label>Vendor No</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedBarcode.vendorNo" disabled />
+        </div>
+        <div class="form-group">
+          <label>Commission Amount</label>
+          <input type="number" class="form-control" [(ngModel)]="selectedBarcode.commissionAmount" disabled />
+        </div>
+
+        <div class="form-group">
+          <label>Commission %</label>
+          <input type="number" class="form-control" [(ngModel)]="selectedBarcode.commissionPer" disabled />
+        </div>
+        <div class="form-group">
+          <label>Purchase Type</label>
+          <input type="number" class="form-control" [(ngModel)]="selectedBarcode.purchaseType" disabled />
+        </div>
+        <div class="form-group">
+          <label>Consignment Inv Posting Group</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedBarcode.consignmentInvPostingGroup" disabled />
+        </div>
+
+        <div class="form-group">
+          <label>Variant Code</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedBarcode.variantCode" disabled />
+        </div>
+        <div class="form-group">
+          <label>SKU No</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedBarcode.skuNo" disabled />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedBarcode.description" disabled />
+        </div>
+
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" class="form-control" [(ngModel)]="selectedBarcode.quantity" disabled />
+        </div>
+        <div class="form-group">
+          <label>Purchase Quantity</label>
+          <input type="number" class="form-control" [(ngModel)]="selectedBarcode.purchaseQuantity" disabled />
+        </div>
+        <div class="form-group form-check-inline">
+          <label>
+            <input type="checkbox" [(ngModel)]="selectedBarcode.defaultBarcode" [disabled]="!isBarcodeEditing || isDefaultBarcodeDisabled" />
+            Default Barcode
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button *ngIf="!isBarcodeEditing" class="btn-save" (click)="enableBarcodeEdit()">Edit</button>
+      <button *ngIf="isBarcodeEditing" class="btn-save" (click)="saveBarcodeEdit()" [disabled]="isSavingBarcode">
+        <span *ngIf="!isSavingBarcode">Save</span><span *ngIf="isSavingBarcode"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeBarcodeDetailModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  BARCODES BY WAREHOUSE MODAL                       -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showBarcodeByWarehouseModal" *ngIf="showBarcodeByWarehouseModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>Barcode List By Warehouse</h5>
+      <button class="modal-close" (click)="closeBarcodeByWarehouseModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body" style="max-height:60vh;overflow-y:auto;">
+      <ag-grid-angular [loading]="isLoading"
+        class="ag-theme-quartz"
+        style="width:100%;"
+        [rowData]="barcodeByWarehouseData"
+        [columnDefs]="barcodeWhColumnDefs"
+        [gridOptions]="barcodeGridOptions"
+        [defaultColDef]="defaultColDef">
+      </ag-grid-angular>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeBarcodeByWarehouseModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  VARIANT LIST MODAL                                -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showVariantListModal" *ngIf="showVariantListModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>{{ variantListTitle }}</h5>
+      <button class="modal-close" (click)="closeVariantListModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body" style="max-height:60vh;overflow-y:auto;">
+      <ag-grid-angular [loading]="isLoading"
+        class="ag-theme-quartz"
+        style="width:100%;"
+        [rowData]="variantListData"
+        [columnDefs]="variantColumnDefs"
+        [gridOptions]="variantGridOptions"
+        [defaultColDef]="defaultColDef">
+      </ag-grid-angular>
+      <div *ngIf="variantListData.length === 0" class="empty-state">
+        <i class="bi bi-layers"></i>
+        <p>No variants found for this product</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeVariantListModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  CONTRACTS LIST MODAL                               -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showContractsModal" *ngIf="showContractsModal">
+  <div class="modal-dialog extra-wide">
+    <div class="modal-header">
+      <h5>{{ contractsTitle }}</h5>
+      <button class="modal-close" (click)="closeContractsModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body" style="max-height:60vh;overflow-y:auto;">
+      <ag-grid-angular [loading]="isLoading"
+        class="ag-theme-quartz"
+        style="width:100%;"
+        [rowData]="contractsData"
+        [columnDefs]="contractColumnDefs"
+        [gridOptions]="contractGridOptions"
+        [defaultColDef]="defaultColDef">
+      </ag-grid-angular>
+      <div *ngIf="contractsData.length === 0" class="empty-state">
+        <i class="bi bi-file-earmark-ruled"></i>
+        <p>No contracts found</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeContractsModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  DELETE PRODUCT CONFIRMATION                       -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header"><h5>Confirm Delete</h5><button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button></div>
+    <div class="modal-body"><p>Are you sure you want to delete this product?</p></div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting">Yes, Delete</span><span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i> Deleting...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  DELETE BARCODE CONFIRMATION                       -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-backdrop-overlay" [class.visible]="showBarcodeDeleteConfirm" *ngIf="showBarcodeDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header"><h5>Confirm Delete Barcode</h5><button class="modal-close" (click)="closeBarcodeDeleteConfirm()"><i class="bi bi-x-lg"></i></button></div>
+    <div class="modal-body"><p>Are you sure you want to delete this barcode?</p></div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteBarcodeConfirmed()" [disabled]="isDeletingBarcode">
+        <span *ngIf="!isDeletingBarcode">Yes, Delete</span><span *ngIf="isDeletingBarcode"><i class="bi bi-arrow-repeat spin"></i> Deleting...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeBarcodeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>

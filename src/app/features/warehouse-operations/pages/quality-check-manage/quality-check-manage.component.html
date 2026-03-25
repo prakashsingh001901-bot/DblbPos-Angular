@@ -1,0 +1,446 @@
+<!-- Quality Check Management — matches Blazor InboundQualityCheck.razor -->
+<div class="content" *ngIf="!isLoadingPage; else loadingTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Quality Check Management</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item active">Inbound Quality Check</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="qc-form-row">
+
+      <!-- ═══════ Column 1 ═══════ -->
+      <div class="qc-col">
+
+        <!-- Gate Entry No -->
+        <div class="form-group">
+          <label>Gate Entry No <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="gateEntries"
+            valueField="value"
+            labelField="text"
+            [columns]="gateEntryColumns"
+            [allowClear]="true"
+            placeholder="Choose..."
+            [(ngModel)]="gateEntryNo"
+            (selectionChange)="onGateEntryChange($event)">
+          </app-searchable-select>
+        </div>
+
+        <!-- Source (readonly computed) -->
+        <div class="form-group">
+          <label>Source</label>
+          <span class="form-control readonly-display">{{ sourceDisplay }}</span>
+        </div>
+
+        <!-- Party Name -->
+        <div class="form-group">
+          <label>Party Name</label>
+          <input type="text" class="form-control" [value]="partyName" disabled />
+        </div>
+
+        <!-- Pass Bin -->
+        <div class="form-group">
+          <label>Pass Bin</label>
+          <input type="text" class="form-control" [value]="passBin" disabled />
+        </div>
+
+        <!-- Fail Bin -->
+        <div class="form-group">
+          <label>Fail Bin</label>
+          <input type="text" class="form-control" [value]="failBin" disabled />
+        </div>
+
+        <!-- Total Quantity (Available/Total) -->
+        <div class="form-group">
+          <label>Total Quantity</label>
+          <span class="form-control readonly-display">{{ totalQtyDisplay }}</span>
+        </div>
+
+        <!-- ASN No -->
+        <div class="form-group">
+          <label>ASN No</label>
+          <input type="text" class="form-control" [value]="asnNo" disabled />
+        </div>
+
+        <!-- UOM -->
+        <div class="form-group">
+          <label>UOM</label>
+          <input type="text" class="form-control" [value]="itemUOM" disabled />
+        </div>
+
+        <!-- Item Category -->
+        <div class="form-group">
+          <label>Item Category</label>
+          <input type="text" class="form-control" [value]="itemCategory" disabled />
+        </div>
+      </div>
+
+      <!-- ═══════ Column 2 ═══════ -->
+      <div class="qc-col">
+
+        <!-- Type -->
+        <div class="form-group">
+          <label>Type <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="qtyTypeOptions"
+            valueField="value"
+            labelField="text"
+            placeholder="Select Qty Type"
+            [(ngModel)]="qtyType"
+            (selectionChange)="onQtyTypeChange($event)">
+          </app-searchable-select>
+        </div>
+
+        <!-- Product -->
+        <div class="form-group">
+          <label>Product <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="products"
+            valueField="detailId"
+            labelField="productName"
+            [columns]="productColumns"
+            [allowClear]="true"
+            placeholder="Choose..."
+            [(ngModel)]="sourceDetailId"
+            (selectionChange)="onProductChange($event)">
+          </app-searchable-select>
+        </div>
+
+        <!-- QC Status -->
+        <div class="form-group">
+          <label>QC Status</label>
+          <span class="form-control readonly-display">
+            <ng-container *ngIf="passQuantityFromTotal && failQuantityFromTotal">
+              Pass: {{ passQuantityFromTotal }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Fail: {{ failQuantityFromTotal }}
+            </ng-container>
+          </span>
+        </div>
+
+        <!-- Pass Quantity -->
+        <div class="form-group">
+          <label>Pass Quantity <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" [(ngModel)]="passQuantity" />
+        </div>
+
+        <!-- Fail Quantity -->
+        <div class="form-group">
+          <label>Fail Quantity <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" [(ngModel)]="failQuantity" />
+        </div>
+
+        <!-- QC Fail Reason -->
+        <div class="form-group">
+          <label>QC Fail Reason</label>
+          <app-searchable-select
+            [options]="reasons"
+            valueField="id"
+            labelField="description"
+            placeholder="Select QC Fail Reason"
+            [(ngModel)]="reasonCode">
+          </app-searchable-select>
+        </div>
+
+        <!-- Item SKU -->
+        <div class="form-group">
+          <label>Item SKU</label>
+          <input type="text" class="form-control" [value]="itemSkuNo" disabled />
+        </div>
+
+        <!-- Item Description (HTML) -->
+        <div class="form-group">
+          <label>Item Description</label>
+          <div class="form-control disabled-html" [innerHTML]="itemDescription"></div>
+        </div>
+      </div>
+
+      <!-- ═══════ Column 3 ═══════ -->
+      <div class="qc-col">
+
+        <!-- Product Image -->
+        <div class="form-group product-image-container">
+          <img *ngIf="productImagePath; else noImageTpl"
+               [src]="getProductImageUrl()"
+               alt="Product Image"
+               class="product-image" />
+          <ng-template #noImageTpl>
+            <div class="no-image-placeholder">
+              <i class="bi bi-image"></i>
+              <span>No Image</span>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Pass Barcode -->
+        <div class="form-group">
+          <label>Pass Barcode</label>
+          <div class="barcode-row">
+            <app-searchable-select
+              [options]="barcodes"
+              valueField="barcodeNo"
+              labelField="barcodeNo"
+              [allowClear]="true"
+              placeholder="Choose..."
+              [(ngModel)]="barcode"
+              (selectionChange)="onBarcodeChange($event)">
+            </app-searchable-select>
+            <button type="button" class="btn-barcode-add" (click)="openBarcodeModal('Pass')">
+              <i class="bi bi-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fail Barcode -->
+        <div class="form-group">
+          <label>Fail Barcode</label>
+          <div class="barcode-row">
+            <app-searchable-select
+              [options]="barcodes"
+              valueField="barcodeNo"
+              labelField="barcodeNo"
+              [allowClear]="true"
+              placeholder="Choose..."
+              [(ngModel)]="failBarcode"
+              (selectionChange)="onFailBarcodeChange($event)">
+            </app-searchable-select>
+            <button type="button" class="btn-barcode-add" (click)="openBarcodeModal('Fail')">
+              <i class="bi bi-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- QC Comments -->
+        <div class="form-group">
+          <label>QC Comments</label>
+          <input type="text" class="form-control" [(ngModel)]="comments" />
+        </div>
+
+        <!-- Item Brand -->
+        <div class="form-group">
+          <label>Item Brand</label>
+          <input type="text" class="form-control" [value]="itemBrand" disabled />
+        </div>
+
+        <!-- Warehouse -->
+        <div class="form-group">
+          <label>Warehouse</label>
+          <input type="text" class="form-control" [value]="warehouseName" disabled />
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Save Button -->
+    <div class="form-actions">
+      <button type="button" class="btn-save" (click)="onSave()" [disabled]="isProcessing">
+        <span *ngIf="isProcessing" class="spinner-border spinner-border-sm me-1"></span>
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading template -->
+<ng-template #loadingTpl>
+  <div class="content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h4>Quality Check Management</h4>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+          <li class="breadcrumb-item active">Inbound Quality Check</li>
+        </ol>
+      </div>
+    </div>
+    <div class="form-card">
+      <div class="loading-container">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="loading-text">Loading quality check form...</p>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- ═══════ Barcode Creation Modal ═══════ -->
+<div class="modal-backdrop" *ngIf="showBarcodeModal" (click)="closeBarcodeModal()"></div>
+<div class="modal-dialog-wrapper" *ngIf="showBarcodeModal">
+  <div class="modal-content-custom">
+    <div class="modal-header-custom">
+      <h5>Barcode / Add</h5>
+      <button type="button" class="btn-close" (click)="closeBarcodeModal()"></button>
+    </div>
+    <div class="modal-body-custom">
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Barcode No</label>
+            <input type="text" class="form-control" [(ngModel)]="productBarcode.barcodeNo" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Lot No</label>
+            <input type="text" class="form-control" [(ngModel)]="productBarcode.lotNo" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Serial No</label>
+            <input type="text" class="form-control" [(ngModel)]="productBarcode.serialNo" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Expiry Date</label>
+            <input type="date" class="form-control" [(ngModel)]="productBarcode.expiryDate" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Unit Price</label>
+            <input type="number" class="form-control" [(ngModel)]="productBarcode.unitPrice" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>MRP</label>
+            <input type="number" class="form-control" [(ngModel)]="productBarcode.mrp" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Unit of Measure Code</label>
+            <input type="text" class="form-control" [value]="productBarcode.unitOfMeasureCode" disabled />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Discount</label>
+            <input type="number" class="form-control" [(ngModel)]="productBarcode.discount" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Mfg Date</label>
+            <input type="date" class="form-control" [(ngModel)]="productBarcode.mfgDate" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Purchase Price</label>
+            <input type="number" class="form-control" [(ngModel)]="productBarcode.purchasePrice" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Gate Entry No</label>
+            <input type="text" class="form-control" [(ngModel)]="productBarcode.gateEntryNo" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Average Cost</label>
+            <input type="number" class="form-control" [(ngModel)]="productBarcode.avgCost" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Purchase Order No</label>
+            <input type="text" class="form-control" [(ngModel)]="productBarcode.purchaseOrderNo" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Vendor No</label>
+            <input type="text" class="form-control" [(ngModel)]="productBarcode.vendorNo" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Commission Amount</label>
+            <input type="number" class="form-control" [(ngModel)]="productBarcode.commissionAmount" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Commission Percentage</label>
+            <input type="number" class="form-control" [(ngModel)]="productBarcode.commissionPer" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Purchase Type</label>
+            <input type="number" class="form-control" [(ngModel)]="productBarcode.purchaseType" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Consignment Inv Posting Group</label>
+            <input type="text" class="form-control" [(ngModel)]="productBarcode.consignmentInvPostingGroup" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Variant Code</label>
+            <input type="text" class="form-control" [(ngModel)]="productBarcode.variantCode" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>SKU No</label>
+            <input type="text" class="form-control" [value]="productBarcode.skuNo" disabled />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" class="form-control" [value]="productBarcode.description" disabled />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Quantity</label>
+            <input type="number" class="form-control" [value]="productBarcode.quantity" disabled />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Purchase Quantity</label>
+            <input type="number" class="form-control" [value]="productBarcode.purchaseQuantity" disabled />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer-custom">
+      <button type="button" class="btn-cancel" (click)="closeBarcodeModal()">Close</button>
+      <button type="button" class="btn-save" (click)="saveBarcode()">Save</button>
+    </div>
+  </div>
+</div>

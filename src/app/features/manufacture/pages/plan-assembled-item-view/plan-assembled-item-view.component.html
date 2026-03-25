@@ -1,0 +1,192 @@
+<!-- Plan Assembled Item View — matches Blazor PlanAssembledItemDetailsPage.razor -->
+<div class="view-page" *ngIf="!isLoading && master; else loadingTpl">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i></button>
+      <div class="page-header-title">
+        <h2>Plan Assembled Item : {{ master.assembledNo }}</h2>
+        <span class="status-badge"
+              [class.open]="master.status === 'Open'"
+              [class.closed]="master.status === 'Closed'">
+          {{ master.status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Actions dropdown -->
+    <div class="dropdown-wrapper">
+      <button class="btn-actions" (click)="toggleActions()">
+        <i class="bi bi-list"></i> Actions
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      <div class="action-backdrop" *ngIf="showActionsDropdown" (click)="closeActions()"></div>
+      <div class="actions-menu" *ngIf="showActionsDropdown">
+        <a class="menu-item" (click)="onCreateCopy()"><i class="bi bi-copy"></i> Create Copy</a>
+        <a class="menu-item" (click)="onEdit()"
+           *ngIf="master.status !== 'Closed' && permissions.canEdit('Plan Service/Assembly Order')">
+          <i class="bi bi-pencil"></i> Edit
+        </a>
+        <a class="menu-item" (click)="onPrint()"><i class="bi bi-printer"></i> Print</a>
+        <a class="menu-item" (click)="onPrintPdf()"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+        <a class="menu-item" (click)="onShowAttributes()"><i class="bi bi-tags"></i> Attributes</a>
+        <a class="menu-item" (click)="onCreateReleaseOrder()"><i class="bi bi-file-earmark-text"></i> Create Release Order</a>
+        <a class="menu-item" (click)="onIssueRequest()"
+           *ngIf="master.status !== 'Closed'">
+          <i class="bi bi-pencil-square"></i> Issue Request
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ View Card ═══ -->
+  <div class="view-card" id="printable-form">
+
+    <!-- ── Info Row ── -->
+    <div class="info-row">
+      <div class="info-col">
+        <h4 class="info-title">Plan Assembled Item Info</h4>
+        <p class="info-line" *ngIf="master.isAdvancedWarehouse && master.binCode">
+          <strong>Bin:</strong> {{ master.binCode }}
+        </p>
+        <p class="info-line"><strong>Product:</strong> {{ master.productName }}</p>
+        <p class="info-line"><strong>Assembled Qty:</strong> {{ master.assembledQty }}</p>
+        <p class="info-line"><strong>Available Qty:</strong> {{ master.availableQty }}</p>
+        <p class="info-line"><strong>Assembled No:</strong> {{ master.assembledNo }}</p>
+        <p class="info-line"><strong>Date:</strong> {{ formatDate(master.date) }}</p>
+        <p class="info-line"><strong>Total Cost:</strong> {{ master.totalCost | number:'1.2-2' }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Company Info</h4>
+        <p class="info-line name">{{ company.companyName }}</p>
+        <p class="info-line" *ngIf="company.email">{{ company.email }}</p>
+        <p class="info-line" *ngIf="company.phoneNo">{{ company.phoneNo }}</p>
+        <p class="info-line" *ngIf="company.address">{{ company.address }}</p>
+      </div>
+    </div>
+
+    <!-- ── Line Items Table ── -->
+    <div class="table-wrap">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Product Name</th>
+            <th>SKU No</th>
+            <th *ngIf="master.isAdvancedWarehouse">Issue From Bin</th>
+            <th *ngIf="master.isAdvancedWarehouse">Bin</th>
+            <th class="text-right">Qty</th>
+            <th>Unit</th>
+            <th class="text-right">Price</th>
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let item of details; let i = index">
+            <tr *ngIf="item.bomType === 'Procedure'">
+              <td>{{ item.bomType }}</td>
+              <td [attr.colspan]="master.isAdvancedWarehouse ? 8 : 6">{{ item.bomComments }}</td>
+            </tr>
+            <tr *ngIf="item.bomType !== 'Procedure'">
+              <td>{{ item.bomType }}</td>
+              <td>{{ item.productName }}</td>
+              <td>{{ item.skuNo }}</td>
+              <td *ngIf="master.isAdvancedWarehouse">{{ item.issueBinCode }}</td>
+              <td *ngIf="master.isAdvancedWarehouse">{{ item.binCode }}</td>
+              <td class="text-right num">{{ item.totalQty }}</td>
+              <td>{{ item.unitName }}</td>
+              <td class="text-right num">{{ item.purchaseRate | number:'1.2-2' }}</td>
+              <td class="text-right num">{{ item.amount | number:'1.2-2' }}</td>
+            </tr>
+          </ng-container>
+          <tr *ngIf="details.length === 0">
+            <td [attr.colspan]="master.isAdvancedWarehouse ? 9 : 7" class="empty-row">
+              No line items found
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Bottom: Remarks | Total ── -->
+    <div class="bottom-section">
+      <div class="bottom-left">
+        <div class="notes-block" *ngIf="master.remarks">
+          <h5>Remarks</h5>
+          <p>{{ master.remarks }}</p>
+        </div>
+      </div>
+      <div class="bottom-right">
+        <div class="total-row grand">
+          <span>Total Cost</span>
+          <span>{{ master.totalCost | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Audit Footer ── -->
+    <div class="audit-footer" *ngIf="master.addedBy">
+      <div class="audit-col">
+        <strong>Created by:</strong> {{ master.addedBy }}
+      </div>
+    </div>
+
+  </div><!-- /view-card -->
+</div>
+
+<!-- ═══ Release Order Modal ═══ -->
+<div class="modal-overlay" *ngIf="showReleaseModal" (click)="closeReleaseModal()">
+  <div class="release-modal" (click)="$event.stopPropagation()">
+    <div class="release-modal-header">
+      <h5>Available Quantity: {{ master?.availableQty }}</h5>
+      <button class="btn-close-modal" (click)="closeReleaseModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="release-modal-body">
+      <label class="form-label" for="releaseQtyInput">Enter Quantity</label>
+      <input type="number" id="releaseQtyInput" class="form-input"
+             [(ngModel)]="releaseQuantity" [min]="0.001" [max]="master?.availableQty ?? 0" />
+    </div>
+    <div class="release-modal-footer">
+      <button class="btn-confirm" (click)="confirmRelease()">Confirm</button>
+      <button class="btn-cancel-modal" (click)="closeReleaseModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Copy Confirm Modal ═══ -->
+<div class="modal-overlay" *ngIf="showCopyConfirm" (click)="showCopyConfirm = false">
+  <div class="confirm-modal" (click)="$event.stopPropagation()">
+    <div class="confirm-modal-header">
+      <h5>Confirm</h5>
+      <button class="btn-close-modal" (click)="showCopyConfirm = false"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="confirm-modal-body">
+      <p>Do you want to create a new Plan Assembly Order from this Plan Assembly Order?</p>
+    </div>
+    <div class="confirm-modal-footer">
+      <button class="btn-cancel-modal" (click)="showCopyConfirm = false">Cancel</button>
+      <button class="btn-confirm" (click)="confirmCopy()">Yes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Loading Template ═══ -->
+<ng-template #loadingTpl>
+  <div class="view-page" *ngIf="isLoading">
+    <div class="view-card" style="padding: 24px;">
+      <div class="skeleton-row3">
+        <div class="skeleton-bar h120"></div>
+        <div class="skeleton-bar h120"></div>
+      </div>
+      <div class="skeleton-bar h200 mt16"></div>
+      <div class="skeleton-bar h48 mt16"></div>
+    </div>
+  </div>
+  <!-- Not Found -->
+  <div class="not-found" *ngIf="!isLoading && !master">
+    <i class="bi bi-exclamation-triangle"></i>
+    <h3>Plan Assembled Item Not Found</h3>
+    <button class="btn-back-link" (click)="goBack()">Go Back</button>
+  </div>
+</ng-template>

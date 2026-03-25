@@ -1,0 +1,36 @@
+@import 'master-list';
+@import 'form-card';
+
+// ── Modal width overrides ──
+::ng-deep .modal-dialog.wide {
+  width: 70vw;
+  max-width: 900px;
+}
+
+::ng-deep .modal-dialog.extra-wide {
+  width: 90vw;
+  max-width: 1200px;
+}
+
+::ng-deep .modal-dialog.wide .modal-body,
+::ng-deep .modal-dialog.extra-wide .modal-body {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  font-size: $font-size-table-header;
+  transition: all $transition-fast;
+  background: transparent;
+
+  &.edit { color: $color-info; &:hover { background: $color-info-bg; } }
+  &.delete { color: $color-danger; &:hover { background: $color-danger-bg; } }
+}

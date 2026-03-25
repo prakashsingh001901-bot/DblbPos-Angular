@@ -1,0 +1,128 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>{{ pageTitle }}</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item"><a routerLink="/app/payroll/employee-missedCheckInList">Missed Attendance</a></li>
+      <li class="breadcrumb-item active">{{ isAdd ? 'Add' : requestNo }}</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i> Back</button>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" *ngIf="isLoading">
+  <div class="loading-spinner">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+</div>
+
+<div class="missed-content" *ngIf="!isLoading">
+  <!-- Employee / Manager info -->
+  <div class="info-row">
+    <div class="info-field">
+      <label>Employee</label>
+      <input type="text" class="field-input" [value]="employeeWithEmpId" readonly />
+    </div>
+    <div class="info-field">
+      <label>Manager</label>
+      <input type="text" class="field-input" [value]="managerWithEmpId" readonly />
+    </div>
+  </div>
+
+  <!-- Entries table -->
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="entries-table">
+        <thead>
+          <tr>
+            <th class="col-type">Entry Type</th>
+            <th class="col-date">Date</th>
+            <th class="col-time">Time</th>
+            <th class="col-remarks" *ngIf="!isReadOnly">Reason / Remarks</th>
+            <ng-container *ngIf="isReadOnly">
+              <th class="col-remarks-half">Reason / Remarks</th>
+              <th class="col-remarks-half">Manager Remarks</th>
+            </ng-container>
+            <th class="col-action">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of entries; let i = index" [class.row-error]="row.hasErrors">
+            <!-- Entry Type -->
+            <td>
+              <select class="field-input field-select" [(ngModel)]="row.entryType" [disabled]="isReadOnly">
+                <option value="Checked In">Check-In</option>
+                <option value="Checked Out">Check-Out</option>
+              </select>
+              <div class="field-error">{{ getRowError(row, 'entryType', 'duplicate') }}</div>
+            </td>
+            <!-- Date -->
+            <td>
+              <input type="date" class="field-input" [(ngModel)]="row.date" [max]="todayStr" [disabled]="isReadOnly" />
+              <div class="field-error">{{ getRowError(row, 'date', 'dateRange', 'sameTypeSameDate') }}</div>
+            </td>
+            <!-- Time -->
+            <td>
+              <input type="time" class="field-input" [(ngModel)]="row.time" [disabled]="isReadOnly" />
+              <div class="field-error">{{ getRowError(row, 'time') }}</div>
+            </td>
+            <!-- Remarks (Add mode) -->
+            <td *ngIf="!isReadOnly">
+              <textarea class="field-input field-textarea" rows="2" placeholder="Enter reason" [(ngModel)]="row.remarks" [disabled]="isReadOnly"></textarea>
+              <div class="field-error">{{ getRowError(row, 'remarks') }}</div>
+            </td>
+            <!-- Remarks (View modes) -->
+            <ng-container *ngIf="isReadOnly">
+              <td>
+                <textarea class="field-input field-textarea" rows="2" [value]="row.remarks" disabled></textarea>
+                <div class="field-error">{{ getRowError(row, 'remarks') }}</div>
+              </td>
+              <td>
+                <textarea class="field-input field-textarea" rows="2" placeholder="Enter remarks"
+                          [(ngModel)]="row.managerRemarks"
+                          [disabled]="isRequested || row.isApproved || row.isRejected"></textarea>
+              </td>
+            </ng-container>
+            <!-- Action -->
+            <td class="action-cell">
+              <ng-container *ngIf="isAssigned">
+                <button class="btn-approve" (click)="approveRow(row)" [disabled]="row.isApproved || row.isRejected" title="Approve">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+                <button class="btn-reject" (click)="rejectRow(row)" [disabled]="row.isApproved || row.isRejected" title="Reject">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </ng-container>
+              <ng-container *ngIf="isRequested">
+                <span class="status-pill approved" *ngIf="row.isApproved">Approved</span>
+                <span class="status-pill rejected" *ngIf="row.isRejected">Rejected</span>
+                <span class="status-pill pending" *ngIf="!row.isApproved && !row.isRejected">Pending</span>
+              </ng-container>
+              <ng-container *ngIf="isAdd">
+                <button class="btn-remove" (click)="removeRow(i)" [disabled]="entries.length <= 1" title="Remove">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer actions (Add mode only) -->
+  <div class="form-actions" *ngIf="isAdd">
+    <button class="btn-add-row" (click)="addRow()">
+      <i class="bi bi-plus-circle"></i> Add Another Day
+    </button>
+    <button class="btn-submit" (click)="sendForApproval()" [disabled]="isSaving">
+      <i class="bi bi-send"></i>
+      <span *ngIf="!isSaving">Send for Approval</span>
+      <span *ngIf="isSaving">Submitting...</span>
+    </button>
+  </div>
+</div>

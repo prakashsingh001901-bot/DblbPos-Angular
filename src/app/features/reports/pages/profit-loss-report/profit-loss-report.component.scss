@@ -1,0 +1,9 @@
+@import 'report-page';
+
+.balance-sheet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  .bs-column h6 { font-weight: 600; margin-bottom: 12px; }
+}
+@media (max-width: 768px) { .balance-sheet-grid { grid-template-columns: 1fr; } }

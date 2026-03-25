@@ -1,0 +1,247 @@
+<!-- Purchase Order ASN View — matches Blazor PurchaseOrderViewPageASN.razor -->
+<div class="view-page" *ngIf="!isLoading && master; else loadingTpl">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i></button>
+      <div class="page-header-title">
+        <h2>Purchase Order Details : {{ master.voucherNo }}</h2>
+        <span class="status-badge"
+          [class.complete]="master.status === 'Complete'"
+          [class.approved]="master.status === 'Approved'"
+          [class.partial]="master.status === 'Partial'"
+          [class.shortclose]="master.status === 'ShortClose'"
+          [class.open]="master.status === 'Open'">
+          {{ master.status || 'Open' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Actions — only Create ASN for vendor portal -->
+    <div class="dropdown-wrapper">
+      <button class="btn-actions" (click)="onCreateAsn()">
+        <i class="bi bi-copy"></i> Create ASN
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ View Card ═══ -->
+  <div class="view-card" id="printable-form">
+
+    <!-- ── Info Row: Supplier / Company / Order Info ── -->
+    <div class="info-row">
+      <div class="info-col">
+        <h4 class="info-title">Supplier Info</h4>
+        <p class="info-line name">{{ master.ledgerName }}</p>
+        <p class="info-line">{{ master.email }}</p>
+        <p class="info-line">{{ master.phone }}</p>
+        <p class="info-line">{{ master.address }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Company Info</h4>
+        <p class="info-line name">{{ company.companyName }}</p>
+        <p class="info-line">{{ company.email }}</p>
+        <p class="info-line">{{ company.phoneNo }}</p>
+        <p class="info-line">{{ company.address }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Order Info</h4>
+        <p class="info-line"><strong>Order No:</strong> {{ master.voucherNo }}</p>
+        <p class="info-line"><strong>Date:</strong> {{ formatDate(master.date) }}</p>
+        <p class="info-line"><strong>Reference:</strong> {{ master.reference }}</p>
+        <p class="info-line"><strong>Status:</strong> {{ master.status }}</p>
+      </div>
+    </div>
+
+    <!-- ── Line Items Table ── -->
+    <div class="table-wrapper">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Product Name</th>
+            <th>Type</th>
+            <th>Non Inventory</th>
+            <th class="text-center">Qty</th>
+            <th class="text-center">ASN Qty</th>
+            <th class="text-center">Tester Qty</th>
+            <th class="text-center">Tester ASN Qty</th>
+            <th class="text-center">Foc Qty</th>
+            <th class="text-center">Foc ASN Qty</th>
+            <th>Unit</th>
+            <th class="text-right">Price</th>
+            <th class="text-right">Discount</th>
+            <th class="text-right">Tax</th>
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of lineItems">
+            <td>{{ item.productName }}</td>
+            <td>{{ item.type }}</td>
+            <td>{{ item.nonInventory ? 'Yes' : 'No' }}</td>
+            <td class="text-center">{{ item.qty }}</td>
+            <td class="text-center">{{ item.qtyASN }}</td>
+            <td class="text-center">{{ item.testerQty }}</td>
+            <td class="text-center">{{ item.testerQtyASN }}</td>
+            <td class="text-center">{{ item.focQty }}</td>
+            <td class="text-center">{{ item.focQtyASN }}</td>
+            <td>{{ item.unitName }}</td>
+            <td class="text-right">{{ item.purchaseRate }}</td>
+            <td class="text-right">{{ item.discountAmount }}</td>
+            <td class="text-right">{{ item.taxAmount }}</td>
+            <td class="text-right">{{ item.totalAmount }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Totals ── -->
+    <div class="totals-section">
+      <div class="total-row">
+        <span class="total-label">Sub Total</span>
+        <span class="total-value">{{ master.totalAmount }}</span>
+      </div>
+      <div class="total-row">
+        <span class="total-label">Discount(%)</span>
+        <span class="total-value">{{ master.disPer }}</span>
+      </div>
+      <div class="total-row">
+        <span class="total-label">Taxable Total</span>
+        <span class="total-value">{{ master.netAmounts }}</span>
+      </div>
+
+      <!-- Advance Tax breakdown -->
+      <ng-container *ngIf="master.isAdvanceTax && advanceTaxLedgers.length > 0">
+        <div class="total-row" *ngFor="let tax of advanceTaxLedgers">
+          <span class="total-label">{{ tax.taxType }}-{{ tax.taxComponent }}</span>
+          <span class="total-value">{{ tax.taxAmount }}</span>
+        </div>
+        <div class="total-row" *ngIf="roundOffTax !== 0">
+          <span class="total-label">Round Off Tax</span>
+          <span class="total-value">{{ roundOffTax }}</span>
+        </div>
+      </ng-container>
+
+      <div class="total-row">
+        <span class="total-label">Tax Amount</span>
+        <span class="total-value">{{ master.totalTax }}</span>
+      </div>
+      <div class="total-row">
+        <span class="total-label">Net Amount</span>
+        <span class="total-value">{{ master.netAmounts }}</span>
+      </div>
+      <div class="total-row">
+        <span class="total-label">Round Off</span>
+        <span class="total-value">{{ master.roundOff }}</span>
+      </div>
+      <div class="total-row grand-total">
+        <span class="total-label">Grand Total</span>
+        <span class="total-value">{{ currencySymbol }} {{ master.grandTotal }}</span>
+      </div>
+    </div>
+
+    <!-- ── Footer ── -->
+    <div class="view-footer">
+      <div class="footer-row" *ngIf="master.narration">
+        <strong>Narration:</strong> {{ master.narration }}
+      </div>
+      <div class="footer-row" *ngIf="master.addedDate">
+        <strong>Created:</strong> {{ formatDateTime(master.addedDate) }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Template -->
+<ng-template #loadingTpl>
+  <div class="view-page" *ngIf="isLoading">
+    <div class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Loading order details...</p>
+    </div>
+  </div>
+  <div class="view-page" *ngIf="!isLoading && !master">
+    <div class="not-found-container">
+      <i class="bi bi-exclamation-circle"></i>
+      <h3>Order not found!</h3>
+      <button class="btn-back-link" (click)="goBack()">Back to List</button>
+    </div>
+  </div>
+</ng-template>
+
+<!-- ═══ ASN Modal — matches Blazor Create ASN modal ═══ -->
+<div class="modal-backdrop-overlay" *ngIf="showAsnModal" (click)="closeAsnModal()">
+  <div class="modal-dialog large" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>ASN</h5>
+      <button class="modal-close" (click)="closeAsnModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="table-wrapper">
+        <table class="items-table asn-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Party Sku Detail</th>
+              <th class="text-center">Total Qty</th>
+              <th class="text-center">Remaining Qty</th>
+              <th class="text-center">Total Tester Qty</th>
+              <th class="text-center">Remaining Tester Qty</th>
+              <th class="text-center">Total FOC Qty</th>
+              <th class="text-center">Remaining FOC Qty</th>
+              <th class="text-center">Qty</th>
+              <th class="text-center">Tester Qty</th>
+              <th class="text-center">FOC Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of asnItems">
+              <td style="min-width: 200px;">{{ item.productName }}</td>
+              <td>{{ item.partySkuDetail }}</td>
+              <td class="text-center">{{ item.qty }}</td>
+              <td class="text-center">{{ item.remainingQty }}</td>
+              <td class="text-center">{{ item.testerQty }}</td>
+              <td class="text-center">{{ item.remainingTesterQty }}</td>
+              <td class="text-center">{{ item.focQty }}</td>
+              <td class="text-center">{{ item.remainingFocQty }}</td>
+              <td>
+                <input type="number" class="form-control asn-input" [(ngModel)]="item.qtyForASN"
+                       [disabled]="(item.remainingQty ?? 0) <= 0" min="0" />
+              </td>
+              <td>
+                <input type="number" class="form-control asn-input" [(ngModel)]="item.testerQtyForASN"
+                       [disabled]="(item.remainingTesterQty ?? 0) <= 0" min="0" />
+              </td>
+              <td>
+                <input type="number" class="form-control asn-input" [(ngModel)]="item.focQtyForASN"
+                       [disabled]="(item.remainingFocQty ?? 0) <= 0" min="0" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-submit" (click)="onClickConfirmAsn()">Create</button>
+      <button class="btn-cancel" (click)="closeAsnModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="modal-backdrop-overlay" *ngIf="showConfirmDialog" (click)="cancelConfirm()">
+  <div class="modal-dialog small" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>Confirmation</h5>
+      <button class="modal-close" (click)="cancelConfirm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <p>Do you want to Create ASN?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-submit" (click)="confirmAsn()">Yes</button>
+      <button class="btn-cancel" (click)="cancelConfirm()">No</button>
+    </div>
+  </div>
+</div>

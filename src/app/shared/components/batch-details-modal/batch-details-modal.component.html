@@ -1,0 +1,46 @@
+<!-- Shared Batch Details Modal — consistent with PurchaseInvoice styling -->
+<div class="modal-backdrop" *ngIf="visible" (click)="close()"></div>
+<div class="modal-dialog-wrapper" *ngIf="visible">
+  <div class="modal-content-custom">
+    <div class="modal-header">
+      <h5 class="modal-title">
+        Batch Details: {{ productName }}
+        <small>
+          Qty: {{ qty }}
+          <span *ngIf="showTesterQtyColumn"> | Tester Qty: {{ testerQty }}</span>
+          <span *ngIf="showFOCQtyColumn"> | FOC Qty: {{ focQty }}</span>
+        </small>
+      </h5>
+      <button type="button" class="btn-close" (click)="close()"></button>
+    </div>
+    <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+      <table class="table table-sm" *ngIf="batchDetails.length > 0">
+        <thead>
+          <tr>
+            <th>Default</th>
+            <th>Batch No</th>
+            <th>Expiry Date</th>
+            <th>Quantity</th>
+            <th *ngIf="showTesterQtyColumn">Tester Qty</th>
+            <th *ngIf="showFOCQtyColumn">FOC Qty</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let batch of batchDetails; let bi = index">
+            <td>{{ batch.isDefault ? 'Yes' : 'No' }}</td>
+            <td>{{ batch.batchNo }}</td>
+            <td>{{ batch.expiryDate | date:'dd-MMM-yyyy' }}</td>
+            <td><input type="number" class="form-control form-control-sm" style="width: 100px;" [(ngModel)]="batch.quantity" [name]="'batchQty_' + bi" min="0" /></td>
+            <td *ngIf="showTesterQtyColumn"><input type="number" class="form-control form-control-sm" style="width: 100px;" [(ngModel)]="batch.testerQty" [name]="'batchTester_' + bi" min="0" /></td>
+            <td *ngIf="showFOCQtyColumn"><input type="number" class="form-control form-control-sm" style="width: 100px;" [(ngModel)]="batch.focQty" [name]="'batchFoc_' + bi" min="0" /></td>
+          </tr>
+        </tbody>
+      </table>
+      <p *ngIf="batchDetails.length === 0" class="text-muted">No batch details found for this product.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="reset()">Reset</button>
+      <button type="button" class="btn btn-submit" (click)="save()">Save</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+.card {
+  transition: transform 0.2s ease-in-out;
+}
+
+.list-group-item {
+  border-left: 0;
+  border-right: 0;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.badge {
+  font-weight: 500;
+}
+
+.table th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6c757d;
+}

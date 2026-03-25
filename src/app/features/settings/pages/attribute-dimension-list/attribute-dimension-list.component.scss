@@ -1,0 +1,109 @@
+@import 'master-list';
+
+/* ── Dimension Modal — wider to accommodate table ── */
+.dimension-modal {
+  width: 95vw;
+  max-width: 95vw;
+}
+
+/* ── Dimension Table ── */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dimension-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-secondary;
+
+  thead {
+    background: $bg-muted;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  th {
+    padding: $space-2 $space-3;
+    font-size: $font-size-micro;
+    font-weight: $font-weight-semibold;
+    color: $text-secondary;
+    border-bottom: 1px solid $border-default;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+    text-align: center;
+  }
+
+  td {
+    padding: $space-2 $space-2;
+    border-bottom: 1px solid $border-light;
+    vertical-align: middle;
+    text-align: center;
+  }
+
+  tbody tr:hover {
+    background: $bg-hover;
+  }
+
+  .col-dim-id {
+    width: 80px;
+    min-width: 80px;
+  }
+
+  .col-action {
+    width: 70px;
+    min-width: 70px;
+  }
+}
+
+/* ── Compact form controls inside table ── */
+.dimension-table .form-control-sm {
+  padding: 4px $space-2;
+  font-size: $font-size-micro;
+  height: auto;
+  min-width: 100px;
+  max-width: 200px;
+  margin: 0 auto;
+}
+
+.dimension-table app-searchable-select {
+  display: inline-block;
+  min-width: 120px;
+  max-width: 200px;
+}
+
+/* ── Boolean radio group ── */
+.boolean-group {
+  display: inline-flex;
+  gap: $space-3;
+  align-items: center;
+  justify-content: center;
+}
+
+.boolean-label {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: $font-size-micro;
+  color: $text-secondary;
+  cursor: pointer;
+  white-space: nowrap;
+
+  input[type="radio"] {
+    accent-color: $accent;
+    cursor: pointer;
+  }
+}
+
+/* ── Empty state ── */
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space-8;
+  color: $text-muted;
+  font-size: $font-size-secondary;
+}
+
+/* Badges & cell-link already provided by master-list */

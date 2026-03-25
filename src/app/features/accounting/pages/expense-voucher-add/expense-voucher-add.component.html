@@ -1,0 +1,147 @@
+<!-- Expense Voucher Add — matches Blazor ExpenseVoucherAddPage.razor -->
+<div class="form-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Expense Voucher</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/account/expense-voucher">Expense Voucher</a></li>
+        <li class="breadcrumb-item active">Add</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="form-loading" *ngIf="isLoading">
+    <div class="form-loading-spinner"></div>
+    <p>Loading form data...</p>
+  </div>
+
+  <!-- Form Card -->
+  <div class="form-card" *ngIf="!isLoading">
+    <div class="form-card-body">
+      <!-- Header Fields -->
+      <div class="row">
+        <!-- Voucher No (readonly) -->
+        <div class="col-lg-4 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Voucher No</label>
+            <input type="text" class="form-control" [value]="voucherNo" readonly />
+          </div>
+        </div>
+
+        <!-- Date -->
+        <div class="col-lg-4 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" class="form-control" [(ngModel)]="date" />
+          </div>
+        </div>
+
+        <!-- Paid From (Cash/Bank) -->
+        <div class="col-lg-4 col-sm-6 col-12">
+          <div class="form-group">
+            <label>Paid From <span class="required">*</span></label>
+            <app-searchable-select
+              [options]="cashBankOptions"
+              [ngModel]="paidFromLedgerId"
+              placeholder="Select Cash/Bank Account"
+              (selectionChange)="onPaidFromChange($event)">
+            </app-searchable-select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Line Items Table -->
+      <div class="table-responsive mt-3">
+        <table class="line-items-table">
+          <thead>
+            <tr>
+              <th class="col-sr">#</th>
+              <th class="col-expense-type">Expense Type <span class="required">*</span></th>
+              <th class="col-expense-sub-type">Expense Sub Type <span class="required">*</span></th>
+              <th class="col-expense-account">Expense Account</th>
+              <th class="col-amount">Amount <span class="required">*</span></th>
+              <th class="col-narration">Narration</th>
+              <th class="col-action"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of lineItems; let i = index; trackBy: trackByLineId">
+              <td class="col-sr">{{ i + 1 }}</td>
+              <td class="col-expense-type">
+                <app-searchable-select
+                  [options]="expenseTypeOptions"
+                  [ngModel]="item.expenseTypeId"
+                  [searchThreshold]="0"
+                  placeholder="Choose Expense Type"
+                  (selectionChange)="onExpenseTypeChange(item, $event)">
+                </app-searchable-select>
+              </td>
+              <td class="col-expense-sub-type">
+                <app-searchable-select
+                  [options]="getSubTypeOptions(item)"
+                  [ngModel]="item.expenseSubTypeId"
+                  [searchThreshold]="0"
+                  placeholder="Choose Sub Type"
+                  (selectionChange)="onExpenseSubTypeChange(item, $event)">
+                </app-searchable-select>
+              </td>
+              <td class="col-expense-account">
+                <input type="text" class="form-control" [value]="getExpenseAccountName(item)" readonly disabled />
+              </td>
+              <td class="col-amount">
+                <input type="number" class="form-control text-right" [(ngModel)]="item.amount"
+                  (ngModelChange)="calculateTotal()" min="0" step="0.01" />
+              </td>
+              <td class="col-narration">
+                <input type="text" class="form-control" [(ngModel)]="item.narration" placeholder="Narration" />
+              </td>
+              <td class="col-action">
+                <div class="action-group">
+                  <button class="btn-icon-add" (click)="addItem()" title="Add Row" *ngIf="i === lineItems.length - 1">
+                    <i class="bi bi-plus-circle"></i>
+                  </button>
+                  <button class="btn-icon-remove" (click)="removeItem(item)" title="Remove">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" style="text-align: right; font-weight: 700;">Total</td>
+              <td class="text-right" style="font-weight: 700;">{{ formatAmount(totalAmount) }}</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Notes -->
+      <div class="row mt-3">
+        <div class="col-12">
+          <div class="form-group">
+            <label>Note</label>
+            <textarea class="form-control" [(ngModel)]="notes" rows="3" placeholder="Enter notes..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="form-actions">
+        <a class="btn-cancel" routerLink="/app/account/expense-voucher">Cancel</a>
+        <button class="btn-approve" (click)="saveAndApprove()" [disabled]="isProcessingApproved || isProcessing">
+          <span *ngIf="!isProcessingApproved"><i class="bi bi-check-circle"></i> Approved</span>
+          <span *ngIf="isProcessingApproved"><i class="bi bi-arrow-repeat spin"></i> Processing...</span>
+        </button>
+        <button class="btn-draft" (click)="saveDraft()" [disabled]="isProcessing || isProcessingApproved">
+          <span *ngIf="!isProcessing"><i class="bi bi-save"></i> Draft</span>
+          <span *ngIf="isProcessing"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

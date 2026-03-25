@@ -1,0 +1,321 @@
+<!-- Product Add — matches Blazor ProductAdd.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Product</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item"><a routerLink="/app/product">Product</a></li>
+      <li class="breadcrumb-item active">Add</li>
+    </ol>
+  </div>
+</div>
+
+<div class="form-card">
+  <form (ngSubmit)="onSubmit()" #productForm="ngForm">
+    <!-- ══════════════════════════════════════════ -->
+    <!--  BASIC INFORMATION                         -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="section-title">Basic Information</div>
+    <div class="form-grid cols-3">
+      <div class="form-group">
+        <label>Product Type <span class="required">*</span></label>
+        <app-searchable-select [(ngModel)]="model.productType" [options]="productTypeOptions" valueField="value" labelField="text" placeholder="Choose..." name="productType"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Product Name <span class="required">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="model.productName" name="productName" required />
+      </div>
+      <div class="form-group">
+        <label>HSN Code</label>
+        <input type="text" class="form-control" [(ngModel)]="model.hsnCode" name="hsnCode" />
+      </div>
+      <div class="form-group">
+        <label>Warehouse <span class="required">*</span></label>
+        <app-searchable-select [(ngModel)]="model.warehouseId" [options]="warehouses" valueField="warehouseId" labelField="name" placeholder="Choose..." name="warehouseId"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Category <span class="required">*</span></label>
+        <app-searchable-select [(ngModel)]="model.groupId" [options]="categories" valueField="groupId" labelField="groupName" placeholder="Choose..." name="groupId"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Brand <span class="required">*</span></label>
+        <app-searchable-select [(ngModel)]="model.brandId" [options]="brands" valueField="brandId" labelField="name" placeholder="Choose..." name="brandId"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Unit <span class="required">*</span></label>
+        <app-searchable-select [(ngModel)]="model.unitId" [options]="units" valueField="unitId" labelField="unitName" placeholder="Choose..." name="unitId"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Second Unit</label>
+        <app-searchable-select [(ngModel)]="model.secondUnitId" [options]="units" valueField="unitId" labelField="unitName" placeholder="Choose..." name="secondUnitId"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Tax <span class="required">*</span></label>
+        <app-searchable-select [(ngModel)]="model.taxId" [options]="taxes" valueField="taxId" labelField="taxName" placeholder="Choose..." name="taxId"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>SKU No <span class="required">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="model.skuNo" name="skuNo" />
+      </div>
+      <div class="form-group">
+        <label>Purchase Rate <span class="required">*</span></label>
+        <input type="number" step="0.001" class="form-control" [(ngModel)]="model.purchaseRate" name="purchaseRate" />
+      </div>
+      <div class="form-group">
+        <label>MRP <span class="required">*</span></label>
+        <input type="number" step="0.001" class="form-control" [(ngModel)]="model.mrp" name="mrp" />
+      </div>
+      <div class="form-group">
+        <label>Sales Rate <span class="required">*</span></label>
+        <input type="number" step="0.001" class="form-control" [(ngModel)]="model.salesRate" name="salesRate" />
+      </div>
+      <div class="form-group">
+        <label>Applicable On <span class="required">*</span></label>
+        <app-searchable-select [(ngModel)]="model.applicableOn" [options]="applicableOnOptions" valueField="value" labelField="text" placeholder="Choose..." name="applicableOn"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Opening Qty</label>
+        <input type="number" step="0.001" class="form-control" [(ngModel)]="model.openingStock" name="openingStock" />
+      </div>
+      <div class="form-group">
+        <label>Opening Date</label>
+        <input type="date" class="form-control" [(ngModel)]="model.exiparyDate" name="exiparyDate" />
+      </div>
+      <div class="form-group">
+        <label>Financial Posting Group</label>
+        <app-searchable-select [(ngModel)]="model.financialPostingGroupId" [options]="financialPostingGroups" valueField="financialPostingGroupId" labelField="financialPostingGroupName" placeholder="Choose..." name="financialPostingGroupId"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Attribute Category</label>
+        <app-searchable-select [(ngModel)]="model.attributeCategory" [options]="attributeCategories" valueField="attributeCategoryName" labelField="attributeCategoryName" placeholder="Choose..." name="attributeCategory" (ngModelChange)="onAttributeCategoryChange()"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Purchase Tolerance %</label>
+        <input type="number" step="0.001" class="form-control" [(ngModel)]="model.purchaseTolerancePercent" name="purchaseTolerancePercent" />
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!--  OPTIONS                                    -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="section-title">Options</div>
+    <div class="checkbox-grid">
+      <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.isSecondUnitEnable" name="isSecondUnitEnable" /> IsSecondUnitEnable</label>
+      <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.autoAssembly" name="autoAssembly" /> AutoAssembly</label>
+      <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.autoConsumption" name="autoConsumption" [disabled]="!model.autoAssembly" /> AutoConsumption</label>
+      <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.nonInventory" name="nonInventory" /> NonInventory</label>
+      <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.isEcommerce" name="isEcommerce" /> Enable Ecommerce</label>
+      <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.isVariant" name="isVariant" (ngModelChange)="onVariantCheckBoxChange()" /> IsVariant</label>
+      <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.isPackage" name="isPackage" (ngModelChange)="onPackageCheckBoxChange()" /> IsPackage</label>
+      <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.isAddOn" name="isAddOn" (ngModelChange)="onAddOnCheckBoxChange()" /> IsAddOn</label>
+      <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.takeCustomerInfo" name="takeCustomerInfo" /> TakeCustomerInfo</label>
+      <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.isPriceInclusiveTax" name="isPriceInclusiveTax" /> IsPriceInclusiveTax</label>
+      <label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.isMembershipDiscount" name="isMembershipDiscount" /> IsMembershipDiscount</label>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!--  DESCRIPTION (rich text)                    -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="section-title">Description</div>
+    <div class="rich-editor-wrapper">
+      <div class="editor-toolbar">
+        <button type="button" (click)="execCmd('bold')"><b>B</b></button>
+        <button type="button" (click)="execCmd('italic')"><i>I</i></button>
+        <button type="button" (click)="execCmd('underline')"><u>U</u></button>
+        <button type="button" (click)="execCmd('strikeThrough')"><s>S</s></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" (click)="execCmd('justifyLeft')"><i class="bi bi-text-left"></i></button>
+        <button type="button" (click)="execCmd('justifyCenter')"><i class="bi bi-text-center"></i></button>
+        <button type="button" (click)="execCmd('justifyRight')"><i class="bi bi-text-right"></i></button>
+        <button type="button" (click)="execCmd('justifyFull')"><i class="bi bi-justify"></i></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" (click)="execCmd('insertUnorderedList')"><i class="bi bi-list-ul"></i></button>
+        <button type="button" (click)="execCmd('insertOrderedList')"><i class="bi bi-list-ol"></i></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" (click)="execCmd('indent')"><i class="bi bi-text-indent-left"></i></button>
+        <button type="button" (click)="execCmd('outdent')"><i class="bi bi-text-indent-right"></i></button>
+      </div>
+      <div #richEditor class="rich-editor-content" contenteditable="true" (input)="onEditorInput($event)"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!--  PRODUCT IMAGE                              -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="section-title">Product Image</div>
+    <div class="form-grid cols-3">
+      <div class="form-group">
+        <div class="image-preview">
+          <img [src]="model.image || '/img/noimage.png'" width="60" height="60" />
+        </div>
+        <input type="file" accept="image/*" (change)="onImageChange($event)" />
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!--  BARCODE SECTION                            -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="section-title collapsible" (click)="showBarcodeSection = !showBarcodeSection">
+      <i class="bi" [class.bi-chevron-right]="!showBarcodeSection" [class.bi-chevron-down]="showBarcodeSection"></i>
+      Barcode Details
+    </div>
+    <div class="form-grid cols-3" *ngIf="showBarcodeSection">
+      <div class="form-group"><label>Barcode No</label><input type="text" class="form-control" [(ngModel)]="barcode.barcodeNo" name="barcodeNo" /></div>
+      <div class="form-group"><label>Lot No</label><input type="text" class="form-control" [(ngModel)]="barcode.lotNo" name="lotNo" /></div>
+      <div class="form-group"><label>Serial No</label><input type="text" class="form-control" [(ngModel)]="barcode.serialNo" name="serialNo" /></div>
+      <div class="form-group"><label>Expiry Date</label><input type="date" class="form-control" [(ngModel)]="barcode.expiryDate" name="barcodeExpiryDate" /></div>
+      <div class="form-group"><label>Unit Price</label><input type="number" step="0.001" class="form-control" [(ngModel)]="barcode.unitPrice" name="barcodeUnitPrice" /></div>
+      <div class="form-group"><label>MRP</label><input type="number" step="0.001" class="form-control" [(ngModel)]="barcode.mrp" name="barcodeMrp" /></div>
+      <div class="form-group"><label>Unit of Measure Code</label><input type="text" class="form-control" [(ngModel)]="barcode.unitOfMeasureCode" name="unitOfMeasureCode" disabled /></div>
+      <div class="form-group"><label>Discount</label><input type="number" step="0.001" class="form-control" [(ngModel)]="barcode.discount" name="barcodeDiscount" /></div>
+      <div class="form-group"><label>Mfg Date</label><input type="date" class="form-control" [(ngModel)]="barcode.mfgDate" name="barcodeMfgDate" /></div>
+      <div class="form-group"><label>Purchase Price</label><input type="number" step="0.001" class="form-control" [(ngModel)]="barcode.purchasePrice" name="barcodePurchasePrice" /></div>
+      <div class="form-group"><label>Gate Entry No</label><input type="text" class="form-control" [(ngModel)]="barcode.gateEntryNo" name="barcodeGateEntryNo" /></div>
+      <div class="form-group"><label>Average Cost</label><input type="number" step="0.001" class="form-control" [(ngModel)]="barcode.avgCost" name="barcodeAvgCost" /></div>
+      <div class="form-group"><label>Purchase Order No</label><input type="text" class="form-control" [(ngModel)]="barcode.purchaseOrderNo" name="barcodePurchaseOrderNo" /></div>
+      <div class="form-group"><label>Vendor No</label><input type="text" class="form-control" [(ngModel)]="barcode.vendorNo" name="barcodeVendorNo" /></div>
+      <div class="form-group"><label>Commission Amount</label><input type="number" step="0.001" class="form-control" [(ngModel)]="barcode.commissionAmount" name="barcodeCommissionAmount" /></div>
+      <div class="form-group"><label>Commission %</label><input type="number" step="0.001" class="form-control" [(ngModel)]="barcode.commissionPer" name="barcodeCommissionPer" /></div>
+      <div class="form-group"><label>Purchase Type</label><input type="number" class="form-control" [(ngModel)]="barcode.purchaseType" name="barcodePurchaseType" /></div>
+      <div class="form-group"><label>Consignment Inv Posting Group</label><input type="text" class="form-control" [(ngModel)]="barcode.consignmentInvPostingGroup" name="barcodeConsignment" /></div>
+      <div class="form-group"><label>Variant Code</label><input type="text" class="form-control" [(ngModel)]="barcode.variantCode" name="barcodeVariantCode" /></div>
+      <div class="form-group"><label>SKU No</label><input type="text" class="form-control" [value]="model.skuNo" disabled /></div>
+      <div class="form-group"><label>Description</label><input type="text" class="form-control" [value]="model.productName" disabled /></div>
+      <div class="form-group"><label>Quantity</label><input type="number" step="0.001" class="form-control" [(ngModel)]="barcode.quantity" name="barcodeQuantity" /></div>
+      <div class="form-group"><label>Purchase Quantity</label><input type="number" step="0.001" class="form-control" [(ngModel)]="barcode.purchaseQuantity" name="barcodePurchaseQuantity" /></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!--  ACTION BUTTONS — Save / Cancel / More      -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="form-actions">
+      <div class="more-dropdown" (clickOutside)="showMoreMenu = false">
+        <button type="button" class="btn-more" (click)="showMoreMenu = !showMoreMenu">
+          More <i class="bi bi-caret-down-fill"></i>
+        </button>
+        <ul class="more-menu" *ngIf="showMoreMenu">
+          <li (click)="openAttributesModal()"><i class="bi bi-tags"></i> Attributes</li>
+          <li (click)="openVariantDetailsModal()"><i class="bi bi-plus-circle"></i> Add Details</li>
+        </ul>
+      </div>
+      <a class="btn-cancel" routerLink="/app/product">Cancel</a>
+      <button type="submit" class="btn-save" [disabled]="isSaving">
+        <i class="bi" [class.bi-check-lg]="!isSaving" [class.bi-arrow-repeat]="isSaving" [class.spin]="isSaving"></i>
+        {{ isSaving ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  VARIANT / ADDON / PACKAGE DETAILS MODAL          -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-backdrop-overlay" *ngIf="showVariantModal" (click)="closeVariantModal()">
+  <div class="modal-dialog full-width" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>Details for: {{ model.productName }}</h5>
+      <button class="modal-close" (click)="closeVariantModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="table-responsive">
+        <table class="detail-table">
+          <thead>
+            <tr>
+              <th style="width:5%">#</th>
+              <th style="width:25%">SKU</th>
+              <th style="width:25%">Description</th>
+              <th style="width:10%">Price</th>
+              <th *ngIf="!model.isVariant" style="width:10%">Quantity</th>
+              <th *ngIf="!model.isVariant" style="width:10%">Special Price</th>
+              <th *ngIf="!model.isVariant" style="width:5%">FOC</th>
+              <th style="width:5%">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of variantDetails; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>
+                <app-searchable-select [(ngModel)]="row.relatedProductId" [options]="filteredProducts" valueField="productId" labelField="productName" placeholder="Select product" [name]="'vProd' + i" (ngModelChange)="onVariantProductChange($event, i)"></app-searchable-select>
+              </td>
+              <td><input type="text" class="form-control" [(ngModel)]="row.description" [name]="'vDesc' + i" /></td>
+              <td><input type="number" class="form-control" [(ngModel)]="row.price" [name]="'vPrice' + i" min="0" /></td>
+              <td *ngIf="!model.isVariant"><input type="number" class="form-control" [(ngModel)]="row.qty" [name]="'vQty' + i" min="1" /></td>
+              <td *ngIf="!model.isVariant"><input type="number" class="form-control" [(ngModel)]="row.specialPrice" [name]="'vSp' + i" min="0" /></td>
+              <td *ngIf="!model.isVariant" class="text-center"><input type="checkbox" [(ngModel)]="row.foc" [name]="'vFoc' + i" /></td>
+              <td class="text-center"><button type="button" class="btn-icon delete" (click)="removeVariantRow(i)"><i class="bi bi-trash3"></i></button></td>
+            </tr>
+            <tr *ngIf="variantDetails.length === 0"><td [attr.colspan]="model.isVariant ? 5 : 8" class="text-center text-muted">No details added</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="d-flex gap-8">
+        <button type="button" class="btn-cancel" (click)="closeVariantModal()">Okay</button>
+        <button type="button" class="btn-save" (click)="addVariantRow()"><i class="bi bi-plus"></i> Add Row</button>
+      </div>
+      <div class="totals">
+        <strong>Total Price:</strong> {{ totalPrice | number:'1.2-2' }}
+        <span *ngIf="!model.isVariant">&nbsp;|&nbsp;<strong>Total Special Price:</strong> {{ totalSpecialPrice | number:'1.2-2' }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--  ATTRIBUTES (Customer Info) MODAL                 -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="modal-backdrop-overlay" *ngIf="showAttributesModal" (click)="closeAttributesModal()">
+  <div class="modal-dialog full-width" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>Attributes for: {{ model.productName }}</h5>
+      <button class="modal-close" (click)="closeAttributesModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="table-responsive">
+        <table class="detail-table">
+          <thead>
+            <tr>
+              <th style="width:5%">#</th>
+              <th style="width:30%">Attribute</th>
+              <th style="width:35%">Value</th>
+              <th style="width:10%">Sequence No</th>
+              <th style="width:5%">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of attributeDetails; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>
+                <app-searchable-select [(ngModel)]="row.relatedProductId" [options]="allAttributes" valueField="attributeID" labelField="attributeName" placeholder="Select Attribute" [name]="'aAttr' + i" (ngModelChange)="onAttributeChange($event, i)"></app-searchable-select>
+              </td>
+              <td>
+                <input *ngIf="row.attributeType === 'Text' || !row.attributeType" type="text" class="form-control" [(ngModel)]="row.description" [name]="'aVal' + i" />
+                <input *ngIf="row.attributeType === 'Number'" type="number" class="form-control" [(ngModel)]="row.description" [name]="'aVal' + i" />
+                <input *ngIf="row.attributeType === 'Date'" type="date" class="form-control" [(ngModel)]="row.dateValue" [name]="'aVal' + i" />
+                <app-searchable-select *ngIf="row.attributeType === 'Dropdown'"
+                  [(ngModel)]="row.description"
+                  [options]="row.attributeValuesList"
+                  valueField="value"
+                  labelField="value"
+                  placeholder="Select Value"
+                  [name]="'aVal' + i">
+                </app-searchable-select>
+                <div *ngIf="row.attributeType === 'Boolean'" class="radio-group">
+                  <label><input type="radio" [name]="'aBool' + i" value="Yes" [(ngModel)]="row.description" /> Yes</label>
+                  <label><input type="radio" [name]="'aBool' + i" value="No" [(ngModel)]="row.description" /> No</label>
+                </div>
+              </td>
+              <td><input type="number" class="form-control" [(ngModel)]="row.sequenceNo" [name]="'aSeq' + i" min="0" /></td>
+              <td class="text-center"><button type="button" class="btn-icon delete" (click)="removeAttributeRow(i)"><i class="bi bi-trash3"></i></button></td>
+            </tr>
+            <tr *ngIf="attributeDetails.length === 0"><td colspan="5" class="text-center text-muted">No attributes added</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" (click)="closeAttributesModal()">Okay</button>
+      <button type="button" class="btn-save" (click)="addAttributeRow()"><i class="bi bi-plus"></i> Add Row</button>
+    </div>
+  </div>
+</div>

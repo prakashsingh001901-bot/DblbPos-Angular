@@ -1,0 +1,79 @@
+<div class="ss-container" [class.ss-disabled]="disabled" [class.ss-open]="isOpen">
+  <!-- Trigger -->
+  <div class="ss-trigger" #trigger (click)="toggle()" [attr.tabindex]="disabled ? -1 : 0" (keydown.enter)="toggle()" (keydown.space)="toggle(); $event.preventDefault()">
+    <span class="ss-value" [class.ss-placeholder]="!selectedLabel">{{ selectedLabel || placeholder }}</span>
+    <span class="ss-clear" *ngIf="allowClear && selectedLabel && !disabled" (click)="clearSelection($event)" title="Clear">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
+    </span>
+    <span class="ss-arrow">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4.427 6.427a.75.75 0 0 1 1.06-.073L8 8.574l2.513-2.22a.75.75 0 1 1 .994 1.125l-3 2.65a.75.75 0 0 1-.994 0l-3-2.65a.75.75 0 0 1-.086-1.072z"/></svg>
+    </span>
+  </div>
+
+  <!-- Dropdown panel — hidden, portalled to body on open -->
+  <div class="ss-panel" [class.ss-grid-panel]="isGrid" #panel [ngStyle]="panelStyle" [class.ss-above]="openAbove" [class.ss-hidden]="!isOpen">
+    <!-- Search -->
+    <div class="ss-search-wrap" *ngIf="showSearch">
+      <i class="bi bi-search ss-search-icon"></i>
+      <input
+        #searchInput
+        type="text"
+        class="ss-search"
+        [(ngModel)]="searchText"
+        placeholder="Search..."
+        (keydown)="onKeyDown($event)"
+        autocomplete="off"
+        spellcheck="false" />
+    </div>
+
+    <!-- ══ GRID MODE — multi-column table (matches Blazor RadzenDropDownDataGrid) ══ -->
+    <ng-container *ngIf="isGrid; else simpleList">
+      <div class="ss-grid-wrap" [style.maxHeight.px]="dynamicMaxHeight">
+        <table class="ss-grid-table">
+          <thead>
+            <tr>
+              <th *ngFor="let col of columns" [style.width]="col.width || 'auto'">{{ col.header }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let opt of filteredOptions; let i = index; trackBy: trackByValue"
+                class="ss-grid-row"
+                [class.ss-selected]="isSelected(opt)"
+                [class.ss-highlighted]="i === highlightIndex"
+                (click)="selectOption(opt); $event.stopPropagation()"
+                (mouseenter)="highlightIndex = i">
+              <td *ngFor="let col of columns" [style.width]="col.width || 'auto'">{{ getCellValue(opt, col) }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Empty state -->
+        <div class="ss-empty" *ngIf="filteredOptions.length === 0">
+          <span>No results found</span>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ══ SIMPLE MODE — original single-column list ══ -->
+    <ng-template #simpleList>
+      <div class="ss-options" [style.maxHeight.px]="dynamicMaxHeight">
+        <div
+          *ngFor="let opt of filteredOptions; let i = index; trackBy: trackByValue"
+          class="ss-option"
+          [class.ss-selected]="isSelected(opt)"
+          [class.ss-highlighted]="i === highlightIndex"
+          (click)="selectOption(opt); $event.stopPropagation()"
+          (mouseenter)="highlightIndex = i">
+          <span class="ss-option-label">{{ opt.label }}</span>
+          <span class="ss-option-sub" *ngIf="opt.sublabel">{{ opt.sublabel }}</span>
+          <i class="bi bi-check2 ss-check" *ngIf="isSelected(opt)"></i>
+        </div>
+
+        <!-- Empty state -->
+        <div class="ss-empty" *ngIf="filteredOptions.length === 0">
+          <span>No results found</span>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</div>

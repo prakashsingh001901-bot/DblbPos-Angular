@@ -1,0 +1,160 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Process Attribute Mapping</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Process Attribute Mapping</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="grid-card" *ngIf="isLoading">
+  <div class="grid-loading">
+    <div class="grid-loading-spinner"></div>
+    <p>Loading...</p>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="grid-card" *ngIf="!isLoading && canShow">
+  <div class="card-body-inner">
+    <!-- Dropdowns Row -->
+    <div class="form-row">
+      <div class="form-group" [class.half]="!isWarehouseExempt" [class.full]="isWarehouseExempt">
+        <label>Process List</label>
+        <app-searchable-select
+          [options]="processes"
+          valueField="processName"
+          labelField="processName"
+          [columns]="processColumns"
+          placeholder="Choose..."
+          [allowClear]="true"
+          [(ngModel)]="selectedProcess"
+          (selectionChange)="onProcessChange($event)">
+        </app-searchable-select>
+      </div>
+      <div class="form-group half" *ngIf="!isWarehouseExempt">
+        <label>Warehouse List</label>
+        <app-searchable-select
+          [options]="warehouses"
+          valueField="warehouseId"
+          labelField="name"
+          [columns]="warehouseColumns"
+          placeholder="Choose..."
+          [allowClear]="true"
+          [(ngModel)]="selectedWarehouseId"
+          (selectionChange)="onWarehouseChange($event)">
+        </app-searchable-select>
+      </div>
+    </div>
+
+    <!-- Processing overlay -->
+    <div class="processing-overlay" *ngIf="isProcessing && showPanels">
+      <div class="grid-loading-spinner"></div>
+    </div>
+
+    <!-- Dual Panel -->
+    <div class="dual-panel-section" *ngIf="showPanels">
+      <div class="dual-panel">
+        <!-- Left Panel: All Attributes -->
+        <div class="attr-panel left-panel">
+          <div class="panel-header">
+            <h6><i class="bi bi-collection"></i> All Attributes</h6>
+            <span class="badge-count">{{ filteredAllAttributes.length }}</span>
+          </div>
+          <input type="text" class="form-control search-input" placeholder="Search attributes..."
+                 [(ngModel)]="allAttributesSearch" />
+          <div class="attr-list-box">
+            <div class="attr-list-item" *ngFor="let item of filteredAllAttributes">
+              <div class="attr-info">
+                <span class="attr-name">{{ item.attributeName }}</span>
+                <span class="print-area-badge secondary">{{ item.printArea }}</span>
+              </div>
+              <button class="btn-action add" (click)="addAttribute(item)" [disabled]="isProcessing || !canAdd"
+                      title="Add to selected">
+                <i class="bi bi-plus-lg"></i> Add
+              </button>
+            </div>
+            <div class="list-empty" *ngIf="filteredAllAttributes.length === 0">
+              <i class="bi bi-inbox"></i>
+              <p>No attributes available</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Selected Attributes -->
+        <div class="attr-panel right-panel">
+          <div class="panel-header">
+            <h6><i class="bi bi-check2-square"></i> Selected Attributes</h6>
+            <span class="badge-count">{{ selectedAttributes.length }}</span>
+          </div>
+          <input type="text" class="form-control search-input" placeholder="Search selected..."
+                 [(ngModel)]="selectedAttributesSearch" />
+          <div class="attr-list-box">
+            <!-- Header Row -->
+            <div class="attr-table-header">
+              <div class="col-name">Attribute Name</div>
+              <div class="col-print-area">Print Area</div>
+              <div class="col-seq">Seq No.</div>
+              <div class="col-printable">Printable</div>
+              <div class="col-toggle">Toggle</div>
+              <div class="col-action">Action</div>
+            </div>
+
+            <!-- Data Rows -->
+            <div class="attr-table-row" *ngFor="let item of filteredSelectedAttributes">
+              <div class="col-name">
+                <span class="attr-name-text">{{ item.attributeName }}</span>
+              </div>
+              <div class="col-print-area">
+                <span class="print-area-badge info">{{ item.printArea }}</span>
+              </div>
+              <div class="col-seq">
+                <input type="number" class="form-control form-control-sm seq-input"
+                       [(ngModel)]="item.sequenceNo" min="1" [disabled]="!canEdit" />
+              </div>
+              <div class="col-printable">
+                <span class="printable-status" [class.yes]="item.isPrintable" [class.no]="!item.isPrintable">
+                  {{ item.isPrintable ? 'Yes' : 'No' }}
+                </span>
+              </div>
+              <div class="col-toggle">
+                <button class="btn-action toggle" [class.active]="item.isPrintable"
+                        (click)="changePrintable(item)" [disabled]="isProcessing || !canEdit"
+                        title="Toggle printable">
+                  <i class="bi bi-arrow-repeat"></i> Change
+                </button>
+              </div>
+              <div class="col-action">
+                <button class="btn-action remove" (click)="removeAttribute(item)"
+                        [disabled]="isProcessing || !canDelete" title="Remove">
+                  <i class="bi bi-trash3"></i> Remove
+                </button>
+              </div>
+            </div>
+
+            <div class="list-empty" *ngIf="filteredSelectedAttributes.length === 0">
+              <i class="bi bi-clipboard-x"></i>
+              <p>No attributes selected</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer: Update Sequence Numbers -->
+      <div class="update-footer" *ngIf="selectedAttributes.length > 0">
+        <button class="btn-save" (click)="updateSequenceNumbers()" [disabled]="isProcessing || !canEdit">
+          <span *ngIf="!isProcessing"><i class="bi bi-arrow-clockwise"></i> Update Sequence Numbers</span>
+          <span *ngIf="isProcessing"><i class="bi bi-arrow-repeat spin"></i> Updating...</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Prompt to select -->
+    <div class="select-prompt" *ngIf="!showPanels && !isProcessing">
+      <i class="bi bi-hand-index-thumb"></i>
+      <p>Please select a <strong>Process</strong> and <strong>Warehouse</strong> to manage attribute mappings.</p>
+    </div>
+  </div>
+</div>

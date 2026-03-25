@@ -1,0 +1,24 @@
+@import 'design-tokens';
+
+.page-wrapper { padding-top: 68px; }
+
+.page-header {
+  background: linear-gradient(135deg, $text-primary, $text-primary-hover); padding: 56px $space-6;
+  text-align: center; color: $text-on-dark;
+  h1 { font-size: 32px; font-weight: 800; margin: 0 0 $space-2 + 2; }
+}
+.breadcrumbs {
+  font-size: $font-size-body; color: rgba($text-on-dark, 0.6);
+  a { color: $accent; text-decoration: none; &:hover { text-decoration: underline; } }
+  span { margin: 0 $space-1 + 2; }
+}
+.section-container { max-width: 900px; margin: 0 auto; padding: 0 $space-6; }
+.loading-state { display: flex; justify-content: center; align-items: center; min-height: 300px; }
+.spinner { width: 36px; height: 36px; border: 3px solid $border-default; border-top-color: $accent; border-radius: 50%; animation: spin 0.7s linear infinite; }
+.content-section { padding: 64px 0; }
+.cms-content { font-size: 15px; color: $text-muted; line-height: 1.85; }
+.empty-state {
+  text-align: center; padding: 80px $space-6; color: $text-muted;
+  i { font-size: 48px; color: $accent; opacity: 0.3; display: block; margin-bottom: $space-4; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }

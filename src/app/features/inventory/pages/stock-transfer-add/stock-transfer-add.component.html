@@ -1,0 +1,278 @@
+<!-- Stock Transfer Add — matches Blazor StockTransferAdd.razor -->
+<div class="content" *ngIf="!isLoadingPage; else loadingTpl">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h4>Add Stock Transfer</h4>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/app/stock-transfer">Stock Transfer</a></li>
+        <li class="breadcrumb-item active">Add</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <!-- ═══ Header Fields ═══ -->
+    <div class="row">
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Transfer No</label>
+          <input type="text" class="form-control" [value]="master.stockTransferNo" readonly />
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>From Warehouse <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="warehouseOptions"
+            [(ngModel)]="master.warehouseIdFrom"
+            (ngModelChange)="onWarehouseFromChange()"
+            placeholder="Select From Warehouse">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>To Warehouse <span class="text-danger">*</span></label>
+          <app-searchable-select
+            [options]="warehouseOptions"
+            [(ngModel)]="master.warehouseIdTo"
+            (ngModelChange)="onWarehouseToChange()"
+            placeholder="Select To Warehouse">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" class="form-control" [(ngModel)]="master.date" (change)="onDateChange()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Master Bins (if both advanced) ── -->
+    <div class="row" *ngIf="master.isAdvanceWarehouseFrom || master.isAdvanceWarehouseTo">
+      <div class="col-lg-3 col-sm-6 col-12" *ngIf="master.isAdvanceWarehouseFrom">
+        <div class="form-group">
+          <label>From Bin</label>
+          <app-searchable-select
+            [options]="fromBinOptions"
+            [(ngModel)]="master.fromBinId"
+            (ngModelChange)="onMasterFromBinChange()"
+            placeholder="Select From Bin">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="col-lg-3 col-sm-6 col-12" *ngIf="master.isAdvanceWarehouseTo">
+        <div class="form-group">
+          <label>To Bin</label>
+          <app-searchable-select
+            [options]="toBinOptions"
+            [(ngModel)]="master.toBinId"
+            placeholder="Select To Bin">
+          </app-searchable-select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Product Lines ═══ -->
+    <div class="section-divider"></div>
+    <div class="row">
+      <div class="col-12">
+        <div class="table-responsive">
+          <table class="table line-items-table">
+            <thead>
+              <tr class="text-center">
+                <th class="text-start" style="width:40px">#</th>
+                <th class="text-start" style="min-width:180px">Product</th>
+                <th style="min-width:160px">Barcode</th>
+                <th *ngIf="master.isAdvanceWarehouseFrom" style="min-width:120px">From Bin</th>
+                <th style="width:80px">Avl Qty</th>
+                <th style="width:80px">Qty</th>
+                <th style="min-width:120px">Unit</th>
+                <th style="min-width:120px">Tax</th>
+                <th style="width:90px">Rate</th>
+                <th style="width:100px">Tax Amt</th>
+                <th style="width:110px">Total</th>
+                <th style="width:50px"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let line of lineItems; let i = index" class="text-center">
+                <td class="text-start text-muted">{{ i + 1 }}</td>
+                <td class="text-start">
+                  <app-searchable-select
+                    [options]="products"
+                    valueField="productId"
+                    labelField="productName"
+                    [columns]="productColumns"
+                    [(ngModel)]="line.productId"
+                    (ngModelChange)="onProductChange(line)"
+                    placeholder="Search product...">
+                  </app-searchable-select>
+                </td>
+                <td>
+                  <app-searchable-select
+                    [options]="getBarcodeOptions(line.id)"
+                    [columns]="lineBarcodeColumns"
+                    [(ngModel)]="line.barcodeEntryNo"
+                    (ngModelChange)="onBarcodeChange(line)"
+                    placeholder="Select barcode">
+                  </app-searchable-select>
+                </td>
+                <td *ngIf="master.isAdvanceWarehouseFrom">
+                  <app-searchable-select
+                    [options]="fromBinOptions"
+                    [(ngModel)]="line.fromBinId"
+                    (ngModelChange)="onFromBinChange(line)"
+                    placeholder="Select bin">
+                  </app-searchable-select>
+                </td>
+                <td class="text-end text-muted">{{ line.availableQty }}</td>
+                <td><input type="number" class="form-control form-control-sm text-center" [(ngModel)]="line.qty" (ngModelChange)="onQtyChange(line)" min="0" step="1" /></td>
+                <td>
+                  <app-searchable-select
+                    [options]="getUnitOptions(line.id)"
+                    [(ngModel)]="line.unitId"
+                    (ngModelChange)="onUnitChange(line)"
+                    placeholder="Unit">
+                  </app-searchable-select>
+                </td>
+                <td>
+                  <app-searchable-select
+                    [options]="taxOptions"
+                    [(ngModel)]="line.taxId"
+                    (ngModelChange)="onTaxChange(line)"
+                    placeholder="Tax">
+                  </app-searchable-select>
+                </td>
+                <td><input type="number" class="form-control form-control-sm text-end" [(ngModel)]="line.rate" (ngModelChange)="onRateChange(line)" min="0" step="0.01" /></td>
+                <td class="text-end">{{ line.taxAmount | number:'1.2-2' }}</td>
+                <td class="text-end fw-semibold">{{ line.amount | number:'1.2-2' }}</td>
+                <td>
+                  <button *ngIf="lineItems.length > 1" type="button" class="btn btn-sm btn-link text-danger p-0" title="Remove" (click)="removeLine(i)">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">
+                  <a class="text-primary" style="cursor:pointer" (click)="addEmptyLine()"><i class="bi bi-plus"></i>&nbsp;Add</a>
+                </td>
+                <td [attr.colspan]="master.isAdvanceWarehouseFrom ? 10 : 9"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Totals & Remarks ═══ -->
+    <div class="section-divider"></div>
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="form-group">
+          <label>Remarks / Narration</label>
+          <textarea class="form-control" [(ngModel)]="master.narration" rows="3"
+                    placeholder="Enter remarks..."></textarea>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="total-order">
+          <ul>
+            <li>
+              <h4>Taxable Total</h4>
+              <h5>{{ master.total | number:'1.2-2' }}</h5>
+            </li>
+            <li>
+              <h4>
+                Tax Amount
+                <span *ngIf="master.isAdvanceTax" class="show-details-link" (click)="toggleTaxDetails()">(Show Details)</span>
+              </h4>
+              <h5>{{ master.totalTax | number:'1.2-2' }}</h5>
+            </li>
+
+            <!-- Advance Tax Details — matches Blazor @if(showDetails) -->
+            <li *ngIf="showTaxDetails" style="display: block; padding: 0;">
+              <div class="tax-details-panel">
+                <div class="tax-details-header">
+                  <p style="font-size: 12px; color: #666;">Note: Amount is shown by Grouping Component Type</p>
+                  <button class="close-btn" (click)="closeTaxDetails()">✕ Close</button>
+                </div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Account Name</th>
+                      <th>Tax Component</th>
+                      <th>Tax Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngIf="advanceTaxLedgersSummed.length > 0">
+                      <tr *ngFor="let atl of advanceTaxLedgersSummed">
+                        <td>{{ atl.ledgerName || '' }}</td>
+                        <td>{{ atl.taxType }} - {{ atl.taxComponent }}</td>
+                        <td>{{ atl.taxAmount | number:'1.2-2' }}</td>
+                      </tr>
+                      <!-- Advance Tax Round Off — matches Blazor roundOffAmount row -->
+                      <tr *ngIf="advanceTaxRoundOff !== 0" class="advance-tax-footer">
+                        <td colspan="2" style="text-align: right; font-weight: bold;">
+                          Total<br/>Round Off<br/>Final
+                        </td>
+                        <td>
+                          {{ advanceTaxTotal | number:'1.2-2' }}<br/>
+                          {{ advanceTaxRoundOff | number:'1.2-2' }}<br/>
+                          {{ advanceTaxTotal + advanceTaxRoundOff | number:'1.2-2' }}
+                        </td>
+                      </tr>
+                      <tr *ngIf="advanceTaxRoundOff === 0" class="advance-tax-footer">
+                        <td colspan="2" style="text-align: right; font-weight: bold;">Total</td>
+                        <td>{{ advanceTaxTotal | number:'1.2-2' }}</td>
+                      </tr>
+                    </ng-container>
+                    <tr *ngIf="advanceTaxLedgersSummed.length === 0">
+                      <td colspan="3" style="text-align: center; color: #999;">No advance tax data available</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+
+            <li>
+              <h4>Round Off</h4>
+              <h5>{{ master.roundOff | number:'1.2-2' }}</h5>
+            </li>
+            <li class="grand-total">
+              <h4>Grand Total</h4>
+              <h5>{{ currencySymbol }} {{ master.grandTotal | number:'1.2-2' }}</h5>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Description ═══ -->
+    <div class="section-divider"></div>
+
+    <!-- ═══ Action Buttons ═══ -->
+    <div class="form-actions">
+      <button type="button" class="btn btn-cancel" routerLink="/app/stock-transfer">Cancel</button>
+      <button type="button" class="btn btn-draft" (click)="save('Draft')" [disabled]="isProcessing">
+        <span *ngIf="isProcessing" class="spinner-border spinner-border-sm me-1"></span>
+        <i class="bi bi-file-earmark"></i> Draft
+      </button>
+      <button type="button" class="btn btn-submit" (click)="save('Completed')" [disabled]="isProcessing">
+        <span *ngIf="isProcessing" class="spinner-border spinner-border-sm me-1"></span>
+        <span *ngIf="!isProcessing"><i class="bi bi-check-lg"></i></span> Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="d-flex justify-content-center align-items-center" style="min-height: 400px;">
+    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+  </div>
+</ng-template>

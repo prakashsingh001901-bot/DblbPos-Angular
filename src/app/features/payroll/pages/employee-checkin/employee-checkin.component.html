@@ -1,0 +1,89 @@
+<!-- ═══════════════════════════════════════════════════════════
+     Employee Check In / Out — Card-based form
+     Matches Blazor: EmployeeCheckInPage.razor
+     ═══════════════════════════════════════════════════════════ -->
+
+<div class="checkin-wrapper">
+  <!-- Loading state -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <div class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Loading...</p>
+    </div>
+  </div>
+
+  <div class="checkin-card" *ngIf="!isLoading">
+    <!-- Card header -->
+    <div class="card-header-section">
+      <i class="bi bi-clock"></i>
+      <h4>Employee Check In / Out</h4>
+    </div>
+
+    <!-- Card body -->
+    <div class="card-body-section">
+      <div class="form-row">
+        <div class="form-field full-width">
+          <label>Date</label>
+          <input type="text" class="field-input text-center" [value]="todayDate" readonly />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field full-width">
+          <label>Employee Name</label>
+          <input type="text" class="field-input text-center"
+                 [value]="employee?.employeeName || ''"
+                 readonly
+                 placeholder="Employee not found" />
+        </div>
+      </div>
+
+      <div class="form-row two-cols">
+        <div class="form-field">
+          <label>First Check In Time</label>
+          <input type="text" class="field-input text-center"
+                 [value]="firstCheckIn"
+                 readonly
+                 placeholder="--:--" />
+        </div>
+        <div class="form-field">
+          <label>Last Check Out</label>
+          <input type="text" class="field-input text-center"
+                 [value]="lastCheckOut"
+                 readonly
+                 placeholder="--:--" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field full-width">
+          <label>Duration</label>
+          <input type="text" class="field-input text-center"
+                 [value]="duration"
+                 readonly
+                 placeholder="0 hr 0 min 0 sec" />
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="action-row">
+        <button class="btn-checkin" (click)="checkIn()" [disabled]="isProcessing">
+          <i class="bi bi-box-arrow-in-right"></i>
+          <span *ngIf="!isProcessing">Check In</span>
+          <span *ngIf="isProcessing">Processing...</span>
+        </button>
+        <button class="btn-checkout" (click)="checkOut()" [disabled]="isProcessing">
+          <i class="bi bi-box-arrow-right"></i>
+          <span *ngIf="!isProcessing">Check Out</span>
+          <span *ngIf="isProcessing">Processing...</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Card footer -->
+    <div class="card-footer-section">
+      <i class="bi bi-info-circle"></i>
+      Your attendance is recorded in real-time.
+    </div>
+  </div>
+</div>

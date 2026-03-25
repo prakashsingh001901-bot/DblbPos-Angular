@@ -1,0 +1,81 @@
+<!-- Shared Attribute Accordion — matches Blazor Header/Footer Attribute sections -->
+<div *ngIf="attributes.length > 0" class="row">
+  <div class="col-lg-12">
+    <div class="accordion" [id]="accordionId">
+      <div class="accordion-item">
+        <h2 class="accordion-header" [id]="accordionId + 'Heading'">
+          <button class="accordion-button" [class.collapsed]="!startExpanded" type="button"
+                  data-bs-toggle="collapse"
+                  [attr.data-bs-target]="'#' + accordionId + 'Collapse'"
+                  [attr.aria-expanded]="startExpanded"
+                  [attr.aria-controls]="accordionId + 'Collapse'">
+            {{ title }}
+          </button>
+        </h2>
+        <div [id]="accordionId + 'Collapse'" class="accordion-collapse collapse" [class.show]="startExpanded"
+             [attr.aria-labelledby]="accordionId + 'Heading'">
+          <div class="accordion-body">
+            <div class="row">
+              <div *ngFor="let attr of attributes" class="col-md-6">
+                <div class="form-group">
+                  <label>
+                    {{ attr.attributeName }}
+                    <span *ngIf="attr.isMandatory" class="text-danger">*</span>
+                  </label>
+                  <ng-container [ngSwitch]="attr.attributeType">
+                    <!-- Dropdown -->
+                    <app-searchable-select *ngSwitchCase="'Dropdown'"
+                      [(ngModel)]="attr.defaultValue"
+                      [options]="attrValues(attr)"
+                      valueField="value"
+                      labelField="value"
+                      placeholder="Select Value"
+                      [name]="namePrefix + attrKey(attr)"
+                      [disabled]="attr.isFixedValue">
+                    </app-searchable-select>
+                    <!-- Text -->
+                    <textarea *ngSwitchCase="'Text'" class="form-control"
+                              [(ngModel)]="attr.defaultValue"
+                              [name]="namePrefix + attrKey(attr)"
+                              [disabled]="attr.isFixedValue"
+                              [required]="attr.isMandatory" rows="3"></textarea>
+                    <!-- Number -->
+                    <input *ngSwitchCase="'Number'" type="number" class="form-control"
+                           [(ngModel)]="attr.defaultValue"
+                           [name]="namePrefix + attrKey(attr)"
+                           [disabled]="attr.isFixedValue"
+                           [required]="attr.isMandatory" />
+                    <!-- Date -->
+                    <input *ngSwitchCase="'Date'" type="date" class="form-control"
+                           [(ngModel)]="attr.defaultDateValue"
+                           (ngModelChange)="attr.defaultValue = $event"
+                           [name]="namePrefix + attrKey(attr)"
+                           [disabled]="attr.isFixedValue"
+                           [required]="attr.isMandatory" />
+                    <!-- Boolean -->
+                    <div *ngSwitchCase="'Boolean'" class="form-check">
+                      <label class="me-3">
+                        <input type="radio" [name]="namePrefix + attrKey(attr)" value="Yes"
+                               [(ngModel)]="attr.defaultValue" [disabled]="attr.isFixedValue" /> Yes
+                      </label>
+                      <label>
+                        <input type="radio" [name]="namePrefix + attrKey(attr)" value="No"
+                               [(ngModel)]="attr.defaultValue" [disabled]="attr.isFixedValue" /> No
+                      </label>
+                    </div>
+                    <!-- Default: text input -->
+                    <input *ngSwitchDefault type="text" class="form-control"
+                           [(ngModel)]="attr.defaultValue"
+                           [name]="namePrefix + attrKey(attr)"
+                           [disabled]="attr.isFixedValue"
+                           [required]="attr.isMandatory" />
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

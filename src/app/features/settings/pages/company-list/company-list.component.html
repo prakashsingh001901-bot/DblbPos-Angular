@@ -1,0 +1,732 @@
+<!-- ═══ Page Header ═══ -->
+<div class="page-header" *ngIf="!isShow">
+  <div class="page-header-left">
+    <h4>Company Settings</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">Company Settings</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ═══ Edit View Header ═══ -->
+<div class="page-header" *ngIf="isShow">
+  <div class="page-header-left">
+    <h4>Edit Company</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item"><a (click)="backToList()" style="cursor:pointer;">Company Settings</a></li>
+      <li class="breadcrumb-item active">Edit</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-cancel" (click)="backToList()"><i class="bi bi-arrow-left"></i> Back</button>
+  </div>
+</div>
+
+<!-- ═══ Tabbed Card ═══ -->
+<div class="grid-card" *ngIf="!isShow">
+
+  <!-- ── Tab Bar ── -->
+  <div class="tab-bar">
+    <button class="tab-btn" [class.active]="activeTab === 'company'" (click)="switchTab('company')">
+      <i class="bi bi-building"></i> Company
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'general'" (click)="switchTab('general')">
+      <i class="bi bi-sliders"></i> General
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'invoice'" (click)="switchTab('invoice')">
+      <i class="bi bi-receipt"></i> Invoice Setting
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'email'" (click)="switchTab('email')">
+      <i class="bi bi-send"></i> Email / Whats App
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'terms'" (click)="switchTab('terms')">
+      <i class="bi bi-card-text"></i> Terms Conditions
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'leave'" (click)="switchTab('leave')">
+      <i class="bi bi-calendar2-week"></i> Employee Leave Allocation
+    </button>
+  </div>
+
+  <!-- ── Tab 1: Company ── -->
+  <ng-container *ngIf="activeTab === 'company'">
+    <div class="tab-toolbar">
+      <button class="btn-add" (click)="openCopyCompany()"><i class="bi bi-plus-lg"></i> Add</button>
+    </div>
+    <div class="grid-wrapper">
+      <ag-grid-angular
+        [loading]="isLoading"
+        class="ag-theme-quartz"
+        style="width:100%;height:100%;"
+        [rowData]="rowData"
+        [columnDefs]="columnDefs"
+        [defaultColDef]="defaultColDef"
+        [gridOptions]="gridOptions"
+        (gridReady)="onGridReady($event)">
+      </ag-grid-angular>
+    </div>
+  </ng-container>
+
+  <!-- ── Tab 2: General ── -->
+  <ng-container *ngIf="activeTab === 'general'">
+    <app-general-settings></app-general-settings>
+  </ng-container>
+
+  <!-- ── Tab 3: Invoice Setting ── -->
+  <ng-container *ngIf="activeTab === 'invoice'">
+    <app-invoice-setting-list [embeddedMode]="true"></app-invoice-setting-list>
+  </ng-container>
+
+  <!-- ── Tab 4: Email / WhatsApp ── -->
+  <ng-container *ngIf="activeTab === 'email'">
+    <app-email-whatsapp-settings></app-email-whatsapp-settings>
+  </ng-container>
+
+  <!-- ── Tab 5: Terms Conditions ── -->
+  <ng-container *ngIf="activeTab === 'terms'">
+    <app-term-conditions></app-term-conditions>
+  </ng-container>
+
+  <!-- ── Tab 6: Employee Leave Allocation ── -->
+  <ng-container *ngIf="activeTab === 'leave'">
+    <app-employee-leave-allocation></app-employee-leave-allocation>
+  </ng-container>
+</div>
+
+<!-- ═══ Edit View (Company Tab) ═══ -->
+<ng-container *ngIf="isShow">
+  <div class="edit-scroll-wrapper">
+    <div class="edit-card-body">
+      <!-- Row 1: Company Name + Address -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Company Name <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.companyName" placeholder="Company Name" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Address <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="model.address" placeholder="Address" />
+        </div>
+      </div>
+
+      <!-- Row 2: Phone + Mobile -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Phone</label>
+          <input type="text" class="form-control" [(ngModel)]="model.phoneNo" placeholder="Phone" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Mobile</label>
+          <input type="text" class="form-control" [(ngModel)]="model.mobileNo" placeholder="Mobile" />
+        </div>
+      </div>
+
+      <!-- Row 3: Email + Website -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Email</label>
+          <input type="text" class="form-control" [(ngModel)]="model.email" placeholder="Email" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Website</label>
+          <input type="text" class="form-control" [(ngModel)]="model.website" placeholder="Website" />
+        </div>
+      </div>
+
+      <!-- Row 4: Default Customer (POS) + Default Warehouse -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Default Customer (POS)</label>
+          <app-searchable-select
+            [options]="listCustomer"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.ledgerId">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Default Warehouse</label>
+          <app-searchable-select
+            [options]="listWarehouse"
+            valueField="warehouseId"
+            labelField="name"
+            placeholder="Choose..."
+            [(ngModel)]="model.warehouseId">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Row 5: Currency + R Currency -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Currency <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="listCurrency"
+            valueField="currencyId"
+            labelField="currencyName"
+            placeholder="Choose..."
+            [(ngModel)]="model.currencyId">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>R Currency <span class="required">*</span></label>
+          <app-searchable-select
+            [options]="listCurrency"
+            valueField="currencyId"
+            labelField="currencyName"
+            placeholder="Choose..."
+            [(ngModel)]="model.rCurrencyId">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Row 6: No. Of Decimal + GST -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>No. Of Decimal Places</label>
+          <input type="number" class="form-control" [(ngModel)]="model.noofDecimal" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>GST</label>
+          <input type="text" class="form-control" [(ngModel)]="model.gst" placeholder="GST" />
+        </div>
+      </div>
+
+      <!-- Row 7: PAN + LUT -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>PAN No</label>
+          <input type="text" class="form-control" [(ngModel)]="model.pan" placeholder="PAN" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>LUT</label>
+          <input type="text" class="form-control" [(ngModel)]="model.lut" placeholder="LUT" />
+        </div>
+      </div>
+
+      <!-- Row 8: IEC + Terms & Condition -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>IEC</label>
+          <input type="text" class="form-control" [(ngModel)]="model.iec" placeholder="IEC" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Terms &amp; Condition</label>
+          <input type="text" class="form-control" [(ngModel)]="model.termsCondition" placeholder="Terms & Condition" />
+        </div>
+      </div>
+
+      <!-- Row 9: Is Round + Company Logo -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.isRound" />
+            Is Round
+          </label>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Company Logo</label>
+          <div class="logo-upload">
+            <img [src]="model.logo || '/img/noimage.png'" width="60" height="60" class="logo-preview" />
+            <input type="file" accept="image/*" (change)="onFileChange($event)" class="form-control" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 10: Date Format + Default Tax -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Date Format</label>
+          <app-searchable-select
+            [options]="dateFormats"
+            valueField="value"
+            labelField="label"
+            placeholder="Choose..."
+            [(ngModel)]="model.dateFormat">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Default Tax</label>
+          <app-searchable-select
+            [options]="listTax"
+            valueField="taxId"
+            labelField="taxName"
+            placeholder="Choose..."
+            [(ngModel)]="model.defaultTaxId">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Row 11: Default Cash Ledger + Purchase Account -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Default Cash Ledger</label>
+          <app-searchable-select
+            [options]="cashLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.defaultCashLedgerId">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Purchase Account</label>
+          <app-searchable-select
+            [options]="purchaseAccountLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.purchaseAccount">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Row 12: Sales Account + Duties Taxes -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Sales Account</label>
+          <app-searchable-select
+            [options]="salesAccountLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.salesAccount">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Duties Taxes</label>
+          <app-searchable-select
+            [options]="dutiesAndTaxesLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.dutiesTaxes">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Row 13: Advance Payment Account + Salary Account -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Advance Payment Account</label>
+          <app-searchable-select
+            [options]="advancePaymentLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.advancePaymentAccount">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Salary Account</label>
+          <app-searchable-select
+            [options]="salaryLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.salaryAccount">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Row 14: Tax Area + TDS Ledger -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Tax Area</label>
+          <app-searchable-select
+            [options]="listTaxAreaMaster"
+            valueField="id"
+            labelField="taxArea"
+            placeholder="Choose..."
+            [ngModel]="selectedTaxAreaId"
+            (selectionChange)="onTaxAreaChange($event)">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>TDS Ledger</label>
+          <app-searchable-select
+            [options]="dutiesAndTaxesLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.tdsLedgerId">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Row 15: TCS Ledger + Tax Charge Ledger -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>TCS Ledger</label>
+          <app-searchable-select
+            [options]="dutiesAndTaxesLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.tcsLedgerId">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Tax Charge Ledger</label>
+          <app-searchable-select
+            [options]="dutiesAndTaxesLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.taxChargeLedgerId">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Row 16: TDS Charge Ledger + TCS Charge Ledger -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>TDS Charge Ledger</label>
+          <app-searchable-select
+            [options]="dutiesAndTaxesLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.tdsChargeLedgerId">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>TCS Charge Ledger</label>
+          <app-searchable-select
+            [options]="dutiesAndTaxesLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.tcsChargeLedgerId">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Row 17: Tax Reg No + Reference No 1 -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Tax Reg No</label>
+          <input type="text" class="form-control" [(ngModel)]="model.taxRegNo" placeholder="Tax Reg No" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Reference No 1</label>
+          <input type="text" class="form-control" [(ngModel)]="model.referenceNo1" placeholder="Reference No 1" />
+        </div>
+      </div>
+
+      <!-- Row 18: Reference No 2 + Is Price Inclusive Tax -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Reference No 2</label>
+          <input type="text" class="form-control" [(ngModel)]="model.referenceNo2" placeholder="Reference No 2" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.isPriceInclusiveTax" />
+            Is Price Inclusive Tax
+          </label>
+        </div>
+      </div>
+
+      <!-- Row 19: Is Advance Tax + Approval Workflow -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.isAdvanceTax" />
+            Is Advance Tax
+          </label>
+        </div>
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.approvalWorkflow" />
+            Approval Workflow
+          </label>
+        </div>
+      </div>
+
+      <!-- Row 20: Assign Auto SkuNo + Enable Sales Bill-Ship Address -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.assignAutoSkuNo" />
+            Assign Auto SkuNo
+          </label>
+        </div>
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.enableSalesBillShipAddress" />
+            Enable Sales Bill-Ship Address
+          </label>
+        </div>
+      </div>
+
+      <!-- Row 21: Sales Tax Calculation + Enable Purchase Bill-Ship Address -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Sales Tax Calculation</label>
+          <app-searchable-select
+            [options]="taxCalcOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="--Select--"
+            [(ngModel)]="model.salesTaxCalculation">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.enablePurchaseBillShipAddress" />
+            Enable Purchase Bill-Ship Address
+          </label>
+        </div>
+      </div>
+
+      <!-- Row 22: Purchase Tax Calculation + 1st Copy Name -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Purchase Tax Calculation</label>
+          <app-searchable-select
+            [options]="taxCalcOptions"
+            valueField="value"
+            labelField="label"
+            placeholder="--Select--"
+            [(ngModel)]="model.purchaseTaxCalculation">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>1st Copy Name</label>
+          <input type="text" class="form-control" [(ngModel)]="model.firstCopyName" placeholder="1st Copy Name" />
+        </div>
+      </div>
+
+      <!-- Row 23: 2nd Copy Name + 3rd Copy Name -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>2nd Copy Name</label>
+          <input type="text" class="form-control" [(ngModel)]="model.secondCopyName" placeholder="2nd Copy Name" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>3rd Copy Name</label>
+          <input type="text" class="form-control" [(ngModel)]="model.thirdCopyName" placeholder="3rd Copy Name" />
+        </div>
+      </div>
+
+      <!-- Row 24: Default Bank Ledger + Filter Date Range -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Default Bank Ledger</label>
+          <app-searchable-select
+            [options]="cashAndBankLedgers"
+            valueField="ledgerId"
+            labelField="ledgerName"
+            placeholder="Choose..."
+            [(ngModel)]="model.defaultBankAccountLedgerId">
+          </app-searchable-select>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Filter Date Range <span class="text-muted">(in days)</span></label>
+          <input type="number" class="form-control" [(ngModel)]="model.filterDateRange" min="0" max="365" />
+        </div>
+      </div>
+
+      <!-- Row 25: Warehouse Method Required + Purchase Tolerance -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.isWarehouseMethodRequired" />
+            Warehouse Method Required
+          </label>
+        </div>
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.isPurchaseTolerance" />
+            Purchase Tolerance
+          </label>
+        </div>
+      </div>
+
+      <!-- Row 26: Contract Applicable + Enable Financial Product Posting -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.isContractApplicable" />
+            Contract Applicable
+          </label>
+        </div>
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.enableFinancialProductPosting" />
+            Enable Financial Product Posting
+          </label>
+        </div>
+      </div>
+
+      <!-- Row 27: Enable Attendance + Missed Attendance Date Range -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.enableAttendance" />
+            Enable Attendance
+          </label>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Missed Attendance Date Range <span class="text-muted">(in days)</span></label>
+          <input type="number" class="form-control" [(ngModel)]="model.missedAttendanceDateRange" min="0" max="365" />
+        </div>
+      </div>
+
+      <!-- Row 28: Enable User Active Notification + Notification Interval -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="model.enableUserActiveNotification" />
+            Enable User Active Notification
+          </label>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Notification Interval <span class="text-muted">(in Minutes)</span></label>
+          <input type="number" class="form-control" [(ngModel)]="model.notificationInterval" min="0" />
+        </div>
+      </div>
+
+      <!-- Row 29: Popup Timeframe + Popup Message -->
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Popup Timeframe <span class="text-muted">(in Minutes)</span></label>
+          <input type="number" class="form-control" [(ngModel)]="model.popupTimeFrame" min="0" />
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Popup Message</label>
+          <input type="text" class="form-control" [(ngModel)]="model.popupMessage" placeholder="Enter popup message" />
+        </div>
+      </div>
+
+    </div>
+    <div class="form-action-bar">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="!isSaving"><i class="bi bi-check-lg"></i> Save Changes</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+    </div>
+  </div>
+</ng-container>
+
+<!-- ═══ Copy Company Modal ═══ -->
+<div class="modal-backdrop-overlay" [class.visible]="showCopyModal" *ngIf="showCopyModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>Copy Company</h5>
+      <button class="modal-close" (click)="closeCopyModal()" [disabled]="isCreateProcessing"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body" style="position:relative;">
+      <!-- Processing overlay -->
+      <div class="processing-overlay" *ngIf="isCreateProcessing">
+        <div class="processing-card">
+          <div class="processing-text">{{ progressMessage }}</div>
+          <div class="processing-percent">{{ progressPercent }}%</div>
+          <div class="progress-bar-wrapper">
+            <div class="progress-bar-fill" [style.width.%]="progressPercent"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Company selection -->
+      <div class="form-group">
+        <label class="fw-semibold">Select Company</label>
+        <app-searchable-select
+          [options]="companyOptions"
+          valueField="companyId"
+          labelField="companyName"
+          placeholder="Select a company"
+          [(ngModel)]="selectedCompanyId">
+        </app-searchable-select>
+      </div>
+
+      <!-- New company name -->
+      <div class="form-group">
+        <label class="fw-semibold">New Company Name</label>
+        <input type="text" class="form-control" [(ngModel)]="inputCompanyName" placeholder="Enter new company name" />
+      </div>
+
+      <!-- Info Note -->
+      <div class="info-box">
+        <strong>Note:</strong> Default Ledgers, General Settings, Invoice Settings, and Email Settings will be created automatically.
+      </div>
+
+      <!-- Master pages checkboxes -->
+      <ng-container *ngIf="privilegePagesMultiCompany.length">
+        <div class="section-title">Select additional master pages to import</div>
+        <div class="master-grid">
+          <div class="master-item" *ngFor="let page of sortedPrivilegePages">
+            <label class="checkbox-label">
+              <input type="checkbox" [(ngModel)]="page.isSelect" />
+              {{ page.displayName || page.formName }}
+            </label>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="onCreateClick()" [disabled]="isCreateProcessing">
+        <span *ngIf="!isCreateProcessing">Create</span>
+        <span *ngIf="isCreateProcessing"><i class="bi bi-arrow-repeat spin"></i> Creating...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeCopyModal()" [disabled]="isCreateProcessing">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Copy Masters Modal ═══ -->
+<div class="modal-backdrop-overlay" [class.visible]="showMasterCopyModal" *ngIf="showMasterCopyModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>Copy Masters For - {{ copyInCompanyName }}</h5>
+      <button class="modal-close" (click)="closeMasterCopyModal()" [disabled]="isCreateProcessing"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body" style="position:relative;">
+      <!-- Processing overlay -->
+      <div class="processing-overlay" *ngIf="isCreateProcessing">
+        <div class="processing-card">
+          <div class="processing-text">{{ progressMessage }}</div>
+          <div class="processing-percent">{{ progressPercent }}%</div>
+          <div class="progress-bar-wrapper">
+            <div class="progress-bar-fill" [style.width.%]="progressPercent"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copy from company dropdown -->
+      <div class="form-group">
+        <label class="fw-semibold">Copy From Company</label>
+        <app-searchable-select
+          [options]="companyOptions"
+          valueField="companyId"
+          labelField="companyName"
+          placeholder="Select company"
+          [(ngModel)]="selectedCompanyId">
+        </app-searchable-select>
+      </div>
+
+      <!-- Master pages checkboxes -->
+      <ng-container *ngIf="privilegePagesMultiCompany.length">
+        <div class="section-title">Select additional master pages to import</div>
+        <div class="master-grid">
+          <div class="master-item" *ngFor="let page of sortedPrivilegePages">
+            <label class="checkbox-label">
+              <input type="checkbox" [(ngModel)]="page.isSelect" />
+              {{ page.displayName || page.formName }}
+            </label>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="onMasterCopyClick()" [disabled]="isCreateProcessing">
+        <span *ngIf="!isCreateProcessing">Create</span>
+        <span *ngIf="isCreateProcessing"><i class="bi bi-arrow-repeat spin"></i> Copying...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeMasterCopyModal()" [disabled]="isCreateProcessing">Cancel</button>
+    </div>
+  </div>
+</div>

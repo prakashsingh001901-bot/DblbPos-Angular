@@ -1,0 +1,108 @@
+@import 'master-list';
+
+/* ── Permissions Accordion ── */
+.permissions-section {
+  margin-top: 16px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  overflow: hidden;
+
+  .accordion-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg-secondary, #f8f9fa);
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-primary, #1a1a2e);
+    transition: background 0.15s;
+
+    &:hover { background: var(--bg-hover, #f0f1f3); }
+
+    i { font-size: 12px; transition: transform 0.2s; }
+  }
+
+  .accordion-content {
+    padding: 14px;
+    animation: fadeIn 0.2s ease;
+  }
+}
+
+.permissions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.perm-column {
+  .perm-heading {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary, #6b7280);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+
+    i { margin-right: 4px; }
+  }
+}
+
+.perm-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-primary, #1a1a2e);
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #ff9f43;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  span { user-select: none; }
+
+  &:hover { color: #ff9f43; }
+}
+
+/* ── Password field wrapper ── */
+.password-wrapper {
+  position: relative;
+
+  .form-control { padding-right: 40px; }
+
+  .toggle-pw {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-secondary, #6b7280);
+    padding: 4px;
+    font-size: 14px;
+
+    &:hover { color: var(--text-primary, #1a1a2e); }
+  }
+}
+
+/* ── Key action button (handled in master-list now) ── */
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

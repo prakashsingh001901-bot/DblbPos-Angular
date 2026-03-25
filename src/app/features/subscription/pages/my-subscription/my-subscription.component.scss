@@ -1,0 +1,209 @@
+@import 'master-list';
+
+.subscription-card {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  border: 1px solid $border-default;
+  box-shadow: $shadow-sm;
+  padding: $space-8;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, $accent, $accent-hover);
+    border-radius: $radius-xl $radius-xl 0 0;
+  }
+}
+
+.sub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  @media (max-width: $bp-mobile) { grid-template-columns: 1fr; }
+}
+
+/* ── Package Card ── */
+.package-card {
+  border: 1px solid $border-default;
+  border-radius: $radius-xl;
+  overflow: hidden;
+
+  &.popular { border-color: $accent; }
+}
+
+.package-header {
+  text-align: center;
+  padding: $space-6 $space-5 $space-4;
+  background: $bg-sidebar;
+  border-bottom: 1px solid $border-default;
+
+  h5 { font-size: 18px; font-weight: $font-weight-bold; color: $text-primary; margin: 0 0 $space-2; }
+}
+
+.popular-badge {
+  display: inline-block;
+  padding: 3px $space-3;
+  border-radius: $radius-full;
+  background: $accent;
+  color: $text-on-dark;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $space-2;
+}
+
+.pricing-discount {
+  margin: $space-1 0 $space-2;
+  del { color: $text-faint; font-size: $font-size-body; }
+}
+
+.discount-pill {
+  display: inline-block;
+  padding: 3px $space-2 + 2;
+  border-radius: $radius-full;
+  background: $color-info;
+  color: $text-on-dark;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  margin-left: $space-1 + 2;
+}
+
+.price {
+  font-size: $font-size-page-title;
+  font-weight: 800;
+  color: $text-primary;
+  margin: 0;
+  span { color: $accent; }
+}
+
+.package-body { padding: $space-5; }
+
+.limits-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    padding: $space-2 0;
+    font-size: $font-size-secondary;
+    color: $text-secondary;
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    border-bottom: 1px solid $border-light;
+
+    &:last-child { border-bottom: none; }
+
+    i { color: $color-success; font-size: $font-size-body; }
+  }
+}
+
+/* ── Membership Card ── */
+.membership-card {
+  border: 1px solid $border-default;
+  border-radius: $radius-xl;
+  overflow: hidden;
+}
+
+.membership-header {
+  padding: 18px $space-5;
+  background: $bg-sidebar;
+  border-bottom: 1px solid $border-default;
+  text-align: center;
+
+  h5 { font-size: 16px; font-weight: $font-weight-bold; color: $text-primary; margin: 0; }
+}
+
+.membership-body { padding: $space-5; }
+
+.detail-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  td {
+    padding: $space-2 + 2 $space-3;
+    font-size: $font-size-secondary;
+    border-bottom: 1px solid $border-light;
+
+    &:first-child {
+      font-weight: $font-weight-semibold;
+      color: $text-secondary;
+      width: 45%;
+    }
+    &:last-child {
+      color: $text-muted;
+    }
+  }
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 2px $space-2 + 2;
+  border-radius: $radius-xl;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+
+  &.paid { background: $color-success-bg; color: $color-success-strong; }
+  &.pending { background: $color-warning-bg; color: $color-warning-strong; }
+}
+
+.membership-actions {
+  margin-top: $space-5;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2 + 2;
+}
+
+.btn-renew, .btn-invoices {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-2 + 2 $space-5;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  text-decoration: none;
+  transition: all $transition-normal;
+  cursor: pointer;
+  border: none;
+  text-align: center;
+}
+
+.btn-renew {
+  background: $color-info;
+  color: $text-on-dark;
+  &:hover { background: darken($color-info, 8%); }
+}
+
+.btn-invoices {
+  background: $border-light;
+  color: $text-primary;
+  &:hover { background: $border-default; }
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $space-12 $space-5;
+
+  .loader-ring {
+    width: 36px;
+    height: 36px;
+    border: 3px solid $border-default;
+    border-top: 3px solid $accent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-bottom: $space-3;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  p { font-size: $font-size-secondary; color: $text-muted; margin: 0; }
+}

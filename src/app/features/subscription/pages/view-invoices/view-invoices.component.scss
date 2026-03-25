@@ -1,0 +1,27 @@
+@import 'master-list';
+
+.coming-soon {
+  display: flex; justify-content: center; align-items: center;
+  min-height: 60vh; padding: $space-6;
+}
+.cs-card {
+  text-align: center; max-width: 440px; padding: $space-12 $space-8;
+  background: $bg-surface; border-radius: $radius-2xl; box-shadow: $shadow-sm;
+}
+.cs-icon {
+  width: 72px; height: 72px; border-radius: $radius-2xl + 4;
+  background: $accent-subtle; display: flex;
+  align-items: center; justify-content: center; margin: 0 auto $space-5;
+  i { font-size: 32px; color: $accent; }
+}
+h2 { font-size: 22px; font-weight: $font-weight-bold; color: $text-primary; margin-bottom: $space-2; }
+p { font-size: $font-size-body; color: $text-muted; margin-bottom: $space-6; }
+.cs-actions { display: flex; gap: $space-2 + 2; justify-content: center; }
+.btn-back, .btn-dashboard {
+  display: inline-flex; align-items: center; gap: $space-1 + 2;
+  padding: $space-2 + 2 $space-5; border-radius: $radius-lg; font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold; text-decoration: none; cursor: pointer;
+  transition: all $transition-normal; border: none;
+}
+.btn-back { background: $border-light; color: $text-primary; &:hover { background: $border-default; } }
+.btn-dashboard { background: $accent; color: $text-on-dark; &:hover { background: $accent-hover; } }

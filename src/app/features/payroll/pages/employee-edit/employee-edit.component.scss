@@ -1,0 +1,84 @@
+@import 'form-card';
+
+/* ── Form consistency ── */
+.form-group {
+  app-searchable-select {
+    display: block;
+    width: 100%;
+    ::ng-deep .ss-trigger {
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: $font-size-secondary;
+      border: 1px solid $border-strong;
+      border-radius: $radius-sm;
+    }
+  }
+  .form-control { min-height: 38px; }
+}
+
+.section-subtitle {
+  font-size: $font-size-body;
+  font-weight: 600;
+  color: $text-primary;
+  margin: 0 0 12px;
+  padding: 0 4px;
+}
+
+/* ── Accordion ── */
+.accordion-section {
+  margin-top: 8px;
+  border: 1px solid $border-light;
+  border-radius: $radius-md;
+  overflow: hidden;
+}
+
+.accordion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: $bg-muted;
+  cursor: pointer;
+  font-size: $font-size-body;
+  font-weight: 600;
+  color: $text-primary;
+  user-select: none;
+  transition: background 0.2s;
+
+  &:hover { background: darken($bg-muted, 3%); }
+  &.open { border-bottom: 1px solid $border-light; }
+
+  i {
+    font-size: $font-size-secondary;
+    color: $text-secondary;
+    transition: transform 0.2s;
+  }
+}
+
+.accordion-body {
+  padding: 16px;
+}
+
+/* ── Allocate button ── */
+.btn-allocate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  font-size: $font-size-secondary;
+  font-weight: 500;
+  color: $text-primary;
+  background: $bg-muted;
+  border: 1px solid $border-strong;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover:not(:disabled) {
+    background: darken($bg-muted, 4%);
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

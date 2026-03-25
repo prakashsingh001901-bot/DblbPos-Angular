@@ -1,0 +1,317 @@
+<!-- User List -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Users</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">User List</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add User</button>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- ═══ Edit User Modal ═══ -->
+@if (showEditModal) {
+<div class="modal-backdrop-overlay visible" (click)="closeEditModal()">
+  <div class="modal-dialog wide" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>{{ editTitle }}</h5>
+      <button class="modal-close" (click)="closeEditModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <!-- Basic Info -->
+      <div class="form-row">
+        <div class="form-group half">
+          <label>First Name <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="editModel.firstName" maxlength="50" />
+        </div>
+        <div class="form-group half">
+          <label>Last Name <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="editModel.lastName" maxlength="50" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Contact No</label>
+          <input type="text" class="form-control" [(ngModel)]="editModel.phoneNumber" maxlength="20" />
+        </div>
+        <div class="form-group half">
+          <label>Email</label>
+          <input type="text" class="form-control" [value]="editModel.email" disabled />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>User Dashboard <span class="required">*</span></label>
+          <app-searchable-select
+            [(ngModel)]="editModel.dashboardId"
+            [options]="dashboardOptions"
+            valueField="value"
+            labelField="text"
+            placeholder="Select Dashboard">
+          </app-searchable-select>
+        </div>
+        <div class="form-group half">
+          <label>User Type <span class="required">*</span></label>
+          <app-searchable-select
+            [(ngModel)]="editModel.userType"
+            [options]="userTypeOptions"
+            valueField="value"
+            labelField="text"
+            placeholder="Select User Type">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Role <span class="required">*</span></label>
+          <app-searchable-select
+            [(ngModel)]="editModel.roleName"
+            [options]="roleOptions"
+            valueField="value"
+            labelField="text"
+            placeholder="Select Role">
+          </app-searchable-select>
+        </div>
+      </div>
+
+      <!-- Permissions Accordion -->
+      <div class="permissions-section">
+        <button class="accordion-toggle" type="button" (click)="permissionsExpanded = !permissionsExpanded">
+          <i class="bi" [class.bi-chevron-down]="permissionsExpanded" [class.bi-chevron-right]="!permissionsExpanded"></i>
+          <strong>Permissions</strong>
+        </button>
+        @if (permissionsExpanded) {
+        <div class="accordion-content">
+          <div class="permissions-grid">
+            <div class="perm-column">
+              <h6 class="perm-heading"><i class="bi bi-cart-check"></i> Sales</h6>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.salesShortClose" />
+                <span>Sales Short Close</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.salesReOpen" />
+                <span>Sales Reopen</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.approveSalesForecast" />
+                <span>Sales Forecast Approval</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.budgetApproval" />
+                <span>Budget Approval</span>
+              </label>
+            </div>
+            <div class="perm-column">
+              <h6 class="perm-heading"><i class="bi bi-bag-check"></i> Purchase</h6>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.purchaseShortClose" />
+                <span>Purchase Short Close</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.purchaseReOpen" />
+                <span>Purchase Reopen</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.approvePurchaseForecast" />
+                <span>Purchase Forecast Approval</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.approveProductionForecast" />
+                <span>Production Forecast Approval</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.purchaseQuotationApproval" />
+                <span>Purchase Quotation Approval</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.purchaseOrderApproval" />
+                <span>Purchase Order Approval</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.purchaseOrderReOpen" />
+                <span>Purchase Order ReOpen</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.purchaseQuotationReOpen" />
+                <span>Purchase Quotation ReOpen</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.purchaseQuotationClose" />
+                <span>Purchase Quotation Close</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" [(ngModel)]="editModel.mrsApproval" />
+                <span>MRS Approval</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="saveEdit()" [disabled]="isSaving">
+        @if (!isSaving) { <i class="bi bi-check-lg"></i> Save }
+        @if (isSaving) { <i class="bi bi-arrow-repeat spin"></i> Saving... }
+      </button>
+      <button class="btn-cancel" (click)="closeEditModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- ═══ Add User Modal ═══ -->
+@if (showAddModal) {
+<div class="modal-backdrop-overlay visible" (click)="closeAddModal()">
+  <div class="modal-dialog wide" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>Add User</h5>
+      <button class="modal-close" (click)="closeAddModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <!-- Hidden honeypot fields that absorb browser autofill -->
+      <input type="text" name="prevent_autofill" id="prevent_autofill" value="" style="display:none !important; position:absolute; left:-9999px;" tabindex="-1" autocomplete="username" />
+      <input type="password" name="password_fake" id="password_fake" value="" style="display:none !important; position:absolute; left:-9999px;" tabindex="-1" autocomplete="current-password" />
+
+      <div class="form-row">
+        <div class="form-group half">
+          <label>First Name <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="addModel.firstName" maxlength="50" autocomplete="off" />
+        </div>
+        <div class="form-group half">
+          <label>Last Name <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="addModel.lastName" maxlength="50" autocomplete="off" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Contact No</label>
+          <input type="text" class="form-control" [(ngModel)]="addModel.phoneNumber" maxlength="20" autocomplete="off" />
+        </div>
+        <div class="form-group half">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" class="form-control" [(ngModel)]="addModel.email" autocomplete="new-email" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>User Dashboard <span class="required">*</span></label>
+          <app-searchable-select
+            [(ngModel)]="addModel.dashboardId"
+            [options]="dashboardOptions"
+            valueField="value"
+            labelField="text"
+            placeholder="Select Dashboard">
+          </app-searchable-select>
+        </div>
+        <div class="form-group half">
+          <label>User Type <span class="required">*</span></label>
+          <app-searchable-select
+            [(ngModel)]="addModel.userType"
+            [options]="userTypeOptions"
+            valueField="value"
+            labelField="text"
+            placeholder="Select User Type">
+          </app-searchable-select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Password <span class="required">*</span></label>
+          <div class="password-wrapper">
+            <input [type]="showPassword ? 'text' : 'password'" class="form-control" [(ngModel)]="addModel.password" maxlength="100" autocomplete="new-password" />
+            <button class="toggle-pw" type="button" (click)="showPassword = !showPassword">
+              <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+            </button>
+          </div>
+        </div>
+        <div class="form-group half">
+          <label>Confirm Password <span class="required">*</span></label>
+          <div class="password-wrapper">
+            <input [type]="showConfirmPassword ? 'text' : 'password'" class="form-control" [(ngModel)]="addModel.confirmPassword" maxlength="100" autocomplete="new-password" />
+            <button class="toggle-pw" type="button" (click)="showConfirmPassword = !showConfirmPassword">
+              <i class="bi" [class.bi-eye]="!showConfirmPassword" [class.bi-eye-slash]="showConfirmPassword"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Role <span class="required">*</span></label>
+          <app-searchable-select
+            [(ngModel)]="addModel.roleName"
+            [options]="roleOptions"
+            valueField="value"
+            labelField="text"
+            placeholder="Select Role">
+          </app-searchable-select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="saveAdd()" [disabled]="isRegistering">
+        @if (!isRegistering) { <i class="bi bi-person-plus"></i> Register }
+        @if (isRegistering) { <i class="bi bi-arrow-repeat spin"></i> Registering... }
+      </button>
+      <button class="btn-cancel" (click)="closeAddModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- ═══ Reset Password Modal ═══ -->
+@if (showResetModal) {
+<div class="modal-backdrop-overlay visible" (click)="closeResetModal()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>Reset Password — {{ resetModel.userName }}</h5>
+      <button class="modal-close" (click)="closeResetModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>New Password <span class="required">*</span></label>
+        <div class="password-wrapper">
+          <input [type]="showNewPassword ? 'text' : 'password'" class="form-control" [(ngModel)]="resetModel.newPassword" maxlength="100" />
+          <button class="toggle-pw" type="button" (click)="showNewPassword = !showNewPassword">
+            <i class="bi" [class.bi-eye]="!showNewPassword" [class.bi-eye-slash]="showNewPassword"></i>
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password <span class="required">*</span></label>
+        <div class="password-wrapper">
+          <input [type]="showConfirmNewPassword ? 'text' : 'password'" class="form-control" [(ngModel)]="resetModel.confirmPassword" maxlength="100" />
+          <button class="toggle-pw" type="button" (click)="showConfirmNewPassword = !showConfirmNewPassword">
+            <i class="bi" [class.bi-eye]="!showConfirmNewPassword" [class.bi-eye-slash]="showConfirmNewPassword"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="saveResetPassword()" [disabled]="isResetting">
+        @if (!isResetting) { <i class="bi bi-key"></i> Reset Password }
+        @if (isResetting) { <i class="bi bi-arrow-repeat spin"></i> Resetting... }
+      </button>
+      <button class="btn-cancel" (click)="closeResetModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+}

@@ -1,0 +1,52 @@
+<div class="page-header">
+  <div class="page-header-left"><h4>Vendor Invites</h4><ol class="breadcrumb"><li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li><li class="breadcrumb-item active">Vendor Invites</li></ol></div>
+  <div class="page-header-right"><button class="btn-add" (click)="openAddModal()"><i class="bi bi-plus-lg"></i> Generate Invite</button></div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h5>{{ isEditing ? 'Edit' : 'Generate' }} Vendor Invite</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Workflow Flow <span class="required">*</span></label>
+        <app-searchable-select
+          [options]="flowOptions"
+          labelField="flowName"
+          valueField="id"
+          [(ngModel)]="formFlowMasterId"
+          placeholder="Select a flow..."
+          (selectionChange)="onFlowChange($event)">
+        </app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea class="form-control" rows="2" [(ngModel)]="formDescription" placeholder="Optional description"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="saveInvite()" [disabled]="isSaving">
+        <span *ngIf="!isSaving">{{ isEditing ? 'Update' : 'Generate' }}</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>

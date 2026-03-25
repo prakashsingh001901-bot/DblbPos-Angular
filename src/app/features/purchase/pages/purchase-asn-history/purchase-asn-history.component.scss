@@ -1,0 +1,289 @@
+@import 'master-list';
+
+/* -- Filter button -- */
+.btn-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover {
+    border-color: $border-strong;
+    color: $text-primary;
+    background: $bg-hover;
+  }
+
+  .filter-close-icon {
+    font-size: 14px;
+    color: $color-danger;
+    margin-left: 2px;
+  }
+}
+
+/* -- Export button -- */
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover {
+    border-color: $color-success;
+    color: $color-success;
+    background: $color-success-bg;
+  }
+}
+
+/* -- Filter Panel -- */
+.filter-panel {
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  margin-bottom: $space-3;
+  box-shadow: $shadow-xs;
+  overflow: hidden;
+  flex-shrink: 0;
+  animation: filterSlideIn 0.15s ease forwards;
+}
+
+@keyframes filterSlideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.filter-panel-header {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2 $space-4;
+  background: $bg-muted;
+  border-bottom: 1px solid $border-default;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  i { font-size: 13px; color: $text-faint; }
+}
+
+.filter-panel-body {
+  padding: $space-4;
+}
+
+.filter-row {
+  display: flex;
+  gap: $space-4;
+  margin-bottom: $space-3;
+
+  &:last-child { margin-bottom: 0; }
+}
+
+.filter-group {
+  flex: 1;
+  min-width: 0;
+
+  label {
+    display: block;
+    font-size: $font-size-micro;
+    font-weight: $font-weight-medium;
+    color: $text-secondary;
+    margin-bottom: $space-1;
+  }
+
+  &.filter-actions {
+    display: flex;
+    align-items: flex-end;
+    gap: $space-2;
+    flex: 0 0 auto;
+  }
+}
+
+.btn-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+  white-space: nowrap;
+
+  &:hover {
+    background: $bg-hover;
+    border-color: $border-strong;
+  }
+}
+
+.btn-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px $space-5;
+  background: $accent;
+  color: $text-on-dark;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+  white-space: nowrap;
+
+  &:hover { background: $accent-hover; }
+  &:active { transform: scale(0.98); }
+}
+
+/* -- History Modal -- */
+.modal-backdrop-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 1050;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8vh;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+
+  &.visible { opacity: 1; }
+}
+
+.modal-dialog-custom {
+  background: $bg-surface;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-lg;
+  width: 700px;
+  max-width: 90vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  animation: modalSlideIn 0.2s ease forwards;
+}
+
+@keyframes modalSlideIn {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header-custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid $border-default;
+
+  h5 {
+    margin: 0;
+    font-size: $font-size-body;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+  }
+}
+
+.modal-close-btn {
+  background: none;
+  border: none;
+  color: $text-faint;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: $radius-sm;
+  transition: all $transition-fast;
+
+  &:hover { color: $color-danger; background: rgba($color-danger, 0.08); }
+}
+
+.modal-body-custom {
+  padding: $space-4;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer-custom {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-2;
+  padding: $space-3 $space-4;
+  border-top: 1px solid $border-default;
+}
+
+/* History loading/empty */
+.history-loading,
+.history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $space-6 0;
+  color: $text-faint;
+
+  i { font-size: 32px; margin-bottom: $space-2; }
+  p { margin: 0; font-size: $font-size-secondary; }
+}
+
+/* History table */
+.history-table-wrapper {
+  overflow-x: auto;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-secondary;
+
+  th, td {
+    padding: $space-2 $space-3;
+    text-align: left;
+    border-bottom: 1px solid $border-default;
+    white-space: nowrap;
+  }
+
+  th {
+    font-weight: $font-weight-semibold;
+    color: $text-secondary;
+    background: $bg-muted;
+    font-size: $font-size-micro;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  td {
+    color: $text-primary;
+  }
+
+  td:last-child {
+    white-space: normal;
+    min-width: 120px;
+  }
+
+  tbody tr:hover {
+    background: $bg-hover;
+  }
+}

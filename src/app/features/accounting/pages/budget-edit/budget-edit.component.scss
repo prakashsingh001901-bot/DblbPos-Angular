@@ -1,0 +1,398 @@
+@import 'form-card';
+@import 'design-tokens';
+
+/* ── Page header (reuse master-list pattern) ── */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $space-3;
+  flex-wrap: wrap;
+  gap: $space-2;
+  flex-shrink: 0;
+}
+
+.page-header-left h4 {
+  font-size: $font-size-section-title;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  margin: 0 0 2px 0;
+  letter-spacing: $letter-spacing-tight;
+  line-height: $line-height-tight;
+}
+
+.page-header-left .breadcrumb {
+  display: flex;
+  flex-wrap: nowrap;
+  list-style: none;
+  font-size: $font-size-micro;
+  color: $text-faint;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.page-header-left .breadcrumb li { display: flex; align-items: center; }
+.page-header-left .breadcrumb li a {
+  color: $text-muted;
+  text-decoration: none;
+  font-weight: $font-weight-medium;
+  transition: color $transition-fast;
+}
+.page-header-left .breadcrumb li a:hover { color: $accent; }
+.page-header-left .breadcrumb li.active { color: $text-primary; font-weight: $font-weight-medium; }
+.page-header-left .breadcrumb li:not(:last-child)::after {
+  content: '/';
+  margin: 0 $space-1;
+  color: $text-disabled;
+  font-size: $font-size-micro;
+}
+
+.page-header-right {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover { border-color: $border-strong; color: $text-primary; }
+}
+
+/* ── Master Info Card ── */
+.master-info {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $space-4;
+
+  @media (max-width: $bp-tablet) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: $bp-mobile) { grid-template-columns: 1fr; }
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    font-size: $font-size-micro;
+    font-weight: $font-weight-semibold;
+    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  span {
+    font-size: $font-size-secondary;
+    font-weight: $font-weight-medium;
+    color: $text-primary;
+  }
+}
+
+/* ── Status badge ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: 2px $space-2;
+  border-radius: $radius-full;
+  font-size: $font-size-nano;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  border: 1px solid transparent;
+  width: fit-content;
+
+  &::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  &.active {
+    background: $color-success-bg;
+    color: $color-success;
+    border-color: $color-success-border;
+  }
+  &.draft {
+    background: $color-warning-bg;
+    color: $color-warning;
+    border-color: $color-warning-border;
+  }
+  &.inactive {
+    background: $color-danger-bg;
+    color: $color-danger;
+    border-color: $color-danger-border;
+  }
+}
+
+/* ── Loading ── */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  padding: $space-12 0;
+}
+
+.grid-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.grid-loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 2px solid $border-default;
+  border-top: 2px solid $accent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin-bottom: $space-3;
+}
+
+/* ── Table Card ── */
+.table-card {
+  background: $bg-surface;
+  border-radius: $radius-lg;
+  border: 1px solid $border-default;
+  box-shadow: $shadow-xs;
+  margin-top: $space-3;
+  overflow: hidden;
+}
+
+.scrollable-table {
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.budget-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    tr {
+      background: #F3F2F7;
+    }
+
+    th {
+      font-size: $font-size-micro;
+      font-weight: $font-weight-semibold;
+      color: #5E5873;
+      padding: 8px 10px;
+      text-align: center;
+      border-bottom: 1px solid $border-default;
+      border-right: 1px solid $border-light;
+
+      &:last-child { border-right: none; }
+    }
+  }
+
+  tbody {
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid $border-light;
+      border-right: 1px solid $border-light;
+      vertical-align: middle;
+      font-size: $font-size-micro;
+
+      &:last-child { border-right: none; }
+    }
+
+    tr:hover {
+      background: $bg-hover;
+    }
+  }
+}
+
+.dim-col {
+  min-width: 140px;
+  text-align: left !important;
+}
+
+.yearly-col {
+  min-width: 150px;
+  background: rgba($accent, 0.04);
+}
+
+.month-col {
+  min-width: 130px;
+}
+
+.dim-cell {
+  color: $text-primary;
+  font-weight: $font-weight-medium;
+  text-align: left;
+}
+
+.yearly-cell {
+  background: rgba($accent, 0.02);
+}
+
+.month-cell {
+  text-align: center;
+}
+
+/* ── Budget Input ── */
+.budget-input {
+  width: 130px;
+  height: 34px;
+  padding: 4px 8px;
+  border: 1px solid $border-default;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-family: $font-family;
+  text-align: right;
+  color: $text-primary;
+  background: $bg-surface;
+  transition: border-color $transition-fast;
+
+  &:focus {
+    outline: none;
+    border-color: $accent;
+    box-shadow: 0 0 0 2px rgba($accent, 0.12);
+  }
+
+  &:disabled {
+    background: $bg-muted;
+    color: $text-muted;
+    cursor: not-allowed;
+  }
+
+  /* Hide number spinners */
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  -moz-appearance: textfield;
+}
+
+/* ── Locked Row ── */
+.locked-row {
+  opacity: 0.55;
+  background: $bg-muted !important;
+
+  &:hover {
+    background: $bg-muted !important;
+  }
+}
+
+/* ── Empty State ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $space-12 $space-5;
+  color: $text-muted;
+  margin-top: $space-3;
+
+  i {
+    font-size: 36px;
+    color: $text-faint;
+    margin-bottom: $space-3;
+  }
+
+  p {
+    font-size: $font-size-secondary;
+    margin: 0;
+  }
+}
+
+/* ── Action Bar ── */
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space-3;
+  margin-top: $space-4;
+  padding-top: $space-4;
+  border-top: 1px solid $border-light;
+}
+
+/* ── Action Buttons ── */
+%btn-base {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  i { font-size: 13px; }
+
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.btn-save {
+  @extend %btn-base;
+  background: $text-primary;
+  color: $text-on-dark;
+
+  &:hover:not(:disabled) { background: $text-primary-hover; }
+}
+
+.btn-primary {
+  @extend %btn-base;
+  background: $accent;
+  color: white;
+
+  &:hover:not(:disabled) { background: $accent-hover; }
+}
+
+.btn-danger {
+  @extend %btn-base;
+  background: $color-danger;
+  color: white;
+
+  &:hover:not(:disabled) { background: $color-danger-strong; }
+}
+
+.btn-success {
+  @extend %btn-base;
+  background: $color-success;
+  color: white;
+
+  &:hover:not(:disabled) { background: $color-success-strong; }
+}
+
+.btn-warning {
+  @extend %btn-base;
+  background: $color-warning;
+  color: white;
+
+  &:hover:not(:disabled) { background: $color-warning-strong; }
+}
+
+/* ── Spin animation ── */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin { animation: spin 1s linear infinite; }

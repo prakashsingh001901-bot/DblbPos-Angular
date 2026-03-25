@@ -1,0 +1,46 @@
+<div class="page-header">
+  <div class="page-header-left"><h4>Payment Methods</h4><ol class="breadcrumb"><li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li><li class="breadcrumb-item active">Payment Methods</li></ol></div>
+  <div class="page-header-right"><button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add</button></div>
+</div>
+<div class="grid-card"><div class="grid-wrapper">
+  <ag-grid-angular [loading]="isLoading" class="ag-theme-quartz" style="width:100%;height:100%;" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" (gridReady)="onGridReady($event)"></ag-grid-angular>
+</div></div>
+
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog">
+    <div class="modal-header"><h5>{{ modalTitle }}</h5><button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Type <span class="required">*</span></label>
+        <select class="form-control" [(ngModel)]="model.accountGroupId" (change)="onTypeChange()">
+          <option value="">-- Select Type --</option>
+          <option value="27">Cash</option>
+          <option value="28">Bank</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Name <span class="required">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="model.name" placeholder="Payment method name" />
+      </div>
+      <div class="form-group">
+        <label>Ledger <span class="required">*</span></label>
+        <app-searchable-select
+          [(ngModel)]="model.ledgerId"
+          [options]="filteredLedgers"
+          valueField="ledgerId"
+          labelField="ledgerName"
+          placeholder="Select Ledger"
+          (selectionChange)="onLedgerSelected($event)">
+        </app-searchable-select>
+      </div>
+      <div class="form-row">
+        <div class="form-group half"><label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.active" /> Active</label></div>
+        <div class="form-group half"><label class="checkbox-label"><input type="checkbox" [(ngModel)]="model.treatAsButton" /> Is Full Payment</label></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving"><span *ngIf="!isSaving">Save</span><span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span></button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,8 @@
+@import 'master-list';
+@import 'form-card';
+
+/* ── UOM table extras ── */
+.action-btns { display: flex; gap: $space-1 + 2; align-items: center; }
+.action-btns .btn-icon { background: none; border: none; cursor: pointer; padding: $space-1; font-size: $font-size-body; color: $text-muted; border-radius: $radius-xs; }
+.action-btns .btn-icon:hover { background: $bg-hover; color: $text-primary; }
+.action-btns .btn-icon.delete:hover { background: $color-danger-bg; color: $color-danger; }

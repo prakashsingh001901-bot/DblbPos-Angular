@@ -1,0 +1,228 @@
+@import 'design-tokens';
+
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - #{$header-height} - #{$space-5} - #{$space-5});
+  padding: $space-5;
+}
+
+.checkin-wrapper {
+  width: 100%;
+  max-width: 440px;
+}
+
+/* ── Loading ── */
+.loading-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+}
+
+.loading-spinner {
+  text-align: center;
+  color: $text-muted;
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    border: 2.5px solid $border-default;
+    border-top-color: $accent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto $space-2;
+  }
+
+  p {
+    font-size: $font-size-micro;
+    margin: 0;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Card ── */
+.checkin-card {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  border: 1px solid $border-default;
+  box-shadow: $shadow-md;
+  overflow: hidden;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, $accent, $accent-hover);
+  }
+}
+
+/* ── Header ── */
+.card-header-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-3 $space-5;
+  background: $accent;
+  color: $text-on-dark;
+
+  i {
+    font-size: 15px;
+  }
+
+  h4 {
+    margin: 0;
+    font-size: $font-size-body;
+    font-weight: $font-weight-semibold;
+    letter-spacing: $letter-spacing-normal;
+  }
+}
+
+/* ── Body ── */
+.card-body-section {
+  padding: $space-4 $space-5;
+  background: $bg-app;
+}
+
+.form-row {
+  margin-bottom: $space-3;
+
+  &.two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-3;
+
+    @media (max-width: $bp-mobile) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.form-field {
+  &.full-width {
+    width: 100%;
+  }
+
+  label {
+    display: block;
+    font-size: $font-size-nano;
+    font-weight: $font-weight-medium;
+    color: $text-muted;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+}
+
+.field-input {
+  width: 100%;
+  padding: 7px $space-3;
+  border: 1px solid $border-default;
+  border-radius: $radius-sm;
+  background: $bg-surface;
+  font-size: $font-size-secondary;
+  font-family: $font-family;
+  color: $text-primary;
+  transition: border-color $transition-fast;
+
+  &:read-only {
+    background: $bg-muted;
+    cursor: default;
+  }
+
+  &.text-center {
+    text-align: center;
+  }
+
+  &::placeholder {
+    color: $text-faint;
+  }
+}
+
+/* ── Action buttons ── */
+.action-row {
+  display: flex;
+  gap: $space-3;
+  margin-top: $space-4;
+}
+
+.btn-checkin,
+.btn-checkout {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: 9px $space-4;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  font-family: $font-family;
+  cursor: pointer;
+  transition: all $transition-normal;
+  color: $text-on-dark;
+
+  i { font-size: 14px; }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-checkin {
+  background: linear-gradient(135deg, #059669, #10b981);
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, #047857, #059669);
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 1px 4px rgba(5, 150, 105, 0.2);
+  }
+}
+
+.btn-checkout {
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, #b91c1c, #dc2626);
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 1px 4px rgba(220, 38, 38, 0.2);
+  }
+}
+
+/* ── Footer ── */
+.card-footer-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-1 + 2;
+  padding: $space-2 + 2 $space-5;
+  background: $bg-surface;
+  border-top: 1px solid $border-light;
+  font-size: $font-size-nano;
+  color: $text-faint;
+
+  i { font-size: 12px; }
+}

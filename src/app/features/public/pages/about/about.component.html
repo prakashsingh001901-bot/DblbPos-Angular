@@ -1,0 +1,58 @@
+<!-- About Page — matches Blazor /about -->
+<app-public-nav></app-public-nav>
+
+<div class="page-wrapper">
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="page-header-content">
+      <h1>About Us</h1>
+      <nav class="breadcrumbs">
+        <a routerLink="/">Home</a> <span>/</span> <span>About</span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+
+    <!-- Section 1 -->
+    <section class="about-section">
+      <div class="section-container about-grid">
+        <div class="about-text">
+          <h2>{{ about?.section1Heading || 'Who We Are' }}</h2>
+          <p>{{ about?.section1Content || 'DBLB Tech provides a powerful, all-in-one ERP & POS platform designed for modern businesses. From inventory and sales to accounting and HR — we have everything you need.' }}</p>
+        </div>
+        <div class="about-image" *ngIf="about?.image">
+          <img [src]="about.image" alt="About DBLB Tech" />
+        </div>
+        <div class="about-image placeholder" *ngIf="!about?.image">
+          <div class="img-placeholder">
+            <i class="bi bi-building"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2 & 3 -->
+    <section class="about-details">
+      <div class="section-container details-grid">
+        <div class="detail-card">
+          <h3>{{ about?.section2Heading || 'Our Mission' }}</h3>
+          <p>{{ about?.section2Content || 'To empower businesses of all sizes with smart, affordable, and scalable ERP solutions that simplify operations and drive growth.' }}</p>
+        </div>
+        <div class="detail-card">
+          <h3>{{ about?.section3Heading || 'Our Vision' }}</h3>
+          <p>{{ about?.section3Content || 'To be the leading cloud-based business management platform, trusted by thousands of companies worldwide.' }}</p>
+        </div>
+      </div>
+    </section>
+
+  </ng-container>
+</div>
+
+<app-public-footer *ngIf="!isLoading"></app-public-footer>

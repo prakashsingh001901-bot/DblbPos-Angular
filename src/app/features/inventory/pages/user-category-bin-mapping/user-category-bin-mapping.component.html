@@ -1,0 +1,129 @@
+<!-- User Category Bin Mapping — matches Blazor UserCategoryBinMappingList.razor -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>User Category Bin Mapping</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item active">User Category Bin Mapping</li>
+    </ol>
+  </div>
+  <div class="page-header-right">
+    <button class="btn-add" (click)="openAdd()"><i class="bi bi-plus-lg"></i> Add</button>
+  </div>
+</div>
+
+<div class="grid-card">
+  <div class="grid-wrapper">
+    <ag-grid-angular [loading]="isLoading"
+      class="ag-theme-quartz"
+      style="width: 100%; height: 100%;"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-backdrop-overlay" [class.visible]="showModal" *ngIf="showModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h5>{{ modalTitle }}</h5>
+      <button class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>User <span class="required">*</span></label>
+        <app-searchable-select
+          [(ngModel)]="model.userEmail"
+          [options]="users"
+          valueField="email"
+          labelField="email"
+          placeholder="Choose user...">
+        </app-searchable-select>
+      </div>
+
+      <div class="form-group">
+        <label>Category <span class="required">*</span></label>
+        <app-searchable-select
+          [(ngModel)]="model.groupId"
+          [options]="categories"
+          valueField="groupId"
+          labelField="groupName"
+          placeholder="Choose category...">
+        </app-searchable-select>
+      </div>
+
+      <div class="form-group">
+        <label>Warehouse <span class="required">*</span></label>
+        <app-searchable-select
+          [(ngModel)]="model.warehouseId"
+          [options]="warehouses"
+          valueField="warehouseId"
+          labelField="name"
+          placeholder="Choose warehouse..."
+          (ngModelChange)="onWarehouseChange()">
+        </app-searchable-select>
+      </div>
+
+      <div class="form-group">
+        <label>Purchase Bin <span class="required">*</span></label>
+        <app-searchable-select
+          [(ngModel)]="model.binId"
+          [options]="bins"
+          valueField="binId"
+          labelField="code"
+          placeholder="Choose bin...">
+        </app-searchable-select>
+      </div>
+
+      <div class="form-group">
+        <label>Sales Bin <span class="required">*</span></label>
+        <app-searchable-select
+          [(ngModel)]="model.salesBinId"
+          [options]="bins"
+          valueField="binId"
+          labelField="code"
+          placeholder="Choose bin...">
+        </app-searchable-select>
+      </div>
+
+      <div class="form-group form-check-row">
+        <label class="check-label">
+          <input type="checkbox" [(ngModel)]="model.isConsumable" />
+          Consumable
+        </label>
+      </div>
+
+      <div class="form-group form-check-row">
+        <label class="check-label">
+          <input type="checkbox" [(ngModel)]="model.active" />
+          Active
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="save()" [disabled]="isSaving">
+        <span *ngIf="!isSaving">Save</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation -->
+<div class="modal-backdrop-overlay" [class.visible]="showDeleteConfirm" *ngIf="showDeleteConfirm">
+  <div class="modal-dialog small">
+    <div class="modal-header"><h5>Confirm Delete</h5><button class="modal-close" (click)="closeDeleteConfirm()"><i class="bi bi-x-lg"></i></button></div>
+    <div class="modal-body"><p>Are you sure you want to delete this mapping?</p></div>
+    <div class="modal-footer">
+      <button class="btn-delete" (click)="deleteConfirmed()" [disabled]="isDeleting">
+        <span *ngIf="!isDeleting">Yes, Delete</span><span *ngIf="isDeleting"><i class="bi bi-arrow-repeat spin"></i> Deleting...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">No</button>
+    </div>
+  </div>
+</div>

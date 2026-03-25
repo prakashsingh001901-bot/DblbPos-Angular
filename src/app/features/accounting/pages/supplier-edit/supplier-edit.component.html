@@ -1,0 +1,356 @@
+<!-- Supplier Edit — matches Blazor SupplierEdit.razor (/app/supplier/edit/:id) -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Supplier</h4>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/app/dashboard"><i class="bi bi-house"></i> Home</a></li>
+      <li class="breadcrumb-item"><a routerLink="/app/supplier">Supplier List</a></li>
+      <li class="breadcrumb-item active">Supplier Edit</li>
+    </ol>
+  </div>
+</div>
+
+<div class="form-card" *ngIf="!isLoading; else loadingTpl">
+  <form (ngSubmit)="save()">
+    <!-- ══════ Basic Information ══════ -->
+    <h5 class="section-heading">Basic Information</h5>
+    <div class="form-row three-col">
+      <div class="form-group col-8">
+        <label>Supplier Name <span class="required">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="model.ledgerName" name="ledgerName" />
+      </div>
+      <div class="form-group col-4">
+        <label>Code</label>
+        <input type="text" class="form-control" [(ngModel)]="model.ledgerCode" name="ledgerCode" readonly disabled />
+      </div>
+    </div>
+    <div class="form-row three-col">
+      <div class="form-group col-8">
+        <label>Address</label>
+        <input type="text" class="form-control" [(ngModel)]="model.address" name="address" />
+      </div>
+      <div class="form-group col-4">
+        <label>Tax No</label>
+        <input type="text" class="form-control" [(ngModel)]="model.taxNo" name="taxNo" />
+      </div>
+    </div>
+    <hr />
+    <div class="form-row three-col">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" class="form-control" [(ngModel)]="model.email" name="email" />
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="text" class="form-control" [(ngModel)]="model.phone" name="phone" />
+      </div>
+      <div class="form-group">
+        <label>Country</label>
+        <app-searchable-select [(ngModel)]="model.countryId" [options]="countries" valueField="id" labelField="countryName" placeholder="Choose..." name="countryId" (selectionChange)="onCountryChange()"></app-searchable-select>
+      </div>
+    </div>
+    <div class="form-row three-col">
+      <div class="form-group">
+        <label>State</label>
+        <app-searchable-select [(ngModel)]="model.stateId" [options]="filteredStates" valueField="id" labelField="stateName" placeholder="Choose..." name="stateId" (selectionChange)="onStateChange()"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>City</label>
+        <input type="text" class="form-control" [(ngModel)]="model.city" name="city" />
+      </div>
+      <div class="form-group">
+        <label>ZipCode</label>
+        <input type="number" class="form-control" [(ngModel)]="model.zipCode" name="zipCode" />
+      </div>
+    </div>
+    <div class="form-row three-col">
+      <div class="form-group">
+        <label>Currency</label>
+        <app-searchable-select [(ngModel)]="model.currencyId" [options]="currencies" valueField="currencyId" labelField="currencyName" sublabelField="currencySymbol" placeholder="Choose..." name="currencyId"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Reference No1</label>
+        <input type="text" class="form-control" [(ngModel)]="model.referenceNo1" name="referenceNo1" />
+      </div>
+      <div class="form-group">
+        <label>Reference No2</label>
+        <input type="text" class="form-control" [(ngModel)]="model.referenceNo2" name="referenceNo2" />
+      </div>
+    </div>
+    <div class="form-row three-col">
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="model.isMSME" name="isMSME" /> IsMSME
+        </label>
+      </div>
+    </div>
+
+    <!-- ══════ Credit Info ══════ -->
+    <h5 class="section-heading">Credit Info</h5>
+    <div class="form-row three-col">
+      <div class="form-group">
+        <label>Credit Period</label>
+        <input type="number" class="form-control" [(ngModel)]="model.creditPeriod" name="creditPeriod" />
+      </div>
+      <div class="form-group">
+        <label>Credit Limit</label>
+        <input type="number" class="form-control" [(ngModel)]="model.creditLimit" name="creditLimit" />
+      </div>
+      <div class="form-group">
+        <label>Opening Balance</label>
+        <input type="number" class="form-control" [(ngModel)]="model.openingBalance" name="openingBalance" />
+      </div>
+    </div>
+    <div class="form-row three-col">
+      <div class="form-group">
+        <label>Opening Date</label>
+        <input type="date" class="form-control" [(ngModel)]="model.openingDate" name="openingDate" />
+      </div>
+      <div class="form-group">
+        <label>Dr/Cr</label>
+        <app-searchable-select [(ngModel)]="model.crOrDr" [options]="crOrDrOptions" valueField="value" labelField="text" placeholder="Choose..." name="crOrDr"></app-searchable-select>
+      </div>
+    </div>
+
+    <!-- ══════ Tax Information ══════ -->
+    <h5 class="section-heading">Tax Information</h5>
+    <div class="form-row three-col">
+      <div class="form-group">
+        <label>PAN No</label>
+        <input type="text" class="form-control" [(ngModel)]="model.panNo" name="panNo" />
+      </div>
+      <div class="form-group">
+        <label>Tax Reg Type</label>
+        <app-searchable-select [(ngModel)]="model.taxRegType" [options]="taxRegTypeOptions" valueField="value" labelField="text" placeholder="Choose" [allowClear]="true" name="taxRegType"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>Tax Area</label>
+        <app-searchable-select [(ngModel)]="model.taxAreaId" [options]="taxAreas" valueField="id" labelField="taxArea" placeholder="Choose..." name="taxAreaId" (selectionChange)="onTaxAreaChange()"></app-searchable-select>
+      </div>
+    </div>
+    <div class="form-row three-col">
+      <div class="form-group">
+        <label>Tax Reg No</label>
+        <input type="text" class="form-control" [(ngModel)]="model.taxRegNo" name="taxRegNo" />
+      </div>
+    </div>
+
+    <!-- ══════ TDS Information ══════ -->
+    <h5 class="section-heading">TDS Information</h5>
+    <div class="form-row three-col">
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="model.tdsLiable" name="tdsLiable" (change)="onTDSLiableChange()" /> TDS Liable
+        </label>
+      </div>
+      <div class="form-group">
+        <label>TDS Name</label>
+        <app-searchable-select [(ngModel)]="model.tdsMasterID" [options]="tdsMasters" valueField="id" labelField="name" placeholder="Choose..." name="tdsMasterID" [disabled]="isTDSMasterDisabled" (selectionChange)="onTdsMasterChange()"></app-searchable-select>
+      </div>
+      <div class="form-group">
+        <label>TDS Percentage</label>
+        <input type="number" class="form-control" [(ngModel)]="model.tdsPercentage" name="tdsPercentage" disabled />
+      </div>
+    </div>
+    <div class="form-row three-col">
+      <div class="form-group">
+        <label>TDS Section</label>
+        <input type="text" class="form-control" [(ngModel)]="model.tdsSection" name="tdsSection" disabled />
+      </div>
+      <div class="form-group">
+        <label>TDS Limit</label>
+        <input type="number" class="form-control" [(ngModel)]="model.tdsLimit" name="tdsLimit" disabled />
+      </div>
+    </div>
+
+    <!-- ══════ Multi Address Details ══════ -->
+    <h5 class="section-heading">Multi Address Details</h5>
+    <div class="form-row three-col">
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="model.isMultiAddress" name="isMultiAddress" (change)="onMultiAddressChange()" /> MultiAddress
+        </label>
+      </div>
+      <div class="form-group" *ngIf="model.isMultiAddress">
+        <label>Default Ship Address</label>
+        <app-searchable-select [(ngModel)]="model.defaultShipAddressName" [options]="filteredShipAddresses" valueField="addressName" labelField="addressName" placeholder="Choose..." name="defaultShipAddressName"></app-searchable-select>
+      </div>
+      <div class="form-group" *ngIf="model.isMultiAddress">
+        <label>Default Bill Address</label>
+        <app-searchable-select [(ngModel)]="model.defaultBillAddressName" [options]="filteredBillAddresses" valueField="addressName" labelField="addressName" placeholder="Choose..." name="defaultBillAddressName"></app-searchable-select>
+      </div>
+    </div>
+
+    <!-- ══════ Attributes ══════ -->
+    <app-attribute-accordion
+      [attributes]="allAttributes"
+      title="Attributes"
+      accordionId="supplierAttrAccordion"
+      namePrefix="supAttr_"
+      [startExpanded]="true">
+    </app-attribute-accordion>
+
+    <!-- ══════ Action Buttons ══════ -->
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" (click)="openAddressListModal()"><i class="bi bi-geo-alt"></i> Addresses</button>
+      <button type="button" class="btn-secondary" (click)="openContractListModal()"><i class="bi bi-file-earmark-text"></i> Contracts</button>
+      <button type="submit" class="btn-save" [disabled]="isSaving">
+        <span *ngIf="!isSaving"><i class="bi bi-check-lg"></i> Update</span>
+        <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Updating...</span>
+      </button>
+      <a routerLink="/app/supplier" class="btn-cancel">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="form-card">
+    <div class="loading-state">
+      <div class="loader-ring"></div>
+      <p>Loading supplier data...</p>
+    </div>
+  </div>
+</ng-template>
+
+<!-- ═══ ADDRESS LIST MODAL ═══ -->
+<div class="modal-backdrop-overlay" *ngIf="showAddressListModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>Addresses</h5>
+      <button class="modal-close" (click)="closeAddressListModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <table class="data-table" *ngIf="addresses.length > 0">
+        <thead><tr><th>S.No</th><th>Type</th><th>Address Name</th><th>Address</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let addr of addresses; let i = index">
+            <td>{{ i + 1 }}</td><td>{{ addr.addressType }}</td><td>{{ addr.addressName }}</td><td>{{ addr.address }}</td>
+            <td class="action-cell">
+              <button class="btn-icon edit" (click)="editAddress(i)"><i class="bi bi-pencil"></i></button>
+              <button class="btn-icon delete" (click)="deleteAddress(i)"><i class="bi bi-trash3"></i></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p *ngIf="addresses.length === 0" class="empty-msg">No addresses added yet.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeAddressListModal()">Close</button>
+      <button class="btn-save" (click)="addNewAddress()"><i class="bi bi-plus-lg"></i> Add New Address</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ NEW ADDRESS MODAL ═══ -->
+<div class="modal-backdrop-overlay" *ngIf="showNewAddressModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header">
+      <h5>{{ editingAddressIndex >= 0 ? 'Edit Address' : 'New Address' }}</h5>
+      <button class="modal-close" (click)="closeNewAddressModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row two-col">
+        <div class="form-group"><label>Address Type <span class="required">*</span></label>
+          <app-searchable-select [(ngModel)]="newAddress.addressType" [options]="addressTypeOptions" valueField="value" labelField="text" placeholder="Choose..." name="addrType"></app-searchable-select></div>
+        <div class="form-group"><label>Address Name <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="newAddress.addressName" name="addrName" /></div>
+      </div>
+      <div class="form-row two-col">
+        <div class="form-group"><label>Country <span class="required">*</span></label>
+          <app-searchable-select [(ngModel)]="newAddress.countryId" [options]="countries" valueField="id" labelField="countryName" placeholder="Choose..." name="addrCountry" (selectionChange)="onAddressCountryChange()"></app-searchable-select></div>
+        <div class="form-group"><label>Address <span class="required">*</span></label>
+          <textarea class="form-control" [(ngModel)]="newAddress.address" name="addrAddress" rows="3"></textarea></div>
+      </div>
+      <div class="form-row two-col">
+        <div class="form-group"><label>State <span class="required">*</span></label>
+          <app-searchable-select [(ngModel)]="newAddress.stateId" [options]="addressFilteredStates" valueField="id" labelField="stateName" placeholder="Choose..." name="addrState" (selectionChange)="onAddressStateChange()"></app-searchable-select></div>
+        <div class="form-group"><label>City <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="newAddress.city" name="addrCity" /></div>
+      </div>
+      <div class="form-row two-col">
+        <div class="form-group"><label>Zip Code</label><input type="number" class="form-control" [(ngModel)]="newAddress.zipCode" name="addrZip" /></div>
+        <div class="form-group"><label>Contact Person Name</label><input type="text" class="form-control" [(ngModel)]="newAddress.contactPersonName" name="addrContactName" /></div>
+      </div>
+      <div class="form-row two-col">
+        <div class="form-group"><label>Contact Person Phone</label><input type="text" class="form-control" [(ngModel)]="newAddress.contactPersonPhoneNo" name="addrContactPhone" /></div>
+        <div class="form-group"><label>Contact Person Email</label><input type="email" class="form-control" [(ngModel)]="newAddress.contactPersonEmail" name="addrContactEmail" /></div>
+      </div>
+      <div class="form-row two-col">
+        <div class="form-group"><label>Tax Area <span class="required">*</span></label>
+          <app-searchable-select [(ngModel)]="newAddress.taxAreaId" [options]="taxAreas" valueField="id" labelField="taxArea" placeholder="Choose..." name="addrTaxArea" (selectionChange)="onAddressTaxAreaChange()"></app-searchable-select></div>
+        <div class="form-group"><label>Tax Reg No</label><input type="text" class="form-control" [(ngModel)]="newAddress.taxRegNo" name="addrTaxRegNo" /></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="saveNewAddress()"><i class="bi bi-check-lg"></i> Save</button>
+      <button class="btn-cancel" (click)="closeNewAddressModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CONTRACT LIST MODAL ═══ -->
+<div class="modal-backdrop-overlay" *ngIf="showContractListModal">
+  <div class="modal-dialog extra-wide">
+    <div class="modal-header"><h5>Contracts</h5><button class="modal-close" (click)="closeContractListModal()"><i class="bi bi-x-lg"></i></button></div>
+    <div class="modal-body">
+      <div class="table-responsive">
+        <table class="data-table" *ngIf="contracts.length > 0">
+          <thead><tr><th>S.No</th><th>Warehouse</th><th>Product</th><th>Min Qty</th><th>FOC Qty</th><th>Tester Qty</th><th>Price</th><th>Discount %</th><th>Effective Date</th><th>Applicable</th><th>Favorite</th><th>Fav Qty</th><th>Active</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let c of contracts; let i = index">
+              <td>{{ i + 1 }}</td><td>{{ c.warehouseName }}</td><td>{{ c.productName }}</td><td>{{ c.minQty }}</td><td>{{ c.focQty }}</td><td>{{ c.testerQty }}</td><td>{{ c.price }}</td><td>{{ c.discountPercent }}</td><td>{{ c.effectiveDateFrom | date:'yyyy-MM-dd' }}</td><td>{{ c.applicableFor }}</td><td>{{ c.isFavorite ? 'Yes' : 'No' }}</td><td>{{ c.favoriteQty }}</td>
+              <td><button class="status-toggle" [class.active]="c.isActive" (click)="toggleContractActive(i)">{{ c.isActive ? 'Active' : 'Inactive' }}</button></td>
+              <td class="action-cell"><button class="btn-icon edit" (click)="editContract(i)"><i class="bi bi-pencil"></i></button><button class="btn-icon delete" (click)="deleteContract(i)"><i class="bi bi-trash3"></i></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p *ngIf="contracts.length === 0" class="empty-msg">No contracts added yet.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeContractListModal()">Close</button>
+      <button class="btn-save" (click)="addNewContract()"><i class="bi bi-plus-lg"></i> Add New</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ NEW CONTRACT MODAL ═══ -->
+<div class="modal-backdrop-overlay" *ngIf="showNewContractModal">
+  <div class="modal-dialog wide">
+    <div class="modal-header"><h5>{{ editingContractIndex >= 0 ? 'Edit Contract' : 'New Contract' }}</h5><button class="modal-close" (click)="closeNewContractModal()"><i class="bi bi-x-lg"></i></button></div>
+    <div class="modal-body">
+      <div class="form-row two-col">
+        <div class="form-group"><label>Warehouse</label>
+          <app-searchable-select [(ngModel)]="newContract.warehouseId" [options]="warehouses" valueField="warehouseId" labelField="name" placeholder="Choose..." name="ctrWh" (selectionChange)="onContractWarehouseChange()"></app-searchable-select></div>
+        <div class="form-group"><label>Product</label>
+          <app-searchable-select [(ngModel)]="newContract.productId" [options]="products" valueField="productId" labelField="productName" placeholder="Choose..." name="ctrProd" (selectionChange)="onContractProductChange()"></app-searchable-select></div>
+      </div>
+      <div class="form-row three-col">
+        <div class="form-group"><label>Minimum Quantity</label><input type="number" class="form-control" [(ngModel)]="newContract.minQty" name="ctrMin" min="0" step="0.001" /></div>
+        <div class="form-group"><label>FOC Quantity</label><input type="number" class="form-control" [(ngModel)]="newContract.focQty" name="ctrFoc" min="0" step="0.001" /></div>
+        <div class="form-group"><label>Tester Quantity</label><input type="number" class="form-control" [(ngModel)]="newContract.testerQty" name="ctrTester" min="0" step="0.001" /></div>
+      </div>
+      <div class="form-row three-col">
+        <div class="form-group"><label>Price</label><input type="number" class="form-control" [(ngModel)]="newContract.price" name="ctrPrice" min="0" step="0.001" /></div>
+        <div class="form-group"><label>Discount %</label><input type="number" class="form-control" [(ngModel)]="newContract.discountPercent" name="ctrDisc" min="0" max="100" step="0.001" /></div>
+        <div class="form-group"><label>Effective Date From</label><input type="date" class="form-control" [(ngModel)]="newContract.effectiveDateFrom" name="ctrDate" /></div>
+      </div>
+      <div class="form-row three-col">
+        <div class="form-group"><label>Party Item No</label><input type="text" class="form-control" [(ngModel)]="newContract.partyItemNo" name="ctrPartyNo" /></div>
+        <div class="form-group"><label>Party Item Name</label><input type="text" class="form-control" [(ngModel)]="newContract.partyItemName" name="ctrPartyName" /></div>
+        <div class="form-group"><label>Lead Days</label><input type="number" class="form-control" [(ngModel)]="newContract.deliveryLeadDays" name="ctrLead" /></div>
+      </div>
+      <div class="form-row four-col">
+        <div class="form-group"><label>Applicable For</label><app-searchable-select [(ngModel)]="newContract.applicableFor" [options]="applicableForOptions" valueField="value" labelField="text" placeholder="Choose..." name="ctrApplicable"></app-searchable-select></div>
+        <div class="form-group"><label class="checkbox-label"><input type="checkbox" [(ngModel)]="newContract.isActive" name="ctrActive" /> Active</label></div>
+        <div class="form-group"><label class="checkbox-label"><input type="checkbox" [(ngModel)]="newContract.isFavorite" name="ctrFav" /> Favorite</label></div>
+        <div class="form-group"><label>Favorite Quantity</label><input type="number" class="form-control" [(ngModel)]="newContract.favoriteQty" name="ctrFavQty" min="0" step="0.001" /></div>
+      </div>
+      <div class="form-group"><label>Remarks</label><textarea class="form-control" [(ngModel)]="newContract.remarks" name="ctrRemarks" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" (click)="saveNewContract()"><i class="bi bi-check-lg"></i> Save</button>
+      <button class="btn-cancel" (click)="closeNewContractModal()">Cancel</button>
+    </div>
+  </div>
+</div>

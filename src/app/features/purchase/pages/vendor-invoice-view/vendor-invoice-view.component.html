@@ -1,0 +1,257 @@
+<!-- Vendor Purchase Invoice View — matches Blazor PurchaseInvoiceDetailsASNPage.razor -->
+<div class="view-page" *ngIf="!isLoading && master; else loadingTpl">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i></button>
+      <div class="page-header-title">
+        <h2>Purchase Detail : {{ master.voucherNo }}</h2>
+        <span class="status-badge"
+          [class.approved]="isApproved"
+          [class.draft]="isDraft">
+          {{ master.paymentStatus || 'Draft' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Actions dropdown — matches Blazor conditional menu -->
+    <div class="dropdown-wrapper">
+      <button class="btn-actions" (click)="toggleActions()">
+        <i class="bi bi-list"></i> Actions
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      <div class="action-backdrop" *ngIf="showActionsDropdown" (click)="closeActions()"></div>
+      <div class="actions-menu" *ngIf="showActionsDropdown">
+
+        <!-- ── Draft menu — matches Blazor lines 59-96 ── -->
+        <ng-container *ngIf="isDraft">
+          <a class="menu-item" (click)="onPrintDetails()"><i class="bi bi-printer"></i> Print Details</a>
+          <a class="menu-item" (click)="onPrintPdf()"><i class="bi bi-file-earmark-arrow-down"></i> PDF</a>
+          <a class="menu-item" (click)="onStockPosting()"><i class="bi bi-boxes"></i> Stock Posting</a>
+          <a class="menu-item" (click)="onLedgerPosting()"><i class="bi bi-journal-text"></i> Ledger Posting</a>
+          <a class="menu-item" (click)="onWarehouseEntry()"><i class="bi bi-building"></i> Warehouse Entry</a>
+          <a class="menu-item" (click)="onGstLedger()"><i class="bi bi-building"></i> GST Ledger</a>
+          <a class="menu-item" (click)="onTdsLedger()"><i class="bi bi-building"></i> TDS Ledger</a>
+        </ng-container>
+
+        <!-- ── Approved menu — matches Blazor lines 98-160 ── -->
+        <ng-container *ngIf="isApproved">
+          <a class="menu-item" (click)="onInvoicePrint()"><i class="bi bi-printer"></i> Invoice Print</a>
+          <a class="menu-item" (click)="onPrintDetails()"><i class="bi bi-printer"></i> Print Details</a>
+          <a class="menu-item" (click)="onPrintPdf()"><i class="bi bi-file-earmark-arrow-down"></i> PDF</a>
+          <a class="menu-item" (click)="onStockPosting()"><i class="bi bi-boxes"></i> Stock Posting</a>
+          <a class="menu-item" (click)="onLedgerPosting()"><i class="bi bi-journal-text"></i> Ledger Posting</a>
+          <a class="menu-item" (click)="onWarehouseEntry()"><i class="bi bi-building"></i> Warehouse Entry</a>
+          <a class="menu-item" (click)="onGstLedger()"><i class="bi bi-building"></i> GST Ledger</a>
+          <a class="menu-item" (click)="onTdsLedger()"><i class="bi bi-building"></i> TDS Ledger</a>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ View Card ═══ -->
+  <div class="view-card" id="printable-form">
+
+    <!-- ── Info Row: Supplier / Company / Invoice Info ── -->
+    <div class="info-row">
+      <div class="info-col">
+        <h4 class="info-title">Supplier Info</h4>
+        <p class="info-line name">{{ supplier.ledgerName }}</p>
+        <p class="info-line" *ngIf="supplier.email">{{ supplier.email }}</p>
+        <p class="info-line" *ngIf="supplier.phone">{{ supplier.phone }}</p>
+        <p class="info-line" *ngIf="supplier.address">{{ supplier.address }}</p>
+        <p class="info-line" *ngIf="supplier.pan">{{ supplier.pan }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Company Info</h4>
+        <p class="info-line name">{{ company.companyName }}</p>
+        <p class="info-line" *ngIf="company.email">{{ company.email }}</p>
+        <p class="info-line" *ngIf="company.phoneNo">{{ company.phoneNo }}</p>
+        <p class="info-line" *ngIf="company.address">{{ company.address }}</p>
+      </div>
+      <div class="info-col">
+        <h4 class="info-title">Invoice Info</h4>
+        <p class="info-line"><strong>Voucher No:</strong> {{ master.voucherNo }}</p>
+        <p class="info-line"><strong>Date:</strong> {{ formatDate(master.date) }}</p>
+        <p class="info-line"><strong>Reference:</strong> {{ master.reference }}</p>
+        <p class="info-line"><strong>Status:</strong> {{ master.status }}</p>
+        <p class="info-line" *ngIf="supplier.salePersonName"><strong>Sales Person Name:</strong> {{ supplier.salePersonName }}</p>
+      </div>
+    </div>
+
+    <!-- ── Product Line Items Table ── -->
+    <div class="table-wrapper">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Product Name</th>
+            <th>Type</th>
+            <th>Non Inventory</th>
+            <th class="text-center">Qty</th>
+            <th class="text-center">Return Qty</th>
+            <th class="text-center" *ngIf="showTesterQtyColumn">Tester Qty</th>
+            <th class="text-center" *ngIf="showTesterQtyColumn">Tester Return Qty</th>
+            <th class="text-center" *ngIf="showFOCQtyColumn">Foc Qty</th>
+            <th class="text-center" *ngIf="showFOCQtyColumn">Foc Return Qty</th>
+            <th>Unit</th>
+            <th class="text-right">Price</th>
+            <th class="text-right">Discount</th>
+            <th class="text-right">Tax</th>
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of productList">
+            <td>{{ item.productName }}</td>
+            <td>{{ item.type }}</td>
+            <td>{{ item.nonInventory ? 'Yes' : 'No' }}</td>
+            <td class="text-center">{{ item.qty }}</td>
+            <td class="text-center">{{ item.invoicedQty }}</td>
+            <td class="text-center" *ngIf="showTesterQtyColumn">{{ item.testerQty }}</td>
+            <td class="text-center" *ngIf="showTesterQtyColumn">{{ item.invoicedTesterQty }}</td>
+            <td class="text-center" *ngIf="showFOCQtyColumn">{{ item.focQty }}</td>
+            <td class="text-center" *ngIf="showFOCQtyColumn">{{ item.invoicedFocQty }}</td>
+            <td>{{ item.unitName }}</td>
+            <td class="text-right">{{ item.purchaseRate }}</td>
+            <td class="text-right">{{ item.discountAmount }}</td>
+            <td class="text-right">{{ getTaxName(item.taxId) }}</td>
+            <td class="text-right">{{ item.amount }}</td>
+          </tr>
+          <tr *ngIf="productList.length === 0">
+            <td [attr.colspan]="10 + (showTesterQtyColumn ? 2 : 0) + (showFOCQtyColumn ? 2 : 0)" class="empty-row">
+              No line items found
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Totals ── -->
+    <div class="totals-section">
+      <div class="total-row">
+        <span class="total-label">Sub Total</span>
+        <span class="total-value">{{ master.totalAmount }}</span>
+      </div>
+      <div class="total-row">
+        <span class="total-label">Discount(%)</span>
+        <span class="total-value">{{ master.disPer }}</span>
+      </div>
+      <div class="total-row">
+        <span class="total-label">Taxable Total</span>
+        <span class="total-value">{{ master.netAmounts }}</span>
+      </div>
+
+      <!-- Advance Tax breakdown — matches Blazor lines 336-354 -->
+      <ng-container *ngIf="master.isAdvanceTax && advanceTaxLedgerList.length > 0">
+        <div class="total-row" *ngFor="let tax of advanceTaxLedgerList">
+          <span class="total-label">{{ tax.taxType }}-{{ tax.taxComponent }}</span>
+          <span class="total-value">{{ tax.taxAmount }}</span>
+        </div>
+        <div class="total-row" *ngIf="roundOffAmount !== 0">
+          <span class="total-label">Round Off Tax</span>
+          <span class="total-value">{{ roundOffAmount }}</span>
+        </div>
+      </ng-container>
+
+      <div class="total-row">
+        <span class="total-label">Tax Amount</span>
+        <span class="total-value">{{ master.totalTax }}</span>
+      </div>
+
+      <!-- TDS Amount — only shown if supplier isTdsLiable -->
+      <div class="total-row" *ngIf="isTdsLiable">
+        <span class="total-label">TDS Amount</span>
+        <span class="total-value">{{ master.totalTdsAmount }}</span>
+      </div>
+
+      <div class="total-row">
+        <span class="total-label">Round Off</span>
+        <span class="total-value">{{ master.roundOff }}</span>
+      </div>
+      <div class="total-row grand-total">
+        <span class="total-label">Grand Total</span>
+        <span class="total-value">{{ currencySymbol }} {{ master.grandTotal }}</span>
+      </div>
+    </div>
+
+    <!-- ── Footer ── -->
+    <div class="view-footer">
+      <div class="footer-row" *ngIf="amountInWords">
+        <strong>Amount In Words:</strong> {{ amountInWords }}
+      </div>
+      <div class="footer-row" *ngIf="supplier.narration">
+        <strong>Notes:</strong> {{ supplier.narration }}
+      </div>
+      <div class="footer-row" *ngIf="master.addedDate">
+        <strong>Created by:</strong> {{ master.userId }} — {{ formatDateTime(master.addedDate) }}
+      </div>
+      <div class="footer-row">
+        <strong>Approved by:</strong>
+        <span *ngIf="isDraft"> Not Approved</span>
+        <span *ngIf="!isDraft"> {{ master.userId }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Posting Data Modal — matches Blazor CommonPostingModal ═══ -->
+<div class="modal-overlay" *ngIf="showPostingModal" (click)="closePostingModal()">
+  <div class="posting-modal" (click)="$event.stopPropagation()">
+    <div class="posting-modal-header">
+      <h5>{{ postingModalTitle }}</h5>
+      <button class="btn-close-modal" (click)="closePostingModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="posting-modal-body">
+      <ng-container *ngIf="postingLoading">
+        <div class="posting-loading">
+          <div class="spinner"></div>
+          <p>Loading Data...</p>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="!postingLoading && postingData.length === 0">
+        <div class="posting-empty">No Records found.</div>
+      </ng-container>
+      <ng-container *ngIf="!postingLoading && postingData.length > 0">
+        <div class="posting-table-wrap">
+          <table class="posting-table">
+            <thead>
+              <tr>
+                <th *ngFor="let col of postingColumns" [class.text-right]="col.align === 'right'" [class.text-center]="col.align === 'center'">
+                  {{ col.label }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of postingData">
+                <td *ngFor="let col of postingColumns" [class.text-right]="col.align === 'right'" [class.text-center]="col.align === 'center'">
+                  {{ getCellValue(row, col.key) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+    </div>
+    <div class="posting-modal-footer">
+      <button class="btn-modal-close" (click)="closePostingModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Template -->
+<ng-template #loadingTpl>
+  <div class="view-page" *ngIf="isLoading">
+    <div class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Loading invoice details...</p>
+    </div>
+  </div>
+  <div class="view-page" *ngIf="!isLoading && !master">
+    <div class="not-found-container">
+      <i class="bi bi-exclamation-circle"></i>
+      <h3>Invoice not found!</h3>
+      <button class="btn-back-link" (click)="goBack()">Back to List</button>
+    </div>
+  </div>
+</ng-template>

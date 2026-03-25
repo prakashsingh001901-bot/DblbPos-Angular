@@ -1,0 +1,309 @@
+<!-- Public Homepage — Modern design, data flow matches Blazor Index.razor -->
+
+<!-- Top Navbar (matches Blazor FrontMenu.razor) -->
+<nav class="public-nav">
+  <div class="nav-container">
+    <a class="nav-brand" (click)="navigateHome()" style="cursor:pointer;">
+      <i class="bi bi-box-seam-fill brand-icon"></i>
+      <span>DBLB Tech</span>
+    </a>
+    <button class="nav-toggle" (click)="mobileMenuOpen = !mobileMenuOpen">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" [class.open]="mobileMenuOpen">
+      <li><a (click)="navigateHome()" style="cursor:pointer;" class="active">Home</a></li>
+      <li><a routerLink="/about" (click)="mobileMenuOpen = false">About</a></li>
+      <li><a routerLink="/feature" (click)="mobileMenuOpen = false">Features</a></li>
+      <li><a routerLink="/pricing" (click)="mobileMenuOpen = false">Pricing</a></li>
+      <li><a routerLink="/blog" (click)="mobileMenuOpen = false">Blogs</a></li>
+      <li class="has-dropdown">
+        <a (click)="pagesMenuOpen = !pagesMenuOpen" style="cursor:pointer;">Pages <i class="bi bi-chevron-down"></i></a>
+        <ul class="dropdown-menu" [class.open]="pagesMenuOpen">
+          <li><a routerLink="/terms-condition" (click)="pagesMenuOpen = false; mobileMenuOpen = false">Terms &amp; Condition</a></li>
+          <li><a routerLink="/privacy-policy" (click)="pagesMenuOpen = false; mobileMenuOpen = false">Privacy Policy</a></li>
+          <li><a routerLink="/general-policy" (click)="pagesMenuOpen = false; mobileMenuOpen = false">General Policy</a></li>
+        </ul>
+      </li>
+      <li><a routerLink="/faq" (click)="mobileMenuOpen = false">FAQ</a></li>
+      <li><a routerLink="/contact" (click)="mobileMenuOpen = false">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <ng-container *ngIf="isLoggedIn; else notLoggedIn">
+        <button class="btn-nav btn-dashboard" (click)="navigateToDashboard()">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </button>
+      </ng-container>
+      <ng-template #notLoggedIn>
+        <a routerLink="/auth/login" class="btn-nav btn-signin">Sign In</a>
+        <a routerLink="/auth/register" class="btn-nav btn-signup">Sign Up</a>
+      </ng-template>
+    </div>
+  </div>
+</nav>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-container">
+  <div class="spinner"></div>
+  <p class="loading-text">Loading...</p>
+</div>
+
+<!-- API Error Banner -->
+<div *ngIf="loadError && !isLoading" class="api-error-banner">
+  <i class="bi bi-exclamation-triangle"></i>
+  <span>Unable to load live data. Showing default content.</span>
+</div>
+
+<ng-container *ngIf="!isLoading">
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <span class="hero-badge">Modern ERP Solution</span>
+        <h1 *ngIf="hero">{{ hero.heading }}</h1>
+        <h1 *ngIf="!hero">All-in-One ERP for Modern Business</h1>
+        <p *ngIf="hero">{{ hero.subHeading }}</p>
+        <p *ngIf="!hero">Manage inventory, sales, purchases, accounting, HR, and more — all in one powerful platform.</p>
+        <div class="hero-cta">
+          <a routerLink="/auth/register" class="btn-primary-lg">
+            Get Started Free <i class="bi bi-arrow-right"></i>
+          </a>
+          <a routerLink="/auth/login" class="btn-outline-lg">
+            Sign In <i class="bi bi-box-arrow-in-right"></i>
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Companies</span></div>
+          <div class="stat"><span class="stat-num">50K+</span><span class="stat-label">Invoices/mo</span></div>
+          <div class="stat"><span class="stat-num">99.9%</span><span class="stat-label">Uptime</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-mockup">
+          <div class="mockup-header">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="mockup-title">Dashboard</span>
+          </div>
+          <div class="mockup-body">
+            <div class="mockup-sidebar">
+              <div class="sb-item active"></div>
+              <div class="sb-item"></div>
+              <div class="sb-item"></div>
+              <div class="sb-item"></div>
+              <div class="sb-item"></div>
+            </div>
+            <div class="mockup-main">
+              <div class="mockup-row">
+                <div class="mockup-card c1"></div>
+                <div class="mockup-card c2"></div>
+                <div class="mockup-card c3"></div>
+              </div>
+              <div class="mockup-chart"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Features Section -->
+  <section id="services" class="features-section">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-tag" *ngIf="featuresPage">{{ featuresPage.title }}</span>
+        <span class="section-tag" *ngIf="!featuresPage">Features</span>
+        <h2>{{ featuresPage?.heading || 'Powerful Features' }}</h2>
+        <p>{{ featuresPage?.subHeading || 'Everything you need to run your business' }}</p>
+      </div>
+      <div class="features-grid" *ngIf="featureItems.length > 0">
+        <div class="feature-card" *ngFor="let feature of featureItems; let i = index"
+             [style.animation-delay]="(i * 0.08) + 's'">
+          <div class="feature-icon">
+            <i [class]="feature.icon || 'bi bi-gear'"></i>
+          </div>
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.description }}</p>
+        </div>
+      </div>
+      <!-- Fallback features when API returns none -->
+      <div class="features-grid" *ngIf="featureItems.length === 0">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-box-seam"></i></div>
+          <h3>Inventory Management</h3>
+          <p>Track products, stock levels, warehouses, and more with real-time accuracy.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-receipt"></i></div>
+          <h3>Sales & POS</h3>
+          <p>Fast invoicing, point-of-sale, quotations, and complete sales lifecycle.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-calculator"></i></div>
+          <h3>Accounting</h3>
+          <p>General ledger, journal entries, bank reconciliation, and financial reports.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-bag"></i></div>
+          <h3>Purchase Management</h3>
+          <p>Purchase orders, supplier management, GRN, and procurement workflows.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-people"></i></div>
+          <h3>HR & Payroll</h3>
+          <p>Employee records, attendance, leave management, and payroll processing.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-building"></i></div>
+          <h3>Multi-Company</h3>
+          <p>Manage multiple companies and warehouses from a single platform.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing-table" class="pricing-section" *ngIf="packages.length > 0">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-tag" *ngIf="pricingPage">{{ pricingPage.title }}</span>
+        <h2>{{ pricingPage?.heading || 'Simple Pricing' }}</h2>
+        <p>{{ pricingPage?.subHeading || 'Choose the plan that fits your business' }}</p>
+      </div>
+
+      <div class="pricing-toggle">
+        <button [class.active]="selectedPricingTab === 'Monthly'" (click)="selectedPricingTab = 'Monthly'">Monthly</button>
+        <button [class.active]="selectedPricingTab === 'Yearly'" (click)="selectedPricingTab = 'Yearly'">Yearly</button>
+        <button [class.active]="selectedPricingTab === 'Lifetime'" (click)="selectedPricingTab = 'Lifetime'">Lifetime</button>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="pricing-card" *ngFor="let pkg of filteredPackages"
+             [class.popular]="pkg.isPopular === 'Yes'">
+          <div class="popular-badge" *ngIf="pkg.isPopular === 'Yes'">Most Popular</div>
+          <h3>{{ pkg.packageName }}</h3>
+          <div class="pricing-price">
+            <span class="original" *ngIf="pkg.discount > 0"><del>{{ pkg.cost }}</del></span>
+            <span class="discount-badge" *ngIf="pkg.discount > 0">{{ pkg.discount }}% OFF</span>
+            <div class="final-price">
+              <span class="amount">{{ pkg.finalPrice }}</span>
+              <span class="period">/ {{ selectedPricingTab }}</span>
+            </div>
+          </div>
+          <div class="trial-info" *ngIf="pkg.trailDays > 0">
+            {{ pkg.trailDays }} Days Free Trial
+          </div>
+          <div class="trial-info no-trial" *ngIf="pkg.trailDays === 0">
+            No Trial Available
+          </div>
+          <ul class="pricing-features">
+            <li><i class="bi bi-check-circle-fill"></i> {{ pkg.userLimit }} System Users</li>
+            <li><i class="bi bi-check-circle-fill"></i> {{ pkg.invoiceLimit }} Invoices</li>
+            <li><i class="bi bi-check-circle-fill"></i> {{ pkg.quotationLimit }} Quotations</li>
+            <li><i class="bi bi-check-circle-fill"></i> {{ pkg.productLimit }} Products</li>
+            <li><i class="bi bi-check-circle-fill"></i> {{ pkg.customerLimit }} Customers</li>
+          </ul>
+          <a [routerLink]="['/auth/register']" [queryParams]="{packageId: pkg.packageId}" class="btn-select">
+            Select Plan <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Blog Section — always shows with fallback -->
+  <section id="blogs" class="blog-section">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-tag" *ngIf="blogPage">{{ blogPage.title }}</span>
+        <span class="section-tag" *ngIf="!blogPage">Blog</span>
+        <h2>{{ blogPage?.heading || 'Latest Blog' }}</h2>
+        <p>{{ blogPage?.subHeading || 'Stay updated with the latest from us' }}</p>
+      </div>
+
+      <!-- Blog cards from API -->
+      <div class="blog-grid" *ngIf="blogItems.length > 0">
+        <div class="blog-card" *ngFor="let blog of blogItems">
+          <div class="blog-img-wrap">
+            <img *ngIf="blog.image" [src]="blog.image" [alt]="blog.title" />
+            <div *ngIf="!blog.image" class="blog-img-placeholder">
+              <i class="bi bi-file-text"></i>
+            </div>
+          </div>
+          <div class="blog-body">
+            <span class="blog-date">{{ blog.addedDate | date:'mediumDate' }}</span>
+            <h4>{{ blog.title }}</h4>
+            <a class="blog-link" [routerLink]="['/blog']">Read More <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fallback when no blogs from API -->
+      <div class="blog-empty" *ngIf="blogItems.length === 0">
+        <div class="blog-empty-content">
+          <i class="bi bi-journal-richtext"></i>
+          <h3>Blog Coming Soon</h3>
+          <p>We're working on great content. Check back soon for the latest articles and updates.</p>
+          <a routerLink="/blog" class="btn-view-all">View Blog Page <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter Section -->
+  <section id="newsletter" class="newsletter-section">
+    <div class="section-container">
+      <div class="section-header light">
+        <span class="section-tag light-tag">Newsletter</span>
+        <h2>Subscribe to Our Newsletter</h2>
+        <p>We care about privacy, and will never share your data.</p>
+      </div>
+      <div class="newsletter-form">
+        <input type="email" [(ngModel)]="emailAddress" placeholder="Enter your email address" />
+        <button (click)="subscribe()">Subscribe <i class="bi bi-arrow-right"></i></button>
+      </div>
+      <div *ngIf="subscribeMessage" class="subscribe-msg" [class.error]="subscribeError">
+        {{ subscribeMessage }}
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer (matches Blazor FrontMenu links) -->
+  <footer class="public-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <i class="bi bi-box-seam-fill"></i>
+          <span>DBLB Tech</span>
+        </div>
+        <p>Modern ERP & POS solution for businesses of all sizes.</p>
+      </div>
+      <div class="footer-links">
+        <h5>Quick Links</h5>
+        <a routerLink="/">Home</a>
+        <a routerLink="/about">About</a>
+        <a routerLink="/feature">Features</a>
+        <a routerLink="/pricing">Pricing</a>
+        <a routerLink="/blog">Blogs</a>
+      </div>
+      <div class="footer-links">
+        <h5>Support</h5>
+        <a routerLink="/faq">FAQ</a>
+        <a routerLink="/contact">Contact</a>
+        <a routerLink="/terms-condition">Terms & Conditions</a>
+        <a routerLink="/privacy-policy">Privacy Policy</a>
+        <a routerLink="/general-policy">General Policy</a>
+      </div>
+      <div class="footer-links">
+        <h5>Account</h5>
+        <a routerLink="/auth/login">Sign In</a>
+        <a routerLink="/auth/register">Sign Up</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; {{ currentYear }} DBLB Tech. All rights reserved.
+    </div>
+  </footer>
+
+</ng-container>

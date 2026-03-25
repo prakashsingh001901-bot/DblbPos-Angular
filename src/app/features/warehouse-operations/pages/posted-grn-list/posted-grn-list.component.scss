@@ -1,0 +1,338 @@
+@import 'master-list';
+
+/* ── Filter button ── */
+.btn-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover {
+    border-color: $border-strong;
+    color: $text-primary;
+    background: $bg-hover;
+  }
+
+  .filter-close-icon {
+    font-size: 14px;
+    color: $color-danger;
+    margin-left: 2px;
+  }
+}
+
+/* ── Export button ── */
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover {
+    border-color: $color-success;
+    color: $color-success;
+    background: $color-success-bg;
+  }
+}
+
+/* ── Filter Panel ── */
+.filter-panel {
+  background: $bg-surface;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  margin-bottom: $space-3;
+  box-shadow: $shadow-xs;
+  overflow: hidden;
+  flex-shrink: 0;
+  animation: filterSlideIn 0.15s ease forwards;
+}
+
+@keyframes filterSlideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.filter-panel-header {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2 $space-4;
+  background: $bg-muted;
+  border-bottom: 1px solid $border-default;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  i { font-size: 13px; color: $text-faint; }
+}
+
+.filter-panel-body {
+  padding: $space-4;
+}
+
+.filter-row {
+  display: flex;
+  gap: $space-4;
+  margin-bottom: $space-3;
+
+  &:last-child { margin-bottom: 0; }
+}
+
+.filter-group {
+  flex: 1;
+  min-width: 0;
+
+  label {
+    display: block;
+    font-size: $font-size-micro;
+    font-weight: $font-weight-medium;
+    color: $text-secondary;
+    margin-bottom: $space-1;
+  }
+
+  &.filter-actions {
+    display: flex;
+    align-items: flex-end;
+    gap: $space-2;
+    flex: 0 0 auto;
+  }
+}
+
+.btn-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px $space-4;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+  white-space: nowrap;
+
+  &:hover {
+    background: $bg-hover;
+    border-color: $border-strong;
+  }
+}
+
+.btn-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px $space-5;
+  background: $accent;
+  color: $text-on-dark;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+  white-space: nowrap;
+
+  &:hover { background: $accent-hover; }
+  &:active { transform: scale(0.98); }
+}
+
+/* ── Print action button inside grid (::ng-deep needed for AG Grid innerHTML) ── */
+:host ::ng-deep .grid-card .action-btn.print-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  background: $accent;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: $font-family;
+  letter-spacing: 0.01em;
+  box-shadow: 0 1px 3px rgba($accent, 0.25);
+  white-space: nowrap;
+
+  &:hover {
+    background: $accent-hover;
+    box-shadow: 0 2px 6px rgba($accent, 0.35);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.96);
+    box-shadow: 0 1px 2px rgba($accent, 0.2);
+  }
+}
+
+/* ── Rollback action button inside grid ── */
+:host ::ng-deep .grid-card .action-btn.rollback-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  background: $color-danger;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: $font-family;
+  letter-spacing: 0.01em;
+  box-shadow: 0 1px 3px rgba($color-danger, 0.25);
+  white-space: nowrap;
+
+  &:hover:not([disabled]) {
+    background: $color-danger-strong;
+    box-shadow: 0 2px 6px rgba($color-danger, 0.35);
+    transform: translateY(-1px);
+  }
+
+  &:active:not([disabled]) {
+    transform: translateY(0) scale(0.96);
+    box-shadow: 0 1px 2px rgba($color-danger, 0.2);
+  }
+
+  &[disabled] {
+    opacity: 0.35;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
+/* ── Receipt modal overlay — consistent with batch-details-modal ── */
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: $z-modal;
+}
+
+.modal-dialog-wrapper {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: $z-modal + 1;
+  width: 92%;
+  max-width: 900px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-content-custom {
+  background: $bg-surface;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-overlay;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+}
+
+.modal-header-custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-3 + 2 $space-4;
+  background: $bg-muted;
+  border-bottom: 1px solid $border-default;
+
+  h5 {
+    margin: 0;
+    font-size: $font-size-secondary;
+    font-weight: 700;
+    color: $text-primary;
+  }
+}
+
+.modal-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  border-radius: $radius-sm;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $bg-hover;
+    color: $color-danger;
+  }
+}
+
+.modal-body-custom {
+  padding: $space-4;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.receipt-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-6 0;
+  color: $text-secondary;
+  font-size: $font-size-secondary;
+}
+
+.receipt-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: $space-3;
+}
+
+.btn-print {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px $space-5;
+  background: $accent;
+  color: $text-on-dark;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover { background: $accent-hover; }
+  &:active { transform: scale(0.98); }
+}

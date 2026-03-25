@@ -1,0 +1,28 @@
+<ng-container *ngIf="visible">
+  <div class="confirm-backdrop" (click)="onBackdropClick()"></div>
+  <div class="confirm-dialog-wrapper">
+    <div class="confirm-content" [class]="'confirm-' + type">
+      <!-- Icon -->
+      <div class="confirm-icon-wrap" [ngClass]="'icon-' + type">
+        <i class="bi"
+           [ngClass]="{
+             'bi-exclamation-triangle': type === 'warning',
+             'bi-exclamation-circle': type === 'danger',
+             'bi-info-circle': type === 'info'
+           }"></i>
+      </div>
+
+      <!-- Text -->
+      <div class="confirm-body">
+        <h6 class="confirm-title">{{ title }}</h6>
+        <p class="confirm-message">{{ message }}</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="confirm-actions">
+        <button class="confirm-btn cancel" (click)="onCancel()">{{ cancelText }}</button>
+        <button class="confirm-btn primary" [ngClass]="'btn-' + type" (click)="onConfirm()">{{ confirmText }}</button>
+      </div>
+    </div>
+  </div>
+</ng-container>

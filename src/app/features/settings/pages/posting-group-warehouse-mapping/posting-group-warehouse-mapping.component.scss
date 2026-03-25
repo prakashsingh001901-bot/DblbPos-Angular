@@ -1,0 +1,231 @@
+@import 'design-tokens';
+@import 'master-list';
+
+:host {
+  display: block;
+  height: auto;
+  overflow: auto;
+}
+
+.page-header {
+  margin-bottom: $space-3;
+}
+.page-header-left h4 {
+  font-size: 15px;
+  font-weight: $font-weight-semibold;
+  color: $text-primary;
+  margin: 0;
+  letter-spacing: $letter-spacing-tight;
+}
+
+/* ── Card container ── */
+.pgm-card {
+  background: $bg-surface;
+  border-radius: $radius-lg;
+  border: 1px solid $border-default;
+  box-shadow: $shadow-xs;
+  padding: $space-5;
+}
+
+/* ── Filter row ── */
+.pgm-filter-row {
+  max-width: 400px;
+  margin-bottom: $space-4;
+}
+
+.pgm-label {
+  display: block;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+  margin-bottom: $space-1;
+}
+
+.pgm-field {
+  margin-bottom: $space-3;
+}
+
+/* ── Loading ── */
+.pgm-loading {
+  text-align: center;
+  padding: $space-5 0;
+}
+
+/* ── Editable table ── */
+.pgm-table-wrapper {
+  overflow-x: auto;
+  margin-top: $space-3;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+}
+
+.pgm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-secondary;
+  min-width: 1400px;
+
+  thead {
+    background: $bg-muted;
+
+    th {
+      padding: $space-2 $space-3;
+      font-size: $font-size-micro;
+      font-weight: $font-weight-semibold;
+      color: $text-secondary;
+      text-transform: capitalize;
+      white-space: nowrap;
+      border-bottom: 1px solid $border-default;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid $border-light;
+      transition: background $transition-fast;
+
+      &:last-child { border-bottom: none; }
+      &:hover { background: $bg-hover; }
+    }
+
+    td {
+      padding: $space-2;
+      vertical-align: middle;
+    }
+  }
+
+  .col-posting-group { min-width: 200px; }
+  .col-ledger { min-width: 180px; }
+  .col-actions { min-width: 140px; white-space: nowrap; }
+}
+
+.empty-row {
+  text-align: center;
+  color: $text-muted;
+  padding: $space-5 !important;
+  font-size: $font-size-secondary;
+}
+
+/* ── Actions cell ── */
+.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2 $space-3 !important;
+}
+
+.btn-toggle-active {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px $space-3;
+  border-radius: $radius-sm;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-medium;
+  border: 1px solid $border-default;
+  background: $bg-surface;
+  color: $text-muted;
+  cursor: pointer;
+  transition: all $transition-fast;
+  white-space: nowrap;
+
+  &.active {
+    background: $color-success-bg;
+    color: $color-success-strong;
+    border-color: $color-success-border;
+  }
+
+  &:hover { background: $bg-hover; }
+}
+
+.btn-row-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: $radius-sm;
+  border: 1px solid $color-danger-border;
+  background: $color-danger-bg;
+  color: $color-danger;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $color-danger;
+    color: $text-on-dark;
+  }
+
+  i { font-size: 13px; }
+}
+
+/* ── Footer buttons ── */
+.pgm-footer {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  margin-top: $space-4;
+  padding-top: $space-4;
+  border-top: 1px solid $border-light;
+}
+
+.btn-add-row {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: $space-2 $space-4;
+  border-radius: $radius-sm;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  border: 1px solid $border-default;
+  background: $bg-surface;
+  color: $text-primary;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $bg-hover;
+    border-color: $border-strong;
+  }
+
+  i { font-size: 14px; }
+}
+
+.btn-save-all {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: $space-2 $space-5;
+  border-radius: $radius-sm;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  border: none;
+  background: $accent;
+  color: $text-on-dark;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover { background: $accent-hover; }
+  &:active { background: $accent-active; }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  i { font-size: 14px; }
+}
+
+/* ── Spin animation ── */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.spin { animation: spin 1s linear infinite; }
+
+/* ── Responsive: collapse searchable-select size in table cells ── */
+::ng-deep .pgm-table app-searchable-select {
+  .select-trigger {
+    min-height: 32px;
+    font-size: $font-size-micro;
+    padding: 2px $space-2;
+  }
+}

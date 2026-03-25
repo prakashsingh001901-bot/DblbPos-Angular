@@ -1,0 +1,75 @@
+@import 'master-list';
+@import 'design-tokens';
+
+/* Amount input-group: operator select + amount input side by side (matches Blazor) */
+.amount-input-group {
+  display: flex;
+  align-items: stretch;
+
+  .amount-operator {
+    width: 60px;
+    min-width: 60px;
+    flex: 0 0 60px;
+    padding: 7px 4px;
+    border: 1px solid $border-default;
+    border-right: none;
+    border-radius: $radius-md 0 0 $radius-md;
+    font-size: $font-size-secondary;
+    font-family: $font-family;
+    color: $text-primary;
+    background: $bg-muted;
+    appearance: none;
+    -webkit-appearance: none;
+    text-align: center;
+    cursor: pointer;
+    outline: none;
+
+    &:focus {
+      border-color: $accent;
+      box-shadow: 0 0 0 2px $accent-subtle;
+      z-index: 1;
+      position: relative;
+    }
+  }
+
+  .form-control {
+    border-radius: 0 $radius-md $radius-md 0;
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* Active checkbox wrapper to align with label height */
+.form-check-wrap {
+  display: flex;
+  align-items: center;
+  height: 34px;
+
+  input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: $accent;
+    cursor: pointer;
+  }
+}
+
+/* Line Details button — primary/blue style (matches Blazor btn-primary) */
+.btn-line-details {
+  padding: 7px $space-5;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  border: none;
+  font-family: $font-family;
+  transition: all $transition-fast;
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  background: $accent;
+  color: #fff;
+  margin-right: auto;
+
+  &:hover { background: $accent-hover; }
+  &:active { transform: scale(0.98); }
+}

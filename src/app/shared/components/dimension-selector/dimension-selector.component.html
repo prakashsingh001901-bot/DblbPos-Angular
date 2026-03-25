@@ -1,0 +1,63 @@
+<!-- Accordion body content — matches Blazor DimensionSetSelectorComponent.razor -->
+<div class="row">
+  <button class="btn btn-dimension-select mt-2" type="button" (click)="openModal()">
+    Select Dimension Id
+  </button>
+</div>
+
+<!-- Selected dimension display — matches Blazor selectedDimensionRow card -->
+<div *ngIf="selectedDimensionRow" class="card mt-3">
+  <div class="card-header bg-light">
+    <strong>Selected Dimension Id: {{ selectedDimensionRow.dimensionId }}</strong>
+  </div>
+  <div class="card-body">
+    <div class="attribute-grid">
+      <div *ngFor="let attr of selectedDimensionRow.dimensionDetails" class="attribute-card">
+        <label class="attribute-label">{{ attr.attributeName }}</label>
+        <div class="readonly-value">{{ attr.defaultValue }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p *ngIf="!selectedDimensionRow && dimensionRows.length === 0" class="text-muted mt-2">No dimension data available.</p>
+
+<!-- Dimension Selection Modal — matches Blazor DimensionSetSelectorComponent modal -->
+<div class="dim-modal-backdrop" [class.visible]="showModal" (click)="closeModal()">
+  <div class="dim-modal-dialog" (click)="$event.stopPropagation()">
+    <div class="dim-modal-header">
+      <h5 class="dim-modal-title">Select Dimension Id</h5>
+      <button type="button" class="dim-modal-close" (click)="closeModal()">&times;</button>
+    </div>
+    <div class="dim-modal-body">
+      <div *ngIf="dimensionRows.length > 0" class="dim-table-wrap">
+        <table class="dim-table">
+          <thead>
+            <tr>
+              <th class="text-center">Select</th>
+              <th class="text-center">Dimension Id</th>
+              <th *ngFor="let col of dimensionRows[0]?.dimensionDetails" class="text-center">{{ col.attributeName }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of dimensionRows" class="dim-row"
+                [class.selected]="selectedDimensionRow?.dimensionId === row.dimensionId"
+                (click)="selectDimension(row.dimensionId)">
+              <td class="text-center">
+                <input type="radio" name="selectedDimensionRadio" class="dim-radio"
+                       [value]="row.dimensionId"
+                       [checked]="selectedDimensionRow?.dimensionId === row.dimensionId"
+                       (change)="selectDimension(row.dimensionId)" />
+              </td>
+              <td class="text-center fw-600">{{ row.dimensionId }}</td>
+              <td *ngFor="let detail of row.dimensionDetails" class="text-center">{{ detail.defaultValue }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div *ngIf="dimensionRows.length === 0" class="dim-empty">
+        <span>No data available.</span>
+      </div>
+    </div>
+  </div>
+</div>

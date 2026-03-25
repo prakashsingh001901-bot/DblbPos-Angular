@@ -1,0 +1,184 @@
+@import 'form-card';
+@import 'design-tokens';
+
+/* ── Line Items Table ── */
+.line-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  overflow: hidden;
+
+  thead tr {
+    background: #F3F2F7;
+  }
+
+  th {
+    font-size: $font-size-micro;
+    font-weight: $font-weight-semibold;
+    color: #5E5873;
+    padding: 8px 10px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid $border-default;
+  }
+
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid $border-light;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background: $bg-hover;
+  }
+
+  .col-sr { width: 40px; text-align: center; color: $text-muted; font-size: $font-size-micro; }
+  .col-account { min-width: 220px; }
+  .col-debit { width: 150px; }
+  .col-credit { width: 150px; }
+  .col-narration { min-width: 180px; }
+  .col-action { width: 40px; text-align: center; }
+
+  input.form-control {
+    height: 32px;
+    font-size: $font-size-micro;
+    padding: 4px 8px;
+  }
+
+  .text-right { text-align: right; }
+  .text-danger { color: $color-danger; }
+
+  tfoot {
+    td {
+      padding: 8px 10px;
+      border-bottom: none;
+    }
+
+    .totals-row {
+      background: #F8F8F8;
+      border-top: 2px solid $border-default;
+    }
+
+    .difference-row {
+      background: #FFF5F5;
+    }
+  }
+}
+
+/* ── Remove button ── */
+.btn-icon-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: $text-muted;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-size: 14px;
+
+  &:hover {
+    background: #FEE2E2;
+    color: $color-danger;
+  }
+}
+
+/* ── Add Row ── */
+.add-row-wrap {
+  margin-top: $space-2;
+}
+
+.btn-add-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: transparent;
+  color: $accent;
+  border: 1px dashed $accent;
+  border-radius: $radius-md;
+  font-size: $font-size-micro;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  &:hover {
+    background: $accent-subtle;
+  }
+}
+
+/* ── Action Buttons ── */
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  margin-top: $space-5;
+  padding-top: $space-4;
+  border-top: 1px solid $border-light;
+}
+
+.btn-cancel {
+  padding: 8px 20px;
+  background: $bg-surface;
+  color: $text-secondary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+  text-decoration: none;
+
+  &:hover { border-color: $border-strong; color: $text-primary; }
+}
+
+.btn-draft {
+  padding: 8px 20px;
+  background: $bg-surface;
+  color: $text-primary;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  i { margin-right: 4px; }
+
+  &:hover { border-color: $accent; color: $accent; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.btn-approve {
+  padding: 8px 20px;
+  background: $accent;
+  color: white;
+  border: 1px solid $accent;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-family;
+
+  i { margin-right: 4px; }
+
+  &:hover { background: $accent-hover; border-color: $accent-hover; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.required { color: $color-danger; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin { animation: spin 1s linear infinite; }

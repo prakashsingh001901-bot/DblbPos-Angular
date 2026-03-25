@@ -1,0 +1,189 @@
+@import 'master-list';
+@import 'form-card';
+@import 'design-tokens';
+
+/* ═══════════════════════════════════════════════════════════
+   Chart Of Account — Tabbed layout
+   ═══════════════════════════════════════════════════════════ */
+
+/* Override host height for tabbed card (needs more vertical space) */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - #{$header-height} - #{$space-5} - #{$space-5});
+  overflow: hidden;
+}
+
+/* ── Tab bar ── */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid $border-default;
+  padding: 0 $space-5;
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1 + 2;
+  padding: $space-3 $space-4;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-medium;
+  color: $text-muted;
+  cursor: pointer;
+  font-family: $font-family;
+  transition: all $transition-fast;
+  position: relative;
+  bottom: -1px;
+
+  i { font-size: 14px; }
+
+  &:hover {
+    color: $text-primary;
+    background: $bg-hover;
+  }
+
+  &.active {
+    color: $accent;
+    border-bottom-color: $accent;
+    font-weight: $font-weight-semibold;
+  }
+}
+
+/* ── Tab toolbar (Add button / Back button row) ── */
+.tab-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: $space-3 $space-5;
+  flex-shrink: 0;
+  border-bottom: 1px solid $border-light;
+}
+
+.btn-back-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1 + 2;
+  padding: 7px $space-4;
+  background: $text-primary;
+  color: $text-on-dark;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-secondary;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  font-family: $font-family;
+  transition: all $transition-fast;
+
+  i { font-size: 13px; }
+
+  &:hover { background: $text-primary-hover; }
+  &:active { transform: scale(0.98); }
+}
+
+/* ── Grid wrapper inside tab (takes remaining flex space) ── */
+.grid-wrapper {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+}
+
+.grid-wrapper > .ag-theme-quartz {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── Ledger form inside tab ── */
+.ledger-form-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: $space-5 $space-6;
+}
+
+.form-actions {
+  margin-top: $space-5;
+  padding-top: $space-4;
+  border-top: 1px solid $border-light;
+}
+
+/* ── Hierarchy table (Account Group tab) ── */
+.hierarchy-table-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: $space-4 $space-5;
+}
+
+.hierarchy-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-secondary;
+  font-family: $font-family;
+
+  thead th {
+    padding: $space-2 + 2 $space-3;
+    text-align: left;
+    font-size: $font-size-micro;
+    font-weight: $font-weight-semibold;
+    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid $border-default;
+    background: $bg-muted;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: $space-2 + 2 $space-3;
+    color: $text-primary;
+    border-bottom: 1px solid $border-light;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    transition: background $transition-fast;
+
+    &:hover { background: $bg-hover; }
+
+    &.level-0 td {
+      font-weight: $font-weight-bold;
+      color: $text-primary;
+      background: rgba($accent, 0.03);
+    }
+
+    &.level-1 td {
+      font-weight: $font-weight-medium;
+      color: $text-secondary;
+    }
+
+    &.level-2 td {
+      font-weight: $font-weight-normal;
+      color: $text-muted;
+      font-size: $font-size-micro;
+    }
+  }
+}
+
+.empty-row {
+  text-align: center;
+  color: $text-faint;
+  padding: $space-8 $space-4 !important;
+  font-style: italic;
+}
+
+/* ── Responsive ── */
+@media (max-width: $bp-tablet) {
+  .ledger-form-wrap { padding: $space-4; }
+  .form-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: $bp-mobile) {
+  .tab-bar { padding: 0 $space-3; }
+  .tab-btn { padding: $space-2 $space-3; font-size: $font-size-micro; }
+  .ledger-form-wrap { padding: $space-3; }
+  .form-grid.cols-3, .form-grid.cols-2 { grid-template-columns: 1fr; }
+  .hierarchy-table-wrap { padding: $space-3; }
+}

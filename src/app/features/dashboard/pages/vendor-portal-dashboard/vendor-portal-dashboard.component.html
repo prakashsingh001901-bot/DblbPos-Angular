@@ -1,0 +1,140 @@
+<div *ngIf="isLoading" class="d-flex justify-content-center my-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+<div *ngIf="!isLoading && !vendorDetails" class="alert alert-warning text-center mt-4">
+  <p><i class="bi bi-exclamation-triangle-fill fs-3"></i></p>
+  <h5>No Vendor Profile Found</h5>
+  <p>Your user account is not currently mapped to an active vendor profile.</p>
+</div>
+
+<div *ngIf="!isLoading && vendorDetails" class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="mb-1">Vendor Dashboard</h2>
+          <p class="text-muted mb-0">Welcome back, {{ vendorDetails.ledgerName }}</p>
+        </div>
+        <div class="text-end">
+          <span class="badge bg-success fs-6">Active Vendor</span>
+          <p class="text-muted mt-1 mb-0"><small>Code: {{ vendorDetails.ledgerCode }}</small></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Basic Information Profile Card -->
+    <div class="col-xl-4 mb-4">
+      <div class="card h-100 shadow-sm border-0">
+        <div class="card-header bg-white pb-0 border-0">
+          <h5 class="card-title fw-bold text-primary mb-0 mt-2">
+            <i class="bi bi-building"></i> Profile Summary
+          </h5>
+        </div>
+        <div class="card-body">
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span class="text-muted">Vendor Name</span>
+              <span class="fw-semibold text-end">{{ vendorDetails.ledgerName }}</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span class="text-muted">PAN Number</span>
+              <span class="fw-semibold">{{ vendorDetails.panNo || 'N/A' }}</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span class="text-muted">Tax/GST No</span>
+              <span class="fw-semibold">{{ vendorDetails.taxNo || 'N/A' }}</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span class="text-muted">Email</span>
+              <span class="fw-semibold">{{ vendorDetails.email || 'N/A' }}</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span class="text-muted">Phone Number</span>
+              <span class="fw-semibold">{{ vendorDetails.phone || 'N/A' }}</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center border-bottom-0">
+              <span class="text-muted">Credit Limit</span>
+              <span class="fw-semibold">{{ vendorDetails.creditLimit | currency:'':'':'1.2-2' }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Details & Contracts -->
+    <div class="col-xl-8 mb-4">
+      <!-- Address Information -->
+      <div class="card mb-4 shadow-sm border-0">
+        <div class="card-header bg-light">
+          <h5 class="mb-0 text-dark"><i class="bi bi-geo-alt"></i> Address Information</h5>
+        </div>
+        <div class="card-body">
+          <div *ngIf="addresses.length === 0" class="text-muted">No addresses mapped.</div>
+          <div class="row row-cols-1 row-cols-md-2 g-3" *ngIf="addresses.length > 0">
+            <div class="col" *ngFor="let addr of addresses">
+              <div class="p-3 border rounded h-100 bg-light-subtle">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="badge bg-secondary">{{ addr.addressType }}</span>
+                  <span class="fw-bold">{{ addr.addressName }}</span>
+                </div>
+                <p class="mb-1"><small>{{ addr.address }}</small></p>
+                <p class="mb-1"><small>{{ addr.city }}<span *ngIf="addr.zipCode">, {{ addr.zipCode }}</span></small></p>
+                <p class="mb-0 text-muted"><small>
+                  {{ getStateName(addr.stateId) }}, {{ getCountryName(addr.countryId) }}
+                </small></p>
+                <hr class="my-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div class="text-muted small"><i class="bi bi-person"></i> {{ addr.contactPersonName || '--' }}</div>
+                  <div class="text-muted small"><i class="bi bi-telephone"></i> {{ addr.contactPersonPhoneNo || '--' }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contracts Information -->
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-light">
+          <h5 class="mb-0 text-dark"><i class="bi bi-file-earmark-text"></i> Contracts</h5>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="contracts.length === 0" class="p-3 text-muted">No active contracts found.</div>
+          <div class="table-responsive" *ngIf="contracts.length > 0">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Product</th>
+                  <th>Warehouse</th>
+                  <th>Price</th>
+                  <th>Effective Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let c of contracts">
+                  <td>{{ c.productName }}</td>
+                  <td>{{ c.warehouseName || 'All' }}</td>
+                  <td>{{ c.price | currency }}</td>
+                  <td>{{ c.effectiveDateFrom | date:'mediumDate' }}</td>
+                  <td>
+                    <span class="badge" 
+                      [ngClass]="c.isActive ? 'bg-success' : 'bg-danger'">
+                      {{ c.isActive ? 'Active' : 'Expired/Inactive' }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
